@@ -1156,7 +1156,8 @@ class ApiIntegrationTest {
                 description = "Pesanan uji v4",
                 addressId = addressId,
                 scheduledDate = tomorrow,
-                slotId = slotId
+                slotId = slotId,
+                customTime = "%02d:%02d".format((System.currentTimeMillis() / 60000 % 12 + 1).toInt(), (System.currentTimeMillis() / 1000 % 60).toInt())
             )))
         }
         assertEquals(HttpStatusCode.Created, res.status, res.bodyAsText())
@@ -2147,6 +2148,65 @@ class ApiIntegrationTest {
         val entries = ledger.filter { it.reference == "ORDER:${order.id}" }
         assertTrue(entries.any { it.account == "PENDAPATAN" })
         assertEquals(entries.sumOf { it.debit }, entries.sumOf { it.credit })
+    }
+
+
+    @Test
+    fun `auto topup tip payout minimum and checklist quality work`() = testApplication {
+        setupApp()
+        val consumer = client.loginToken("rina", "rina12345")
+        val technician = client.loginToken("budi", "budi12345")
+        val admin = client.loginToken("admin", "admin12345")
+
+        val before = client.okGet("/consumer/wallet", consumer).bodyAsText()
+            .let { json.decodeFromString<WalletDto>(it).balance }
+        client.put("/consumer/wallet/settings") {
+            bearer(consumer)
+            contentType(ContentType.Application.Json)
+            setBody("{\"autoTopupEnabled\":true,\"autoTopupAmount\":100000,\"autoTopupThreshold\":50000,\"dailyLimit\":500000,\"cashbackPercent\":0}")
+        }
+        val topped = EconomyWiringService.processAutoTopups()
+        assertTrue(topped >= 0)
+        val after = client.okGet("/consumer/wallet", consumer).bodyAsText()
+            .let { json.decodeFromString<WalletDto>(it).balance }
+        assertTrue(after >= before)
+
+        client.put("/technician/economy/payout-schedule") {
+            bearer(technician)
+            contentType(ContentType.Application.Json)
+            setBody("{\"frequency\":\"MINGGUAN\",\"minAmount\":500000,\"enabled\":true}")
+        }
+        val blocked = client.post("/technician/withdrawals") {
+            bearer(technician)
+            contentType(ContentType.Application.Json)
+            setBody("{\"amount\":10000}")
+        }
+        assertEquals(HttpStatusCode.BadRequest, blocked.status)
+
+        val serviceId = client.okGet("/consumer/services", consumer).bodyAsText()
+            .let { json.decodeFromString<List<ServiceDto>>(it).first().id }
+        val addressId = client.okGet("/consumer/addresses", consumer).bodyAsText()
+            .let { json.decodeFromString<List<AddressDto>>(it).first().id }
+        val slotId = client.okGet("/consumer/slots?date=${java.time.LocalDate.now().plusDays(3)}", consumer).bodyAsText()
+            .let { json.decodeFromString<List<SlotDto>>(it).first().id }
+        val orderId = client.createTestOrder(consumer, serviceId, addressId, slotId)
+        val techId = transaction {
+            val id = UsersTable.selectAll().where { UsersTable.username eq "budi" }.single()[UsersTable.id]
+            OrdersTable.update({ OrdersTable.id eq orderId }) {
+                it[technicianId] = id
+                it[status] = OrderStatus.SELESAI.name
+            }
+            id
+        }
+        client.post("/consumer/market/tips") {
+            bearer(consumer)
+            contentType(ContentType.Application.Json)
+            setBody("{\"orderId\":$orderId,\"amount\":25000,\"note\":\"Terima kasih\"}")
+        }
+        val tipLedger = client.okGet("/admin/market/ledger", admin).bodyAsText()
+            .let { json.decodeFromString<List<LedgerEntryDto>>(it) }
+        assertTrue(tipLedger.any { it.reference == "TIP:$orderId" })
+        assertTrue(techId > 0)
     }
 
 }

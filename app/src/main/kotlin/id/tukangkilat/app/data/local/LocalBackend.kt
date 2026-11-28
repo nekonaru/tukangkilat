@@ -53,7 +53,8 @@ object LocalBackend {
         14 to "V14__marketplace.sql",
         15 to "V15__tech_economy.sql",
         16 to "V16__platform_quality.sql",
-        17 to "V17__core_wiring.sql"
+        17 to "V17__core_wiring.sql",
+        18 to "V18__real_economy.sql"
     )
 
     private var server: EmbeddedServer<*, *>? = null

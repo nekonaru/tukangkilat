@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.1.0] - 2026-11-29
+
+### Changed
+
+- **Automatic top-up** runs from the maintenance tick with balanced ledger entries.
+- **Tips** move money from the consumer wallet to the technician wallet and are recorded in the ledger.
+- **Referrals** add a level 2 reward for the inviter's inviter.
+- **Payout schedules** enforce a minimum withdrawal amount.
+- **Technician earnings and withdrawals** use the commission rate snapshotted on each order.
+- **Work permits** are issued on arrival and required before starting work.
+- **Check-in** accepts a photo proof URL.
+- **Checklists** generate a quality score when all steps are complete.
+- Migration V18 adds wiring columns and indexes and is included in export/import.
+
 ## [6.0.0] - 2026-11-29
 
 ### Changed
@@ -501,6 +515,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Demo data**: seeded services (Perbaikan Listrik, Pipa Bocor, Servis AC), slots (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, demo accounts for admin, consumer, and two technicians.
 - **Verification**: backend integration tests covering auth, RBAC, full order lifecycle, payment simulator, cancellation rules, and access isolation; shared module state machine tests; Android debug build in CI; gitleaks secret scan.
 
+[6.1.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v6.1.0
 [6.0.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v6.0.0
 [5.3.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v5.3.0
 [5.2.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v5.2.0

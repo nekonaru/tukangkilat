@@ -251,6 +251,7 @@ object TechnicianOpsService {
                 it[lat] = req.lat
                 it[lng] = req.lng
                 it[distanceM] = distance
+                it[photoUrl] = req.photoUrl.take(512)
                 it[createdAt] = OffsetDateTime.now()
             }
             existing[CheckinsTable.id]

@@ -99,6 +99,7 @@ object ReferralsTable : Table("referrals") {
     val consumerId = long("consumer_id").references(UsersTable.id)
     val invitedUserId = long("invited_user_id").references(UsersTable.id).nullable()
     val points = integer("points")
+    val level = integer("level")
     val status = varchar("status", 16)
     val createdAt = safeTimestampWithTimeZone("created_at")
     override val primaryKey = PrimaryKey(id)
@@ -258,6 +259,7 @@ object CheckinsTable : Table("checkins") {
     val lat = double("lat")
     val lng = double("lng")
     val distanceM = integer("distance_m")
+    val photoUrl = varchar("photo_url", 512)
     val createdAt = safeTimestampWithTimeZone("created_at")
     override val primaryKey = PrimaryKey(id)
 }
@@ -269,6 +271,7 @@ object JobMaterialsTable : Table("job_materials") {
     val name = varchar("name", 120)
     val quantity = integer("quantity")
     val cost = long("cost")
+    val includedInPayout = bool("included_in_payout")
     val createdAt = safeTimestampWithTimeZone("created_at")
     override val primaryKey = PrimaryKey(id)
 }
@@ -607,6 +610,7 @@ object TipsTable : Table("tips") {
     val technicianId = long("technician_id").references(UsersTable.id)
     val amount = long("amount")
     val note = varchar("note", 255)
+    val ledgerId = long("ledger_id").nullable()
     val createdAt = safeTimestampWithTimeZone("created_at")
     override val primaryKey = PrimaryKey(id)
 }

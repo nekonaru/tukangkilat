@@ -51,6 +51,7 @@ data class OpsUiState(
     val materialCost: String = "0",
     val checkinLat: String = "",
     val checkinLng: String = "",
+    val checkinPhoto: String = "",
     val bidOrderId: String = "",
     val bidPrice: String = "",
     val bidNote: String = "",
@@ -79,6 +80,7 @@ class OpsViewModel @Inject constructor(private val api: ApiService) : ViewModel(
                     materialQty = current.materialQty,
                     materialCost = current.materialCost,
                     checkinLat = current.checkinLat, checkinLng = current.checkinLng,
+                    checkinPhoto = current.checkinPhoto,
                     bidOrderId = current.bidOrderId, bidPrice = current.bidPrice, bidNote = current.bidNote,
                     rule = runCatching { api.autoAccept() }.getOrNull(),
                     route = runCatching { api.route() }.getOrDefault(emptyList()),
@@ -111,6 +113,7 @@ class OpsViewModel @Inject constructor(private val api: ApiService) : ViewModel(
             "leaveEnd" -> _state.value.copy(leaveEnd = value)
             "checkinLat" -> _state.value.copy(checkinLat = value)
             "checkinLng" -> _state.value.copy(checkinLng = value)
+            "checkinPhoto" -> _state.value.copy(checkinPhoto = value)
             "bidOrderId" -> _state.value.copy(bidOrderId = value)
             "bidPrice" -> _state.value.copy(bidPrice = value)
             "bidNote" -> _state.value.copy(bidNote = value)
@@ -215,7 +218,7 @@ class OpsViewModel @Inject constructor(private val api: ApiService) : ViewModel(
         }
         viewModelScope.launch {
             try {
-                api.checkin(orderId, CheckinRequest(kind, lat, lng))
+                api.checkin(orderId, CheckinRequest(kind, lat, lng, s.checkinPhoto))
                 _state.value = _state.value.copy(notice = "Check-in $kind tersimpan")
                 refresh()
             } catch (e: Exception) { _state.value = _state.value.copy(notice = e.cleanApiError()) }
@@ -328,6 +331,7 @@ fun OpsScreen(onBack: () -> Unit, viewModel: OpsViewModel = hiltViewModel()) {
                             Text("${stop.scheduledDate} · ${stop.distanceKm} km · ${stop.status}")
                             TKOutlinedField(state.checkinLat, { viewModel.field("checkinLat", it) }, label = "Latitude check-in")
                             TKOutlinedField(state.checkinLng, { viewModel.field("checkinLng", it) }, label = "Longitude check-in")
+                            TKOutlinedField(state.checkinPhoto, { viewModel.field("checkinPhoto", it) }, label = "URL foto bukti (opsional)")
                             Row(horizontalArrangement = Arrangement.spacedBy(TKSpacing.Xs)) {
                                 TKButton("Check-in datang", { viewModel.checkin(stop.orderId, "DATANG") }, variant = TKButtonVariant.Tonal)
                                 TKButton("Check-out", { viewModel.checkin(stop.orderId, "PULANG") }, variant = TKButtonVariant.Outlined)

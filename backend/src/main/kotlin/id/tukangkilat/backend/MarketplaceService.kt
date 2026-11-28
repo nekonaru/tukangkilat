@@ -313,6 +313,7 @@ object MarketplaceService {
             it[note] = req.note.trim().take(255)
             it[createdAt] = OffsetDateTime.now()
         } get TipsTable.id
+        EconomyWiringService.recordTip(req.orderId, userId, technicianId, req.amount)
         tips(req.orderId)!!
     }
 

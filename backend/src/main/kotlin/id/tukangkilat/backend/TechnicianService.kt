@@ -210,10 +210,21 @@ object TechnicianService {
                 }
                 "arrive" -> {
                     if (status != OrderStatus.DALAM_PERJALANAN) throw ConflictException("Tidak bisa tiba dari status $status")
+                    if (!WorkPermitsTable.selectAll().where { WorkPermitsTable.orderId eq orderId }.any()) {
+                        WorkPermitsTable.insert {
+                            it[WorkPermitsTable.orderId] = orderId
+                            it[WorkPermitsTable.technicianId] = userId
+                            it[permitCode] = "WRK" + System.currentTimeMillis().toString().takeLast(10)
+                            it[issuedAt] = OffsetDateTime.now()
+                        }
+                    }
                     OrderService.transitionInTx(orderId, OrderStatus.TIBA, userId, OrderStateMachine.Actor.TUKANG)
                 }
                 "start" -> {
                     if (status != OrderStatus.TIBA) throw ConflictException("Tidak bisa mulai bekerja dari status $status")
+                    if (!WorkPermitsTable.selectAll().where { WorkPermitsTable.orderId eq orderId }.any()) {
+                        throw ConflictException("Izin kerja belum diterbitkan")
+                    }
                     OrderService.transitionInTx(orderId, OrderStatus.SEDANG_BEKERJA, userId, OrderStateMachine.Actor.TUKANG)
                 }
                 "finish" -> {
@@ -321,13 +332,17 @@ object TechnicianService {
     fun withdraw(userId: Long, req: WithdrawRequest): WithdrawalDto = transaction {
         assertVerified(userId)
         if (req.amount <= 0) throw BadRequestException("Jumlah penarikan harus lebih dari 0")
+        EconomyWiringService.assertPayoutAllowed(userId, req.amount)
         // Serialize concurrent withdrawals for this technician with a row lock.
         UsersTable.selectAll().where { UsersTable.id eq userId }
             .forUpdate(ForUpdateOption.ForUpdate).singleOrNull()
             ?: throw BadRequestException("Teknisi tidak ditemukan")
         val earned = OrdersTable.selectAll().where {
             (OrdersTable.technicianId eq userId) and (OrdersTable.status eq OrderStatus.SELESAI.name)
-        }.sumOf { Pricing.technicianPayout(it[OrdersTable.serviceFee], it[OrdersTable.visitFee]) }
+        }.sumOf {
+            val commission = it[OrdersTable.serviceFee] * it[OrdersTable.commissionRate] / 100
+            it[OrdersTable.serviceFee] - commission + it[OrdersTable.visitFee]
+        }
         val withdrawn = WithdrawalsTable.selectAll()
             .where { WithdrawalsTable.technicianId eq userId }
             .sumOf { it[WithdrawalsTable.amount] }
