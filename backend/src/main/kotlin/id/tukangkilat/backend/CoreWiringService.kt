@@ -13,9 +13,13 @@ object CoreWiringService {
 
     /** Commission rate from the active rule with the highest priority; global rule is the fallback. */
     fun effectiveCommissionPercent(serviceId: Long): Int = transaction {
+        val specific = CommissionRulesTable.selectAll().where {
+            (CommissionRulesTable.isActive eq true) and (CommissionRulesTable.serviceId eq serviceId)
+        }.orderBy(CommissionRulesTable.priority to SortOrder.DESC)
+            .limit(1).map { it[CommissionRulesTable.percent] }.firstOrNull()
+        if (specific != null) return@transaction specific.coerceIn(0, 50)
         CommissionRulesTable.selectAll().where {
-            (CommissionRulesTable.isActive eq true) and
-                ((CommissionRulesTable.serviceId eq serviceId) or (CommissionRulesTable.serviceId.isNull()))
+            (CommissionRulesTable.isActive eq true) and CommissionRulesTable.serviceId.isNull()
         }.orderBy(CommissionRulesTable.priority to SortOrder.DESC)
             .limit(1).map { it[CommissionRulesTable.percent] }.firstOrNull()?.coerceIn(0, 50) ?: 15
     }
@@ -23,7 +27,7 @@ object CoreWiringService {
     /** Applies an active flash sale to one order and consumes its quota atomically. */
     fun consumeFlashSale(serviceId: Long): FlashConsumption = transaction {
         val now = OffsetDateTime.now()
-        val sale = FlashSalesTable.selectAll().where {
+        val sale = FlashSalesTable.selectAll().forUpdate().where {
             (FlashSalesTable.serviceId eq serviceId) and
                 (FlashSalesTable.isActive eq true) and
                 (FlashSalesTable.startsAt lessEq now) and
@@ -62,7 +66,7 @@ object CoreWiringService {
 
     /** Double-entry ledger record. Returns the ledger entry id. */
     fun ledger(account: String, debit: Long, credit: Long, reference: String): Long = transaction {
-        val code = "LED" + System.currentTimeMillis().toString().takeLast(9) + (0..99).random().toString().padStart(2, '0')
+        val code = "LED" + System.currentTimeMillis().toString().takeLast(13) + (1000..9999).random().toString()
         LedgerEntriesTable.insert {
             it[LedgerEntriesTable.code] = code
             it[LedgerEntriesTable.account] = account.trim().take(64)
@@ -98,10 +102,12 @@ object CoreWiringService {
         val order = OrderQueries.loadOrderRow(orderId)
         val total = order[OrdersTable.total]
         val rate = order[OrdersTable.commissionRate]
-        val commission = total * rate / 100
+        val serviceFee = order[OrdersTable.serviceFee]
+        val commission = serviceFee * rate / 100
         val revenue = total - commission
+        ledger("KAS", total, 0, reference)
         ledger("PENDAPATAN", 0, revenue, reference)
-        ledger("KOMISI", commission, 0, reference)
+        ledger("KOMISI", 0, commission, reference)
     }
 
     /** Refund reverses the ledger and credits the consumer. */
@@ -110,6 +116,7 @@ object CoreWiringService {
         if (LedgerEntriesTable.selectAll().where { LedgerEntriesTable.reference eq reference }.any()) return@transaction
         val order = OrderQueries.loadOrderRow(orderId)
         ledger("REFUND", amount, 0, reference)
+        ledger("KAS", 0, amount, reference)
         wallet(order[OrdersTable.consumerId], amount, "REFUND", reference)
     }
 
@@ -138,7 +145,7 @@ object CoreWiringService {
                         (PriceAlertsTable.triggered eq false)
                 }) { it[PriceAlertsTable.triggered] = true }
             }
-            WsHub.sendTo(userId, WsEvent(WsEventType.ORDER_STATUS, null))
+            WsHub.sendTo(userId, WsEvent(WsEventType.PRICE_ALERT, null))
         }
     }
 
@@ -170,7 +177,7 @@ object CoreWiringService {
                         if (!paid) it[status] = "JEDA_TAGIHAN"
                     }
                 }
-                count++
+                if (paid) count++
             } catch (_: Exception) {}
         }
         return count

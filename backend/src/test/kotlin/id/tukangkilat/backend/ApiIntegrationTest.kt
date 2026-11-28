@@ -2144,7 +2144,9 @@ class ApiIntegrationTest {
         assertEquals(HttpStatusCode.OK, paid.status, paid.bodyAsText())
         val ledger = client.okGet("/admin/market/ledger", admin).bodyAsText()
             .let { json.decodeFromString<List<LedgerEntryDto>>(it) }
-        assertTrue(ledger.any { it.reference == "ORDER:${order.id}" && it.account == "PENDAPATAN" })
+        val entries = ledger.filter { it.reference == "ORDER:${order.id}" }
+        assertTrue(entries.any { it.account == "PENDAPATAN" })
+        assertEquals(entries.sumOf { it.debit }, entries.sumOf { it.credit })
     }
 
 }

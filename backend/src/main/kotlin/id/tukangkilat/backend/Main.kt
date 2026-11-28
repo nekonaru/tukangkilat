@@ -81,7 +81,6 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
                     EcosystemService.applyAutoSchedules()
                     PlatformService.processDueBroadcasts()
                     PlatformService.evaluateBreaches()
-                    MarketplaceService.evaluatePriceAlerts()
                     DispatchService.dispatchRound()
                     DispatchService.maintenanceRound()
                     CoreWiringService.processSubscriptions()

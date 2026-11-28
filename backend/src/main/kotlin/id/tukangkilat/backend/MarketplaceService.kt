@@ -330,7 +330,7 @@ object MarketplaceService {
 
     private fun currentPrice(serviceId: Long): Long = transaction {
         ServicesTable.selectAll().where { ServicesTable.id eq serviceId }
-            .singleOrNull()?.get(ServicesTable.basePrice) ?: 0L
+            .singleOrNull()?.let { it[ServicesTable.basePrice] + it[ServicesTable.visitFee] } ?: 0L
     }
 
     fun addWishlist(userId: Long, req: AddWishlistRequest): WishlistDto = transaction {

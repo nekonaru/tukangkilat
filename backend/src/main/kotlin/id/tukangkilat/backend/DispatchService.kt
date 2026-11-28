@@ -225,7 +225,7 @@ object DispatchService {
                     val lng = row[TechnicianProfilesTable.lastLng]!!
                     val distance = Geo.haversineKm(lat, lng, addressLat, addressLng)
                     Triple(row[UsersTable.id], distance,
-                        row[TechnicianProfilesTable.ratingAvg] + CoreWiringService.tierPriorityWeight(row[UsersTable.id]) / 20.0)
+                        row[TechnicianProfilesTable.ratingAvg] + CoreWiringService.tierPriorityWeight(orderRow[OrdersTable.consumerId]) / 20.0)
                 }
                 .sortedWith(compareBy({ it.second }, { -it.third }))
                 .map { it.first }

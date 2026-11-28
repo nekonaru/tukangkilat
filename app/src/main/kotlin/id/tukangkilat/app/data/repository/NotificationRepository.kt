@@ -62,6 +62,7 @@ class NotificationRepository @Inject constructor(
         if (event.type == WsEventType.TECHNICIAN_LOCATION) return
         val (title, body) = when (event.type) {
             WsEventType.ORDER_STATUS -> "Pesanan diperbarui" to "Status pesanan berubah. Buka detail untuk melihat yang terbaru."
+            WsEventType.PRICE_ALERT -> "Harga turun" to "Layanan yang Anda simpan mencapai harga target."
             WsEventType.OFFER_NEW -> "Tawaran pekerjaan baru" to "Ada pesanan baru menunggu di beranda teknisi."
             WsEventType.OFFER_EXPIRED -> "Tawaran kedaluarsa" to "Penawaran sebelumnya sudah berakhir."
             WsEventType.CHAT_MESSAGE -> "Pesan baru" to "Ada pesan baru untuk pesanan kamu."

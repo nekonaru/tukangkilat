@@ -214,7 +214,7 @@ object OrderService {
             )
             serviceFee = pricing.serviceFee
             visitFee = pricing.visitFee
-            discount = pricing.discount
+            discount += pricing.discount
         }
 
         // legacy promo code
@@ -230,10 +230,11 @@ object OrderService {
             promoQuotaRemaining = promo[PromoCodesTable.quota]
             if (promoQuotaRemaining <= 0) throw BadRequestException("Kuota kode promo habis")
             val subtotal = serviceFee + visitFee
-            discount = when (promo[PromoCodesTable.promoType]) {
+            val promoDiscount = when (promo[PromoCodesTable.promoType]) {
                 "PERSEN" -> subtotal * promo[PromoCodesTable.promoValue] / 100
                 else -> promo[PromoCodesTable.promoValue]
-            }.coerceAtMost(subtotal)
+            }
+            discount += promoDiscount.coerceAtMost((subtotal - discount).coerceAtLeast(0))
         }
 
         val total = (serviceFee + visitFee - discount).coerceAtLeast(0)
