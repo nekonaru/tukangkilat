@@ -322,7 +322,10 @@ object TechnicianService {
         EarningsDto(
             balance = balance - withdrawn,
             totalEarned = totalEarned,
-            commissionRate = Pricing.COMMISSION_RATE,
+            commissionRate = CoreWiringService.effectiveCommissionPercent(
+                OrdersTable.selectAll().where { OrdersTable.technicianId eq userId }
+                    .limit(1).map { it[OrdersTable.serviceId] }.firstOrNull() ?: -1
+            ).toDouble() / 100,
             entries = entries
         )
     }

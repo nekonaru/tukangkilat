@@ -751,10 +751,8 @@ object CommerceService {
         val title = ChecklistTemplatesTable.selectAll()
             .where { ChecklistTemplatesTable.id eq row[ChecklistItemsTable.templateId] }
             .single()[ChecklistTemplatesTable.title]
-        if (updated[ChecklistItemsTable.done]) {
-            val order = OrderQueries.loadOrderRow(orderId)
-            order[OrdersTable.technicianId]?.let { EconomyWiringService.scoreChecklist(orderId, it) }
-        }
+        val order = OrderQueries.loadOrderRow(orderId)
+        order[OrdersTable.technicianId]?.let { EconomyWiringService.scoreChecklist(orderId, it) }
         ChecklistItemDto(id, title, updated[ChecklistItemsTable.done], updated[ChecklistItemsTable.photoUrl], updated[ChecklistItemsTable.note])
     }
 

@@ -304,6 +304,9 @@ object MarketplaceService {
             throw BadRequestException("Tip hanya untuk pesanan selesai")
         }
         val technicianId = order[OrdersTable.technicianId] ?: throw BadRequestException("Belum ada teknisi")
+        val wallet = WalletsTable.selectAll().where { WalletsTable.userId eq userId }.singleOrNull()
+            ?: throw BadRequestException("Dompet belum tersedia")
+        if (wallet[WalletsTable.balance] < req.amount) throw BadRequestException("Saldo dompet tidak cukup")
         if (TipsTable.selectAll().where { TipsTable.orderId eq req.orderId }.any()) throw ConflictException("Tip sudah diberikan")
         val id = TipsTable.insert {
             it[orderId] = req.orderId

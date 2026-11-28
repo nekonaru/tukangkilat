@@ -74,6 +74,7 @@ data class CheckinDto(
     val lat: Double,
     val lng: Double,
     val distanceM: Int,
+    val photoUrl: String,
     val createdAt: String
 )
 
