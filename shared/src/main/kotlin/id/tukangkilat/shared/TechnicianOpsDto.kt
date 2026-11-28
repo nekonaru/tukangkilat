@@ -74,11 +74,12 @@ data class CheckinDto(
     val lat: Double,
     val lng: Double,
     val distanceM: Int,
+    val photoUrl: String,
     val createdAt: String
 )
 
 @Serializable
-data class CheckinRequest(val kind: String, val lat: Double, val lng: Double)
+data class CheckinRequest(val kind: String, val lat: Double, val lng: Double, val photoUrl: String = "")
 
 @Serializable
 data class MaterialDto(val id: Long, val orderId: Long, val name: String, val quantity: Int, val cost: Long)

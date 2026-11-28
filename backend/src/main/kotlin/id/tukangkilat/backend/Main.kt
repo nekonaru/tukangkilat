@@ -85,6 +85,7 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
                     DispatchService.maintenanceRound()
                     CoreWiringService.processSubscriptions()
                     CoreWiringService.notifyPriceAlerts()
+                    EconomyWiringService.processAutoTopups()
                 } catch (e: Exception) {
                     environment.log.error("Dispatcher tick failed", e)
                 }
@@ -99,8 +100,8 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
             call.respond(mapOf(
                 "status" to "ok",
                 "mode" to if (config.h2InMemory) "embedded" else "lan",
-                "version" to "6.0.0",
-                "migrations" to "17"
+                "version" to "6.1.0",
+                "migrations" to "18"
             ))
         }
         get("/announcements") { call.respond(EcosystemService.announcements()) }

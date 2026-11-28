@@ -251,6 +251,7 @@ object TechnicianOpsService {
                 it[lat] = req.lat
                 it[lng] = req.lng
                 it[distanceM] = distance
+                it[photoUrl] = req.photoUrl.take(512)
                 it[createdAt] = OffsetDateTime.now()
             }
             existing[CheckinsTable.id]
@@ -262,11 +263,12 @@ object TechnicianOpsService {
                 it[lat] = req.lat
                 it[lng] = req.lng
                 it[distanceM] = distance
+                it[photoUrl] = req.photoUrl.take(512)
                 it[createdAt] = OffsetDateTime.now()
             } get CheckinsTable.id
         }
         val row = CheckinsTable.selectAll().where { CheckinsTable.id eq id }.single()
-        CheckinDto(id, orderId, req.kind, row[CheckinsTable.lat], row[CheckinsTable.lng], row[CheckinsTable.distanceM], row[CheckinsTable.createdAt].toString())
+        CheckinDto(id, orderId, req.kind, row[CheckinsTable.lat], row[CheckinsTable.lng], row[CheckinsTable.distanceM], row[CheckinsTable.photoUrl], row[CheckinsTable.createdAt].toString())
     }
 
     fun checkins(technicianId: Long, orderId: Long): List<CheckinDto> = transaction {
@@ -275,7 +277,8 @@ object TechnicianOpsService {
         CheckinsTable.selectAll().where { CheckinsTable.orderId eq orderId }
             .orderBy(CheckinsTable.createdAt to SortOrder.ASC).map {
                 CheckinDto(it[CheckinsTable.id], orderId, it[CheckinsTable.kind], it[CheckinsTable.lat],
-                    it[CheckinsTable.lng], it[CheckinsTable.distanceM], it[CheckinsTable.createdAt].toString())
+                    it[CheckinsTable.lng], it[CheckinsTable.distanceM], it[CheckinsTable.photoUrl],
+                    it[CheckinsTable.createdAt].toString())
             }
     }
 

@@ -354,6 +354,7 @@ object CommerceService {
         ReferralsTable.update({ ReferralsTable.id eq referral[ReferralsTable.id] }) {
             it[invitedUserId] = userId
             it[points] = 100
+            it[level] = 1
             it[status] = "BERHASIL"
         }
         listOf(inviter, userId).forEach { id ->
@@ -371,6 +372,7 @@ object CommerceService {
                 }
             }
         }
+        EconomyWiringService.rewardSecondLevel(userId, 100)
         referralDto(ReferralsTable.selectAll().where { ReferralsTable.id eq referral[ReferralsTable.id] }.single())
     }
 
@@ -749,6 +751,8 @@ object CommerceService {
         val title = ChecklistTemplatesTable.selectAll()
             .where { ChecklistTemplatesTable.id eq row[ChecklistItemsTable.templateId] }
             .single()[ChecklistTemplatesTable.title]
+        val order = OrderQueries.loadOrderRow(orderId)
+        order[OrdersTable.technicianId]?.let { EconomyWiringService.scoreChecklist(orderId, it) }
         ChecklistItemDto(id, title, updated[ChecklistItemsTable.done], updated[ChecklistItemsTable.photoUrl], updated[ChecklistItemsTable.note])
     }
 
