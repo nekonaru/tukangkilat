@@ -2212,4 +2212,23 @@ class ApiIntegrationTest {
         assertTrue(techId > 0)
     }
 
+
+    @Test
+    fun `all migrations apply and core tables exist`() = testApplication {
+        setupApp()
+        val found = mutableSetOf<String>()
+        java.sql.DriverManager.getConnection(testConfig().dbUrl, testConfig().dbUser, testConfig().dbPassword).use { conn ->
+            val rs = conn.metaData.getTables(null, "public", "%", arrayOf("TABLE"))
+            while (rs.next()) found.add(rs.getString("TABLE_NAME").lowercase())
+        }
+        val tables = found
+        listOf(
+            "users", "orders", "wallets", "ledger_entries", "feature_flags", "sync_operations",
+            "certifications", "sos_alerts", "rate_limits", "api_versions"
+        ).forEach { assertTrue(tables.contains(it), "missing table $it") }
+        val info = client.get("/server-info")
+        assertEquals(HttpStatusCode.OK, info.status)
+        assertTrue(info.bodyAsText().contains("6.3.0"))
+    }
+
 }
