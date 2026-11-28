@@ -52,7 +52,8 @@ object LocalBackend {
         13 to "V13__trust_identity.sql",
         14 to "V14__marketplace.sql",
         15 to "V15__tech_economy.sql",
-        16 to "V16__platform_quality.sql"
+        16 to "V16__platform_quality.sql",
+        17 to "V17__core_wiring.sql"
     )
 
     private var server: EmbeddedServer<*, *>? = null

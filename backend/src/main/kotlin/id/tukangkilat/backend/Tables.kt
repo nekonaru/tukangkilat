@@ -884,6 +884,7 @@ object WalletTransactionsTable : Table("wallet_transactions") {
     val type = varchar("type", 16)
     val reference = varchar("reference", 64)
     val createdAt = safeTimestampWithTimeZone("created_at")
+    val ledgerId = long("ledger_id").nullable()
     override val primaryKey = PrimaryKey(id)
 }
 
@@ -1064,6 +1065,9 @@ object OrdersTable : Table("orders") {
     val finishNote = text("finish_note").nullable()
     val createdAt = safeTimestampWithTimeZone("created_at")
     val updatedAt = safeTimestampWithTimeZone("updated_at")
+    val commissionRate = integer("commission_rate")
+    val flashSaleId = long("flash_sale_id").references(FlashSalesTable.id).nullable()
+    val pricingSnapshot = text("pricing_snapshot")
     override val primaryKey = PrimaryKey(id)
 }
 

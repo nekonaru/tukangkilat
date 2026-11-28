@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.0.0] - 2026-11-29
+
+### Changed
+
+- **Checkout uses the estimate**: bundle, voucher, membership tier and surge discounts now flow into the real order total.
+- **Flash sales** apply at order creation and consume quota atomically.
+- **Commission rules** are resolved per service and snapshotted on each order; technician earnings use that rate.
+- **Membership priority** contributes to dispatch ranking.
+- **Subscriptions** create orders and pay them from the wallet automatically, pausing when balance is insufficient.
+- **Price alerts** publish notifications to the in-app center when the target price is reached.
+- **Deep link promo codes** open the catalog with the code prefilled in the estimate.
+- **Double-entry ledger** records revenue, commission, refunds and SLA compensation automatically.
+- Migration V17 adds wiring columns and indexes and is included in export/import.
+
 ## [5.3.0] - 2026-11-28
 
 ### Added
@@ -487,6 +501,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Demo data**: seeded services (Perbaikan Listrik, Pipa Bocor, Servis AC), slots (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, demo accounts for admin, consumer, and two technicians.
 - **Verification**: backend integration tests covering auth, RBAC, full order lifecycle, payment simulator, cancellation rules, and access isolation; shared module state machine tests; Android debug build in CI; gitleaks secret scan.
 
+[6.0.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v6.0.0
 [5.3.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v5.3.0
 [5.2.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v5.2.0
 [5.1.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v5.1.0

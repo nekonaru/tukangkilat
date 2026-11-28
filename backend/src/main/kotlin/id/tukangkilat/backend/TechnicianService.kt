@@ -289,8 +289,9 @@ object TechnicianService {
         val entries = rows.map { row ->
             val serviceFee = row[OrdersTable.serviceFee]
             val visitFee = row[OrdersTable.visitFee]
-            val commission = Pricing.commission(serviceFee)
-            val net = Pricing.technicianPayout(serviceFee, visitFee)
+            val rate = row[OrdersTable.commissionRate]
+            val commission = serviceFee * rate / 100
+            val net = serviceFee - commission + visitFee
             balance += net
             totalEarned += net
             EarningEntryDto(

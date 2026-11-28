@@ -4,6 +4,20 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.0.0] - 2026-11-29
+
+### Diubah
+
+- **Checkout memakai estimasi**: diskon paket, voucher, tier, dan surge kini masuk ke total pesanan nyata.
+- **Flash sale** diterapkan saat pesanan dibuat dan kuota berkurang secara atomik.
+- **Aturan komisi** dipilih per layanan dan disimpan pada pesanan; pendapatan teknisi memakai tarif tersebut.
+- **Prioritas keanggotaan** ikut menentukan peringkat dispatch.
+- **Langganan** membuat pesanan dan membayarnya dari dompet otomatis, lalu jeda bila saldo kurang.
+- **Alert harga** mengirim notifikasi ke pusat notifikasi saat harga target tercapai.
+- **Kode promo dari deep link** membuka katalog dengan kode sudah terisi pada estimasi.
+- **Buku besar berpasangan ganda** mencatat pendapatan, komisi, refund, dan kompensasi SLA otomatis.
+- Migrasi V17 menambahkan kolom dan indeks penghubung serta ikut dalam ekspor/impor.
+
 ## [5.3.0] - 2026-11-28
 
 ### Ditambahkan
@@ -487,6 +501,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan p
 - **Data demo**: layanan (Perbaikan Listrik, Pipa Bocor, Servis AC), slot (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, akun demo untuk admin, konsumen, dan dua teknisi.
 - **Verifikasi**: tes integrasi backend mencakup autentikasi, RBAC, siklus pesanan lengkap, simulator pembayaran, aturan pembatalan, dan isolasi akses; tes unit state machine; build debug Android di CI; scan rahasia gitleaks.
 
+[6.0.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v6.0.0
 [5.3.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v5.3.0
 [5.2.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v5.2.0
 [5.1.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v5.1.0

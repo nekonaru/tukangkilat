@@ -112,10 +112,18 @@ class CatalogViewModel @Inject constructor(private val api: ApiService) : ViewMo
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CatalogScreen(onBack: () -> Unit, onOpenService: (Long) -> Unit, viewModel: CatalogViewModel = hiltViewModel()) {
+fun CatalogScreen(
+    onBack: () -> Unit,
+    onOpenService: (Long) -> Unit,
+    promoCode: String? = null,
+    viewModel: CatalogViewModel = hiltViewModel()
+) {
     val state by viewModel.state.collectAsState()
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(Unit) { viewModel.refresh() }
+    LaunchedEffect(promoCode) {
+        if (!promoCode.isNullOrBlank()) viewModel.onField("promoCode", promoCode)
+        viewModel.refresh()
+    }
     LaunchedEffect(state.notice) { state.notice?.let { snackbar.showSnackbar(it); viewModel.clearNotice() } }
 
     Scaffold(
