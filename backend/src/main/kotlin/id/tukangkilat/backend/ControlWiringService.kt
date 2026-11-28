@@ -36,10 +36,16 @@ object ControlWiringService {
         }
         policies.forEach { policy ->
             val table = policy[RetentionPoliciesTable.policyTable]
-            if (table !in setOf("notifications", "api_logs", "sync_operations", "wallet_transactions")) return@forEach
+            if (table !in setOf("sync_operations", "wallet_transactions")) return@forEach
             val cutoff = OffsetDateTime.now().minusDays(policy[RetentionPoliciesTable.days].toLong())
             try {
                 deleted += transaction {
+                    AuditLogsTable.insert {
+                        it[adminId] = 1L
+                        it[action] = "RETENTION"
+                        it[target] = "$table:${policy[RetentionPoliciesTable.code]}"
+                        it[createdAt] = OffsetDateTime.now()
+                    }
                     when (table) {
                         "sync_operations" -> SyncOperationsTable.deleteWhere {
                             with(SqlExpressionBuilder) { SyncOperationsTable.createdAt less cutoff }
@@ -60,7 +66,7 @@ object ControlWiringService {
         val admins = transaction {
             UsersTable.selectAll().where { UsersTable.role eq Role.ADMIN.name }.map { it[UsersTable.id] }
         }
-        admins.forEach { WsHub.sendTo(it, WsEvent(WsEventType.ORDER_STATUS, alertId)) }
+        admins.forEach { WsHub.sendTo(it, WsEvent(WsEventType.SOS_ALERT, alertId)) }
         WsHub.sendTo(userId, WsEvent(WsEventType.ORDER_STATUS, alertId))
     }
 
@@ -71,11 +77,20 @@ object ControlWiringService {
         }.toList()
         var applied = 0
         pending.forEach { row ->
-            val reference = "SYNC:${row[SyncOperationsTable.entity]}:${row[SyncOperationsTable.entityId]}"
+            val entity = row[SyncOperationsTable.entity].trim().take(32)
+            val reference = "SYNC:$userId:$entity:${row[SyncOperationsTable.entityId]}"
+            if (entity == "JOURNAL" && !row[SyncOperationsTable.conflict]) {
+                WorkJournalsTable.insert {
+                    it[this.technicianId] = userId
+                    it[entryDate] = java.time.LocalDate.now()
+                    it[note] = row[SyncOperationsTable.payload].take(2000)
+                    it[createdAt] = OffsetDateTime.now()
+                }
+            }
             if (!AdminNotesTable.selectAll().where { AdminNotesTable.note eq reference }.any()) {
                 AdminNotesTable.insert {
                     it[adminId] = userId
-                    it[targetType] = row[SyncOperationsTable.entity]
+                    it[targetType] = entity
                     it[targetId] = row[SyncOperationsTable.entityId].toLongOrNull() ?: 0
                     it[note] = reference
                     it[createdAt] = OffsetDateTime.now()

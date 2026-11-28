@@ -137,12 +137,20 @@ fun TukangKilatApp(
     val lockState by lockViewModel.state.collectAsState()
     val lockUnlocked by lockViewModel.unlocked.collectAsState()
     val lockError by lockViewModel.error.collectAsState()
+    val lockCheckFailed by lockViewModel.checkFailed.collectAsState()
     var lockChecked by remember { mutableStateOf(false) }
     var pinInput by remember { mutableStateOf("") }
-    LaunchedEffect(session.isLoggedIn, backendReady) {
-        if (session.isLoggedIn && backendReady && !lockChecked) {
+    val lockUserId = session.fullName
+    LaunchedEffect(lockUserId, session.isLoggedIn, backendReady) {
+        if (session.isLoggedIn && backendReady) {
+            lockViewModel.reset()
+            lockChecked = false
+            pinInput = ""
             lockViewModel.check()
             lockChecked = true
+        } else {
+            lockViewModel.reset()
+            lockChecked = false
         }
     }
 
@@ -520,7 +528,7 @@ fun TukangKilatApp(
             composable(Routes.A_PROMO) { AdminPromoScreen(onBack = { navController.navigateUp() }) }
         }
     }
-    if (session.isLoggedIn && lockState?.enabled == true && !lockUnlocked) {
+    if (session.isLoggedIn && (lockCheckFailed || lockState?.enabled == true) && !lockUnlocked) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = {},
             confirmButton = {

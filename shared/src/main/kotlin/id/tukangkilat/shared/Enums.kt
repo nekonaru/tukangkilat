@@ -70,6 +70,7 @@ enum class PhotoKind {
 enum class WsEventType {
     ORDER_STATUS,
     PRICE_ALERT,
+    SOS_ALERT,
     OFFER_NEW,
     OFFER_EXPIRED,
     TECHNICIAN_LOCATION,

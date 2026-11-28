@@ -20,9 +20,17 @@ class AppLockViewModel @Inject constructor(private val api: ApiService) : ViewMo
     val error: StateFlow<String?> = _error.asStateFlow()
     private val _unlocked = MutableStateFlow(false)
     val unlocked: StateFlow<Boolean> = _unlocked.asStateFlow()
+    private val _checkFailed = MutableStateFlow(false)
+    val checkFailed: StateFlow<Boolean> = _checkFailed.asStateFlow()
 
     fun check() = viewModelScope.launch {
-        try { _state.value = api.appLock() } catch (_: Exception) { _state.value = null }
+        try {
+            _state.value = api.appLock()
+            _checkFailed.value = false
+        } catch (_: Exception) {
+            _state.value = null
+            _checkFailed.value = true
+        }
     }
 
     fun verify(pin: String) = viewModelScope.launch {
@@ -33,6 +41,13 @@ class AppLockViewModel @Inject constructor(private val api: ApiService) : ViewMo
         } catch (e: Exception) {
             _error.value = e.message ?: "Gagal memverifikasi PIN"
         }
+    }
+
+    fun reset() {
+        _state.value = null
+        _unlocked.value = false
+        _checkFailed.value = false
+        _error.value = null
     }
 
     fun clearError() { _error.value = null }
