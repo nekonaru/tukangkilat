@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.2.0] - 2026-11-29
+
+### Changed
+
+- **App lock** is enforced at startup with the configured PIN.
+- **Rate limits** now gate the login endpoint through the admin-configured rule.
+- **Retention policies** delete eligible old rows from the maintenance tick.
+- **SOS alerts** notify administrators through the in-app notification center.
+- **Sync operations** apply queued changes using the documented server-wins rule.
+- **API versions** can be deactivated; `/v2/health` returns not found when v2 is inactive.
+- Migration V19 adds control wiring indexes and is included in export/import.
+
 ## [6.1.0] - 2026-11-29
 
 ### Changed
@@ -515,6 +527,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Demo data**: seeded services (Perbaikan Listrik, Pipa Bocor, Servis AC), slots (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, demo accounts for admin, consumer, and two technicians.
 - **Verification**: backend integration tests covering auth, RBAC, full order lifecycle, payment simulator, cancellation rules, and access isolation; shared module state machine tests; Android debug build in CI; gitleaks secret scan.
 
+[6.2.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v6.2.0
 [6.1.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v6.1.0
 [6.0.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v6.0.0
 [5.3.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v5.3.0

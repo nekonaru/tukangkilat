@@ -4,6 +4,18 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.2.0] - 2026-11-29
+
+### Diubah
+
+- **Kunci aplikasi** ditegakkan saat aplikasi dibuka dengan PIN yang diatur.
+- **Batas laju** kini melindungi endpoint login sesuai aturan admin.
+- **Kebijakan retensi** menghapus baris lama yang memenuhi syarat dari jadwal perawatan.
+- **SOS** mengirim notifikasi ke admin lewat pusat notifikasi aplikasi.
+- **Operasi sinkronisasi** menerapkan antrean dengan aturan server menang yang terdokumentasi.
+- **Versi API** bisa dinonaktifkan; `/v2/health` mengembalikan tidak ditemukan saat v2 nonaktif.
+- Migrasi V19 menambahkan indeks kendali dan ikut dalam ekspor/impor.
+
 ## [6.1.0] - 2026-11-29
 
 ### Diubah
@@ -515,6 +527,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan p
 - **Data demo**: layanan (Perbaikan Listrik, Pipa Bocor, Servis AC), slot (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, akun demo untuk admin, konsumen, dan dua teknisi.
 - **Verifikasi**: tes integrasi backend mencakup autentikasi, RBAC, siklus pesanan lengkap, simulator pembayaran, aturan pembatalan, dan isolasi akses; tes unit state machine; build debug Android di CI; scan rahasia gitleaks.
 
+[6.2.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v6.2.0
 [6.1.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v6.1.0
 [6.0.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v6.0.0
 [5.3.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v5.3.0

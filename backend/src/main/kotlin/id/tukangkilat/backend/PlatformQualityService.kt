@@ -59,7 +59,8 @@ object PlatformQualityService {
                 it[syncedAt] = OffsetDateTime.now()
             }
         }
-        SyncResultDto(pending.size, conflicts)
+        val applied = ControlWiringService.applySyncOperations(userId)
+        SyncResultDto(pending.size + applied, conflicts)
     }
 
     fun chatKeys(userId: Long): List<ChatKeyDto> = transaction {
@@ -91,6 +92,15 @@ object PlatformQualityService {
     }
 
     fun rateLimits(): List<RateLimitDto> = transaction {
+        if (!RateLimitsTable.selectAll().where { RateLimitsTable.code eq "LOGIN" }.any()) {
+            RateLimitsTable.insert {
+                it[code] = "LOGIN"
+                it[maxCalls] = 1000
+                it[windowSeconds] = 60
+                it[enabled] = true
+                it[updatedAt] = OffsetDateTime.now()
+            }
+        }
         RateLimitsTable.selectAll().orderBy(RateLimitsTable.code to SortOrder.ASC).map {
             RateLimitDto(it[RateLimitsTable.code], it[RateLimitsTable.maxCalls],
                 it[RateLimitsTable.windowSeconds], it[RateLimitsTable.enabled])
@@ -121,11 +131,19 @@ object PlatformQualityService {
     }
 
     fun apiVersions(): List<ApiVersionDto> = transaction {
-        if (!ApiVersionsTable.selectAll().any()) {
+        if (!ApiVersionsTable.selectAll().where { ApiVersionsTable.version eq "v1" }.any()) {
             ApiVersionsTable.insert {
                 it[version] = "v1"
                 it[status] = "AKTIF"
                 it[note] = "API utama"
+                it[releasedAt] = OffsetDateTime.now()
+            }
+        }
+        if (!ApiVersionsTable.selectAll().where { ApiVersionsTable.version eq "v2" }.any()) {
+            ApiVersionsTable.insert {
+                it[version] = "v2"
+                it[status] = "AKTIF"
+                it[note] = "API kompatibel"
                 it[releasedAt] = OffsetDateTime.now()
             }
         }

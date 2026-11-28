@@ -133,6 +133,26 @@ fun TukangKilatApp(
     val usesEmbeddedBackend = listOf("127.0.0.1", "localhost", "10.0.2.2")
         .any { serverUrl.contains(it, ignoreCase = true) }
     val navController = rememberNavController()
+    val lockViewModel: id.tukangkilat.app.ui.consumer.AppLockViewModel = hiltViewModel()
+    val lockState by lockViewModel.state.collectAsState()
+    val lockUnlocked by lockViewModel.unlocked.collectAsState()
+    val lockError by lockViewModel.error.collectAsState()
+    val lockCheckFailed by lockViewModel.checkFailed.collectAsState()
+    var lockChecked by remember { mutableStateOf(false) }
+    var pinInput by remember { mutableStateOf("") }
+    val lockUserId = session.fullName
+    LaunchedEffect(lockUserId, session.isLoggedIn, backendReady) {
+        if (session.isLoggedIn && backendReady) {
+            lockViewModel.reset()
+            lockChecked = false
+            pinInput = ""
+            lockViewModel.check()
+            lockChecked = true
+        } else {
+            lockViewModel.reset()
+            lockChecked = false
+        }
+    }
 
     if (!backendReady && usesEmbeddedBackend) {
         val context = LocalContext.current
@@ -507,6 +527,28 @@ fun TukangKilatApp(
             composable(Routes.A_SERVICES) { AdminServicesScreen(onBack = { navController.navigateUp() }) }
             composable(Routes.A_PROMO) { AdminPromoScreen(onBack = { navController.navigateUp() }) }
         }
+    }
+    if (session.isLoggedIn && (lockCheckFailed || lockState?.enabled == true) && !lockUnlocked) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = {},
+            confirmButton = {
+                TextButton(onClick = { lockViewModel.verify(pinInput) }) { Text("Buka") }
+            },
+            title = { Text("Kunci aplikasi") },
+            text = {
+                Column {
+                    Text("Masukkan PIN untuk membuka aplikasi.")
+                    OutlinedTextField(
+                        value = pinInput,
+                        onValueChange = { pinInput = it },
+                        label = { Text("PIN") },
+                        singleLine = true,
+                        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation()
+                    )
+                    lockError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                }
+            }
+        )
     }
 }
 
