@@ -339,20 +339,18 @@ fun TukangKilatApp(
                     onOpenOrder = { orderId -> navController.navigate(Routes.status(orderId)) }
                 )
             }
-            composable(Routes.C_CATALOG) {
+            composable(Routes.C_CATALOG,
+                deepLinks = listOf(NavDeepLink.Builder().setUriPattern("tukangkilat://promo/{code}").build())
+            ) { entry ->
                 CatalogScreen(
+                    promoCode = entry.arguments?.getString("code"),
                     onBack = { navController.navigateUp() },
                     onOpenService = { serviceId -> navController.navigate("${Routes.C_ORDER_NEW}?serviceId=$serviceId") }
                 )
             }
             composable(Routes.C_COMMERCE) { CommerceScreen(onBack = { navController.navigateUp() }) }
-            composable(Routes.WALLET, deepLinks = listOf(
-                NavDeepLink.Builder().setUriPattern("tukangkilat://promo/{code}").build()
-            )) { entry ->
-                WalletScreen(
-                    onBack = { navController.navigateUp() },
-                    promoCode = entry.arguments?.getString("code")
-                )
+            composable(Routes.WALLET) {
+                WalletScreen(onBack = { navController.navigateUp() })
             }
             composable(Routes.T_WORKBENCH) { WorkbenchScreen(onBack = { navController.navigateUp() }) }
             composable(Routes.T_OPS) { OpsScreen(onBack = { navController.navigateUp() }) }

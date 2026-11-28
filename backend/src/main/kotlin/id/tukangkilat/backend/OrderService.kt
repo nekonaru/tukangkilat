@@ -206,6 +206,8 @@ object OrderService {
 
         // v4 pricing: surge, bundle, membership and voucher.
         var discount = 0L
+        val flash = CoreWiringService.consumeFlashSale(req.serviceId)
+        if (flash.discount > 0L) discount += flash.discount
         if (req.bundleId != null || !req.voucherCode.isNullOrBlank()) {
             val pricing = CommerceService.applyOrderPricing(
                 consumerId, service[ServicesTable.id], req.bundleId, req.voucherCode
@@ -234,7 +236,12 @@ object OrderService {
             }.coerceAtMost(subtotal)
         }
 
-        val total = serviceFee + visitFee - discount
+        val total = (serviceFee + visitFee - discount).coerceAtLeast(0)
+        val commissionRate = CoreWiringService.effectiveCommissionPercent(service[ServicesTable.id])
+        val pricingSnapshot = CoreWiringService.snapshot(
+            serviceFee, visitFee, discount, flash.saleId, commissionRate,
+            if (req.bundleId != null || !req.voucherCode.isNullOrBlank()) "v4" else "base"
+        )
         val now = OffsetDateTime.now()
         val code = generateOrderCode()
 
@@ -252,6 +259,9 @@ object OrderService {
             it[OrdersTable.visitFee] = visitFee
             it[OrdersTable.discount] = discount
             it[OrdersTable.total] = total
+            it[OrdersTable.commissionRate] = commissionRate
+            it[OrdersTable.flashSaleId] = flash.saleId
+            it[OrdersTable.pricingSnapshot] = pricingSnapshot
             it[OrdersTable.paymentMethod] = null
             it[OrdersTable.paymentStatus] = PaymentStatus.MENUNGGU.name
             it[createdAt] = now
@@ -434,6 +444,7 @@ object OrderService {
                 }
                 transitionInTx(orderId, OrderStatus.MENCARI_TEKNISI, actorId, actor)
             }
+            CoreWiringService.recordOrderPayment(orderId)
             true
         } catch (e: IllegalTransitionException) {
             false

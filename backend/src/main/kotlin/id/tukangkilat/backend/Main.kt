@@ -84,7 +84,8 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
                     MarketplaceService.evaluatePriceAlerts()
                     DispatchService.dispatchRound()
                     DispatchService.maintenanceRound()
-                    EcosystemService.processDueSubscriptions()
+                    CoreWiringService.processSubscriptions()
+                    CoreWiringService.notifyPriceAlerts()
                 } catch (e: Exception) {
                     environment.log.error("Dispatcher tick failed", e)
                 }
@@ -99,8 +100,8 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
             call.respond(mapOf(
                 "status" to "ok",
                 "mode" to if (config.h2InMemory) "embedded" else "lan",
-                "version" to "5.3.0",
-                "migrations" to "16"
+                "version" to "6.0.0",
+                "migrations" to "17"
             ))
         }
         get("/announcements") { call.respond(EcosystemService.announcements()) }

@@ -290,6 +290,9 @@ object PlatformService {
         val userId = order[OrdersTable.consumerId]
         val wallet = WalletsTable.selectAll().where { WalletsTable.userId eq userId }.singleOrNull()
         if (wallet != null && policy[SlaPoliciesTable.compensation] > 0) {
+            CoreWiringService.ledger(
+                "KOMPENSASI", 0, policy[SlaPoliciesTable.compensation], "SLA:$id"
+            )
             WalletsTable.update({ WalletsTable.userId eq userId }) {
                 it[balance] = wallet[WalletsTable.balance] + policy[SlaPoliciesTable.compensation]
                 it[updatedAt] = OffsetDateTime.now()

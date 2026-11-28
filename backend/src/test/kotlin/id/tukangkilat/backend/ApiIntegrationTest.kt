@@ -1239,6 +1239,8 @@ class ApiIntegrationTest {
             .let { json.decodeFromString<List<SlotDto>>(it).first().id }
         val orderId = client.createTestOrder(consumer, serviceId, addressId, slotId)
 
+        val balanceBefore = client.okGet("/consumer/wallet", consumer).bodyAsText()
+            .let { json.decodeFromString<WalletDto>(it).balance }
         client.post("/consumer/wallet/topup") {
             bearer(consumer)
             contentType(ContentType.Application.Json)
@@ -1247,7 +1249,7 @@ class ApiIntegrationTest {
         val paid = client.post("/consumer/wallet/pay/$orderId") { bearer(consumer) }
         assertEquals(HttpStatusCode.OK, paid.status, paid.bodyAsText())
         val result = json.decodeFromString<WalletPaymentResultDto>(paid.bodyAsText())
-        assertTrue(result.balance < 2_000_000)
+        assertEquals(balanceBefore + 2_000_000L - 150_000L, result.balance)
 
         val settings = client.put("/consumer/wallet/settings") {
             bearer(consumer)
@@ -2079,6 +2081,70 @@ class ApiIntegrationTest {
         assertTrue(jobs.any { it.code == "DISPATCH" })
         val run = client.post("/admin/quality/jobs/DISPATCH/run") { bearer(admin) }
         assertEquals(HttpStatusCode.OK, run.status)
+    }
+
+
+    @Test
+    fun `flash sale commission rule and ledger connect to order flow`() = testApplication {
+        setupApp()
+        val consumer = client.loginToken("rina", "rina12345")
+        val admin = client.loginToken("admin", "admin12345")
+        val services = client.okGet("/consumer/services", consumer).bodyAsText()
+            .let { json.decodeFromString<List<ServiceDto>>(it) }
+        val service = services.first()
+        val addressId = client.okGet("/consumer/addresses", consumer).bodyAsText()
+            .let { json.decodeFromString<List<AddressDto>>(it).first().id }
+        val slotId = client.okGet("/consumer/slots?date=${java.time.LocalDate.now().plusDays(3)}", consumer).bodyAsText()
+            .let { json.decodeFromString<List<SlotDto>>(it).first().id }
+
+        val sale = client.post("/admin/market/flash-sales") {
+            bearer(admin)
+            contentType(ContentType.Application.Json)
+            setBody("{\"serviceId\":${service.id},\"discountPercent\":20,\"quota\":2,\"hours\":24}")
+        }
+        assertEquals(HttpStatusCode.Created, sale.status)
+        val saleId = json.decodeFromString<FlashSaleDto>(sale.bodyAsText()).id
+
+        val rule = client.put("/admin/market/commission-rules/RULE60") {
+            bearer(admin)
+            contentType(ContentType.Application.Json)
+            setBody("{\"serviceId\":${service.id},\"percent\":10,\"priority\":10,\"isActive\":true}")
+        }
+        assertEquals(HttpStatusCode.OK, rule.status)
+
+        val created = client.post("/consumer/orders") {
+            bearer(consumer)
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(CreateOrderRequest.serializer(), CreateOrderRequest(
+                service.id, "Pesanan uji v6", addressId, java.time.LocalDate.now().plusDays(3).toString(), slotId
+            )))
+        }
+        assertEquals(HttpStatusCode.Created, created.status, created.bodyAsText())
+        val order = json.decodeFromString<OrderDto>(created.bodyAsText())
+        val expectedDiscount = service.basePrice * 20 / 100
+        assertEquals(service.basePrice + service.visitFee - expectedDiscount, order.total)
+
+        val snapshot = transaction {
+            OrdersTable.selectAll().where { OrdersTable.id eq order.id }.single().let { row ->
+                row[OrdersTable.commissionRate] to row[OrdersTable.flashSaleId]
+            }
+        }
+        assertEquals(10, snapshot.first)
+        assertEquals(saleId, snapshot.second)
+        val remaining = client.okGet("/consumer/market/flash-sales", consumer).bodyAsText()
+            .let { json.decodeFromString<List<FlashSaleDto>>(it).first { it.id == saleId } }
+        assertEquals(1, remaining.remaining)
+
+        client.post("/consumer/wallet/topup") {
+            bearer(consumer)
+            contentType(ContentType.Application.Json)
+            setBody("{\"amount\":1000000}")
+        }
+        val paid = client.post("/consumer/wallet/pay/${order.id}") { bearer(consumer) }
+        assertEquals(HttpStatusCode.OK, paid.status, paid.bodyAsText())
+        val ledger = client.okGet("/admin/market/ledger", admin).bodyAsText()
+            .let { json.decodeFromString<List<LedgerEntryDto>>(it) }
+        assertTrue(ledger.any { it.reference == "ORDER:${order.id}" && it.account == "PENDAPATAN" })
     }
 
 }

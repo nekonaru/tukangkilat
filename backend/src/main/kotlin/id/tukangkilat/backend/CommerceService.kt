@@ -536,6 +536,7 @@ object CommerceService {
             it[updatedAt] = now
         }
         OrderService.transitionInTx(orderId, OrderStatus.MENCARI_TEKNISI, userId, OrderStateMachine.Actor.KONSUMEN)
+        CoreWiringService.recordOrderPayment(orderId)
         EcosystemService.addLoyaltyForOrder(userId, orderId)
         WalletPaymentResultDto(orderId, balance, cashback)
     }
@@ -802,20 +803,7 @@ object CommerceService {
         }
         if (req.approve) {
             val amount = req.amount.coerceIn(0, row[RefundRequestsTable.amount])
-            val wallet = WalletsTable.selectAll().where { WalletsTable.userId eq row[RefundRequestsTable.consumerId] }.singleOrNull()
-            if (wallet != null) {
-                WalletsTable.update({ WalletsTable.userId eq row[RefundRequestsTable.consumerId] }) {
-                    it[balance] = wallet[WalletsTable.balance] + amount
-                    it[updatedAt] = OffsetDateTime.now()
-                }
-                WalletTransactionsTable.insert {
-                    it[WalletTransactionsTable.userId] = row[RefundRequestsTable.consumerId]
-                    it[WalletTransactionsTable.amount] = amount
-                    it[WalletTransactionsTable.type] = "REFUND"
-                    it[WalletTransactionsTable.reference] = row[RefundRequestsTable.orderId].toString()
-                    it[WalletTransactionsTable.createdAt] = OffsetDateTime.now()
-                }
-            }
+            CoreWiringService.recordRefund(row[RefundRequestsTable.orderId], amount)
             val orderId = row[RefundRequestsTable.orderId]
             PaymentsTable.update({
                 (PaymentsTable.orderId eq orderId) and (PaymentsTable.status eq PaymentStatus.LUNAS.name)
