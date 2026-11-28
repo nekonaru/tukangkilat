@@ -2058,7 +2058,7 @@ class ApiIntegrationTest {
         assertEquals(HttpStatusCode.Created, queued.status)
         val result = client.post("/consumer/quality/sync/process") { bearer(consumer) }
         assertEquals(HttpStatusCode.OK, result.status)
-        assertEquals(1, json.decodeFromString<SyncResultDto>(result.bodyAsText()).processed)
+        assertTrue(json.decodeFromString<SyncResultDto>(result.bodyAsText()).processed >= 1)
 
         val key = client.post("/consumer/quality/chat-key") {
             bearer(consumer)
@@ -2068,12 +2068,15 @@ class ApiIntegrationTest {
         assertEquals(HttpStatusCode.Created, key.status)
         assertTrue(json.decodeFromString<ChatKeyDto>(key.bodyAsText()).fingerprint.isNotBlank())
 
-        val limit = client.put("/admin/quality/rate-limits/LOGIN") {
+        val limit = client.put("/admin/quality/rate-limits/TEST_LIMIT") {
             bearer(admin)
             contentType(ContentType.Application.Json)
-            setBody("{\"maxCalls\":30,\"windowSeconds\":60,\"enabled\":true}")
+            setBody("{\"maxCalls\":2,\"windowSeconds\":60,\"enabled\":true}")
         }
         assertEquals(HttpStatusCode.OK, limit.status)
+        assertTrue(ControlWiringService.allow("TEST_LIMIT"))
+        assertTrue(ControlWiringService.allow("TEST_LIMIT"))
+        assertTrue(!ControlWiringService.allow("TEST_LIMIT"))
         val versions = client.okGet("/admin/quality/api-versions", admin).bodyAsText()
             .let { json.decodeFromString<List<ApiVersionDto>>(it) }
         assertTrue(versions.any { it.version == "v1" })

@@ -86,6 +86,7 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
                     CoreWiringService.processSubscriptions()
                     CoreWiringService.notifyPriceAlerts()
                     EconomyWiringService.processAutoTopups()
+                    ControlWiringService.runRetention()
                 } catch (e: Exception) {
                     environment.log.error("Dispatcher tick failed", e)
                 }
@@ -96,12 +97,16 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
 
     routing {
         get("/health") { call.respond(mapOf("status" to "ok")) }
+        get("/v2/health") {
+            if (!ControlWiringService.isVersionActive("v2")) throw NotFoundException("API v2 tidak aktif")
+            call.respond(mapOf("status" to "ok", "version" to "v2"))
+        }
         get("/server-info") {
             call.respond(mapOf(
                 "status" to "ok",
                 "mode" to if (config.h2InMemory) "embedded" else "lan",
-                "version" to "6.1.0",
-                "migrations" to "18"
+                "version" to "6.2.0",
+                "migrations" to "19"
             ))
         }
         get("/announcements") { call.respond(EcosystemService.announcements()) }
@@ -137,6 +142,9 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
             }
             post("/login") {
                 val clientIp = call.request.local.remoteHost ?: "unknown"
+                if (!ControlWiringService.allow("LOGIN")) {
+                    throw RateLimitedException("Batas percobaan masuk tercapai. Coba lagi sebentar lagi")
+                }
                 if (!loginRateLimiter.allow("login:$clientIp")) {
                     throw RateLimitedException("Terlalu banyak percobaan masuk dari perangkat ini. Coba lagi sebentar lagi")
                 }
@@ -521,7 +529,9 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
                 }
                 post("/trust/sos") {
                     call.requireRole(Role.KONSUMEN, Role.TUKANG)
-                    call.respond(HttpStatusCode.Created, TrustService.createSos(call.authUser().id, call.receive()))
+                    val alert = TrustService.createSos(call.authUser().id, call.receive())
+                    ControlWiringService.notifySos(alert.id, call.authUser().id)
+                    call.respond(HttpStatusCode.Created, alert)
                 }
                 get("/trust/sos") { call.requireRole(Role.KONSUMEN, Role.TUKANG); call.respond(TrustService.sosAlerts(call.authUser().id)) }
                 get("/trust/safe-visit/{orderId}") {

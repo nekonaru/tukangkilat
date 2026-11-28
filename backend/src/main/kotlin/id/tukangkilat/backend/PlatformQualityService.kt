@@ -59,7 +59,8 @@ object PlatformQualityService {
                 it[syncedAt] = OffsetDateTime.now()
             }
         }
-        SyncResultDto(pending.size, conflicts)
+        val applied = ControlWiringService.applySyncOperations(userId)
+        SyncResultDto(pending.size + applied, conflicts)
     }
 
     fun chatKeys(userId: Long): List<ChatKeyDto> = transaction {
