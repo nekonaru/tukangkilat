@@ -17,6 +17,9 @@ interface ApiService {
     @GET("/health")
     suspend fun health(): Map<String, String>
 
+    @GET("/system/diagnostics")
+    suspend fun diagnostics(): Map<String, String>
+
     @GET("/server-info")
     suspend fun serverInfo(): Map<String, String>
 

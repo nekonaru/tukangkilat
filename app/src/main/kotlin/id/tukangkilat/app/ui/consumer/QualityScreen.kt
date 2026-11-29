@@ -30,7 +30,8 @@ data class QualityUiState(
     val entity: String = "",
     val payload: String = "",
     val widgetType: String = "PESANAN_AKTIF",
-    val notice: String? = null
+    val notice: String? = null,
+    val diagnostics: Map<String, String> = emptyMap()
 )
 
 @HiltViewModel
@@ -45,6 +46,7 @@ class QualityViewModel @Inject constructor(private val api: ApiService) : ViewMo
                     operations = runCatching { api.syncOperations() }.getOrDefault(emptyList()),
                     keys = runCatching { api.chatKeys() }.getOrDefault(emptyList()),
                     widgets = runCatching { api.widgets() }.getOrDefault(emptyList()),
+                    diagnostics = runCatching { api.diagnostics() }.getOrDefault(emptyMap()),
                     entity = _state.value.entity, payload = _state.value.payload,
                     widgetType = _state.value.widgetType, notice = _state.value.notice
                 )
@@ -114,6 +116,8 @@ fun QualityScreen(onBack: () -> Unit, viewModel: QualityViewModel = hiltViewMode
         topBar = { TKTopAppBar("Kualitas Platform", onBack = onBack, showBell = false) }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+            SectionLabel("Diagnostik")
+            state.diagnostics.forEach { (key, value) -> Text("$key: $value", style = MaterialTheme.typography.bodySmall) }
             SectionLabel("Sinkronisasi offline")
             TKOutlinedField(state.entity, { viewModel.field("entity", it) }, label = "Entity")
             TKOutlinedField(state.payload, { viewModel.field("payload", it) }, label = "Payload")
