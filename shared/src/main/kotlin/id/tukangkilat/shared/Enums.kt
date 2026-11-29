@@ -72,6 +72,7 @@ enum class WsEventType {
     PRICE_ALERT,
     SOS_ALERT,
     CHAT_TYPING,
+    CHAT_SILENT,
     OFFER_NEW,
     OFFER_EXPIRED,
     TECHNICIAN_LOCATION,

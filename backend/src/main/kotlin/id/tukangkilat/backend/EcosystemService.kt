@@ -448,7 +448,12 @@ object EcosystemService {
             DirectPeerDto(
                 peerId = peerId,
                 unreadCount = unread,
-                lastMessage = rows.firstOrNull()?.get(DirectMessagesTable.body)?.take(80) ?: "",
+                lastMessage = rows.firstOrNull()?.let { row ->
+                    ChatCryptoService.reveal(
+                        row[DirectMessagesTable.consumerId], row[DirectMessagesTable.technicianId],
+                        row[DirectMessagesTable.body], row[DirectMessagesTable.cipher]
+                    ).take(80)
+                } ?: "",
                 lastAt = rows.firstOrNull()?.get(DirectMessagesTable.createdAt)?.toString() ?: ""
             )
         }
@@ -470,7 +475,12 @@ object EcosystemService {
             .singleOrNull()?.get(UsersTable.fullName) ?: "Pengguna"
         return MessageReportDto(
             row[MessageReportsTable.id], messageId, reporterId, reporter,
-            message?.get(DirectMessagesTable.body) ?: "[pesan tidak ditemukan]",
+            message?.let {
+                ChatCryptoService.reveal(
+                    it[DirectMessagesTable.consumerId], it[DirectMessagesTable.technicianId],
+                    it[DirectMessagesTable.body], it[DirectMessagesTable.cipher]
+                )
+            } ?: "[pesan tidak ditemukan]",
             row[MessageReportsTable.reason], row[MessageReportsTable.status],
             row[MessageReportsTable.createdAt].toString()
         )

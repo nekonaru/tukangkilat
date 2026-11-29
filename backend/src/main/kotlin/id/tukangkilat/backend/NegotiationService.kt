@@ -52,9 +52,8 @@ object NegotiationService {
                 it[createdAt] = OffsetDateTime.now()
             } get DirectMessagesTable.id
         }
-        if (!ChatCryptoService.isQuiet(peerId)) {
-            WsHub.sendTo(peerId, WsEvent(WsEventType.CHAT_MESSAGE, null))
-        }
+        val eventType = if (ChatCryptoService.isQuiet(peerId)) WsEventType.CHAT_SILENT else WsEventType.CHAT_MESSAGE
+        WsHub.sendTo(peerId, WsEvent(eventType, null))
         return listMessages(userId, peerId).first { it.id == created }
     }
 

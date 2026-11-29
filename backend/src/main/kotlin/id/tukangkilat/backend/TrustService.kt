@@ -392,7 +392,15 @@ object TrustService {
             "consents" to consents(userId).map { mapOf(it.kind to it.granted.toString()) },
             "orders" to myOrderIds.map { it.toString() },
             "messages" to DirectMessagesTable.selectAll().where { DirectMessagesTable.consumerId eq userId }
-                .map { mapOf("id" to it[DirectMessagesTable.id].toString(), "body" to it[DirectMessagesTable.body]) },
+                .map {
+                    mapOf(
+                        "id" to it[DirectMessagesTable.id].toString(),
+                        "body" to ChatCryptoService.reveal(
+                            it[DirectMessagesTable.consumerId], it[DirectMessagesTable.technicianId],
+                            it[DirectMessagesTable.body], it[DirectMessagesTable.cipher]
+                        )
+                    )
+                },
             "wallet" to WalletTransactionsTable.selectAll()
                 .where { WalletTransactionsTable.userId eq userId }
                 .map { mapOf("amount" to it[WalletTransactionsTable.amount].toString(), "type" to it[WalletTransactionsTable.type]) },

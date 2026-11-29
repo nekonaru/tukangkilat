@@ -26,12 +26,10 @@ object ChatWiringService {
             append("Riwayat percakapan Tukang Kilat\n")
             rows.forEach { row ->
                 val sender = if (row[DirectMessagesTable.senderId] == userId) "Saya" else "Lawan bicara"
-                val body = if (row[DirectMessagesTable.cipher] == "XOR1")
-                    ChatCryptoService.decrypt(
-                        row[DirectMessagesTable.consumerId], row[DirectMessagesTable.technicianId],
-                        row[DirectMessagesTable.body]
-                    )
-                else row[DirectMessagesTable.body]
+                val body = ChatCryptoService.reveal(
+                    row[DirectMessagesTable.consumerId], row[DirectMessagesTable.technicianId],
+                    row[DirectMessagesTable.body], row[DirectMessagesTable.cipher]
+                )
                 append("${row[DirectMessagesTable.createdAt]} [$sender] $body\n")
             }
         }

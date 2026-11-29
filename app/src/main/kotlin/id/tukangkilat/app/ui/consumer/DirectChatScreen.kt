@@ -18,6 +18,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.tukangkilat.app.data.api.ApiService
+import id.tukangkilat.app.data.ws.WsManager
+import id.tukangkilat.shared.WsEventType
 import id.tukangkilat.app.data.local.SessionManager
 import id.tukangkilat.app.ui.components.*
 import id.tukangkilat.app.ui.theme.TKShape
@@ -52,7 +54,8 @@ data class DirectChatUiState(
 @HiltViewModel
 class DirectChatViewModel @Inject constructor(
     private val api: ApiService,
-    private val sessionManager: SessionManager
+    private val sessionManager: SessionManager,
+    private val wsManager: WsManager
 ) : ViewModel() {
     private val _state = MutableStateFlow(DirectChatUiState())
     val state: StateFlow<DirectChatUiState> = _state.asStateFlow()
@@ -100,16 +103,38 @@ class DirectChatViewModel @Inject constructor(
 
     fun setPeer(peerId: Long) { currentPeer = peerId }
 
-    fun onSearch(value: String) { _state.value = _state.value.copy(search = value) }
+    init {
+        viewModelScope.launch {
+            wsManager.events.collect { event ->
+                if (event.type == WsEventType.CHAT_TYPING || event.type == WsEventType.CHAT_SILENT ||
+                    event.type == WsEventType.CHAT_MESSAGE) {
+                    _state.value = _state.value.copy(typing = true)
+                    kotlinx.coroutines.delay(1500)
+                    _state.value = _state.value.copy(typing = false)
+                    if (currentPeer > 0) load(currentPeer, technicianSideValue)
+                }
+            }
+        }
+    }
 
-    fun export() {
+    fun togglePin(messageId: Long, pinned: Boolean) {
+        val peer = currentPeer
+        if (peer <= 0) return
         viewModelScope.launch {
             try {
-                val text = if (technicianSideValue) api.exportTechnicianChat(currentPeer) else api.exportChat(currentPeer)
-                _state.value = _state.value.copy(notice = "Riwayat diekspor (${text.length} karakter)")
+                val req = mapOf("pinned" to !pinned)
+                if (technicianSideValue) api.pinTechnicianMessage(messageId, req)
+                else api.pinConsumerMessage(messageId, req)
+                _state.value = _state.value.copy(notice = if (pinned) "Semat dilepas" else "Pesan disematkan")
+                load(peer, technicianSideValue)
             } catch (e: Exception) { _state.value = _state.value.copy(notice = e.cleanApiError()) }
         }
     }
+
+    fun onSearch(value: String) { _state.value = _state.value.copy(search = value) }
+
+    suspend fun exportText(peer: Long): String =
+        if (technicianSideValue) api.exportTechnicianChat(peer) else api.exportChat(peer)
 
     private var technicianSideValue: Boolean = false
 
@@ -233,6 +258,7 @@ fun DirectChatScreen(
             if (state.error != null && state.messages.isEmpty()) {
                 ErrorView(message = state.error ?: "Ada kendala sebentar", onRetry = { viewModel.load(peerId, technicianSide) })
             } else {
+                if (state.typing) Text("Lawan bicara sedang mengetik...", style = MaterialTheme.typography.bodySmall)
                 OutlinedTextField(
                     value = state.search,
                     onValueChange = viewModel::onSearch,
@@ -243,7 +269,9 @@ fun DirectChatScreen(
                     Modifier.fillMaxSize().weight(1f).padding(horizontal = TKSpacing.Sm),
                     verticalArrangement = Arrangement.spacedBy(TKSpacing.Xs)
                 ) {
-                    items(state.messages.filter { it.pinned }, key = { "pin${it.id}" }) { message ->
+                    items(state.messages.filter {
+                        it.pinned && (state.search.isBlank() || it.body.contains(state.search, true))
+                    }, key = { "pin${it.id}" }) { message ->
                         Text("Tersemat: ${message.body}", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                     }
                     items(
@@ -257,6 +285,9 @@ fun DirectChatScreen(
                             time = message.createdAt.takeLast(8).take(5),
                             mine = mine
                         )
+                        TextButton(onClick = { viewModel.togglePin(message.id, message.pinned) }) {
+                            Text(if (message.pinned) "Lepaskan sematan" else "Sematkan")
+                        }
                         if (!mine) {
                             TextButton(onClick = { viewModel.report(message.id, technicianSide, "Pesan tidak pantas") }) {
                                 Text("Laporkan pesan", style = MaterialTheme.typography.labelSmall)
@@ -265,7 +296,16 @@ fun DirectChatScreen(
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(TKSpacing.Xs)) {
-                    TextButton(onClick = viewModel::export) { Text("Ekspor") }
+                    val exportContext = androidx.compose.ui.platform.LocalContext.current
+                    TextButton(onClick = {
+                        viewModel.viewModelScope.launch {
+                            try {
+                                val text = viewModel.exportText(peerId)
+                                val clipboard = exportContext.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Riwayat chat", text))
+                            } catch (_: Exception) {}
+                        }
+                    }) { Text("Ekspor") }
                     if (technicianSide && state.templates.isNotEmpty()) {
                         var showTemplates by remember { mutableStateOf(false) }
                         TextButton(onClick = { showTemplates = true }) { Text("Template") }

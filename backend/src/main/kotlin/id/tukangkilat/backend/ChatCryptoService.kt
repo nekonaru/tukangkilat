@@ -34,6 +34,9 @@ object ChatCryptoService {
         encoded
     }
 
+    fun reveal(consumerId: Long, technicianId: Long, body: String, cipher: String): String =
+        if (cipher == "XOR1") decrypt(consumerId, technicianId, body) else body
+
     /** True when quiet hours from user preferences should suppress a chat push. */
     fun isQuiet(userId: Long): Boolean {
         val prefs = transaction {
