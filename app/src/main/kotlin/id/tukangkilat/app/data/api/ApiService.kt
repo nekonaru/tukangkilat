@@ -364,6 +364,15 @@ interface ApiService {
         @Body req: ReportMessageRequest
     ): MessageReportDto
 
+    @POST("/consumer/direct-messages/{messageId}/pin")
+    suspend fun pinConsumerMessage(@Path("messageId") messageId: Long, @Body req: Map<String, Boolean>): Map<String, String>
+
+    @GET("/consumer/direct-messages/{peerId}/export")
+    suspend fun exportChat(@Path("peerId") peerId: Long): String
+
+    @POST("/consumer/direct-messages/{peerId}/typing")
+    suspend fun notifyTyping(@Path("peerId") peerId: Long): Map<String, String>
+
     @GET("/consumer/technicians/{technicianId}/messages")
     suspend fun consumerMessages(@Path("technicianId") technicianId: Long): List<DirectMessageDto>
 
@@ -509,6 +518,15 @@ interface ApiService {
 
     @DELETE("/technician/auto-schedule/{id}")
     suspend fun deleteAutoSchedule(@Path("id") id: Long)
+
+    @POST("/technician/direct-messages/{messageId}/pin")
+    suspend fun pinTechnicianMessage(@Path("messageId") messageId: Long, @Body req: Map<String, Boolean>): Map<String, String>
+
+    @GET("/technician/direct-messages/{consumerId}/export")
+    suspend fun exportTechnicianChat(@Path("consumerId") consumerId: Long): String
+
+    @POST("/technician/direct-messages/{consumerId}/typing")
+    suspend fun notifyTechnicianTyping(@Path("consumerId") consumerId: Long): Map<String, String>
 
     @GET("/technician/direct-messages/{consumerId}")
     suspend fun technicianDirectMessages(@Path("consumerId") consumerId: Long): List<DirectMessageDto>

@@ -105,8 +105,8 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
             call.respond(mapOf(
                 "status" to "ok",
                 "mode" to if (config.h2InMemory) "embedded" else "lan",
-                "version" to "6.3.0",
-                "migrations" to "20"
+                "version" to "7.0.0",
+                "migrations" to "21"
             ))
         }
         get("/announcements") { call.respond(EcosystemService.announcements()) }
@@ -256,6 +256,21 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
                     call.requireRole(Role.KONSUMEN)
                     val body = call.receive<ReportMessageRequest>()
                     call.respond(EcosystemService.reportMessage(call.authUser().id, body.copy(messageId = call.parameters["messageId"]!!.toLong())))
+                }
+                post("/direct-messages/{messageId}/pin") {
+                    call.requireRole(Role.KONSUMEN)
+                    val body = call.receive<Map<String, Boolean>>()
+                    ChatWiringService.setPinned(call.authUser().id, call.parameters["messageId"]!!.toLong(), body["pinned"] ?: true)
+                    call.respond(mapOf("status" to "ok"))
+                }
+                get("/direct-messages/{peerId}/export") {
+                    call.requireRole(Role.KONSUMEN)
+                    call.respondText(ChatWiringService.export(call.authUser().id, call.parameters["peerId"]!!.toLong()))
+                }
+                post("/direct-messages/{peerId}/typing") {
+                    call.requireRole(Role.KONSUMEN)
+                    ChatWiringService.notifyTyping(call.authUser().id, call.parameters["peerId"]!!.toLong())
+                    call.respond(mapOf("status" to "ok"))
                 }
                 get("/technicians/{technicianId}/messages") {
                     call.requireRole(Role.KONSUMEN)
@@ -751,6 +766,21 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
                 call.requireRole(Role.TUKANG)
                 EcosystemService.deleteAutoSchedule(call.authUser().id, call.parameters["id"]!!.toLong())
                 call.respond(HttpStatusCode.NoContent)
+            }
+            post("/direct-messages/{messageId}/pin") {
+                call.requireRole(Role.TUKANG)
+                val body = call.receive<Map<String, Boolean>>()
+                ChatWiringService.setPinned(call.authUser().id, call.parameters["messageId"]!!.toLong(), body["pinned"] ?: true)
+                call.respond(mapOf("status" to "ok"))
+            }
+            get("/direct-messages/{consumerId}/export") {
+                call.requireRole(Role.TUKANG)
+                call.respondText(ChatWiringService.export(call.authUser().id, call.parameters["consumerId"]!!.toLong()))
+            }
+            post("/direct-messages/{consumerId}/typing") {
+                call.requireRole(Role.TUKANG)
+                ChatWiringService.notifyTyping(call.authUser().id, call.parameters["consumerId"]!!.toLong())
+                call.respond(mapOf("status" to "ok"))
             }
             get("/direct-messages/{consumerId}") {
                 call.requireRole(Role.TUKANG)
