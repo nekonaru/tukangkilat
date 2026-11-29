@@ -17,7 +17,7 @@ import java.util.zip.ZipOutputStream
 /** Portable snapshot of the embedded backend: all rows as JSON plus uploaded photos. */
 object DatabaseTransfer {
 
-    private const val VERSION = 16
+    private const val VERSION = 17
     private const val DATA_FILE = "database.json"
     private const val MAX_JSON_BYTES = 64 * 1024 * 1024
     private const val MAX_PHOTO_BYTES = 8 * 1024 * 1024
@@ -48,7 +48,8 @@ object DatabaseTransfer {
         "reputation_scores", "certifications", "courses", "enrollments", "gear_items", "teams",
         "team_helpers", "availability_heatmap", "work_permits", "earnings_forecasts",
         "tax_simulations", "payout_schedules", "quality_scores", "storefronts",
-        "sync_operations", "chat_keys", "rate_limits", "api_versions", "widget_configs", "scheduled_jobs"
+        "sync_operations", "chat_keys", "rate_limits", "api_versions", "widget_configs", "scheduled_jobs",
+        "group_buy_members"
     )
 
     /** Tables present in every snapshot format, used to validate older archives. */
@@ -72,7 +73,7 @@ object DatabaseTransfer {
         "job_bids", "gift_cards", "point_redemptions", "tips", "wishlists", "price_alerts",
         "price_history", "ledger_entries", "certifications", "enrollments", "gear_items",
         "teams", "team_helpers", "work_permits", "tax_simulations", "quality_scores", "availability_heatmap", "earnings_forecasts",
-        "sync_operations", "chat_keys", "scheduled_jobs"
+        "sync_operations", "chat_keys", "scheduled_jobs", "group_buy_members"
     )
 
     private val SAFE_TABLES = TABLES.toSet()

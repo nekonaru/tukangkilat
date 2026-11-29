@@ -105,8 +105,8 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
             call.respond(mapOf(
                 "status" to "ok",
                 "mode" to if (config.h2InMemory) "embedded" else "lan",
-                "version" to "7.1.0",
-                "migrations" to "22"
+                "version" to "7.2.0",
+                "migrations" to "23"
             ))
         }
         get("/announcements") { call.respond(EcosystemService.announcements()) }
@@ -150,6 +150,20 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
                 }
                 val req = call.receive<LoginRequest>()
                 val response = authService.login(req, jwt)
+                if (ControlDeviceService.requiresOtp(response.user.id)) {
+                    val code = req.otp ?: throw BadRequestException("Perangkat ini memerlukan kode OTP")
+                    val factor = TrustService.twoFactor(response.user.id)
+                    val expires = factor.otpExpires?.let { runCatching { OffsetDateTime.parse(it) }.getOrNull() }
+                    if (expires == null || expires.isBefore(OffsetDateTime.now()) || factor.otpCode != code.trim()) {
+                        throw BadRequestException("Kode OTP tidak valid")
+                    }
+                    transaction {
+                        TwoFactorsTable.update({ TwoFactorsTable.userId eq response.user.id }) {
+                            it[otpCode] = ""
+                            it[otpExpires] = null
+                        }
+                    }
+                }
                 val factor = TrustService.twoFactor(response.user.id)
                 if (factor.enabled) {
                     val code = req.otp ?: throw BadRequestException("Kode OTP diperlukan")
@@ -451,7 +465,11 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
                 }
                 post("/market/group-buys/{id}/join") {
                     call.requireRole(Role.KONSUMEN)
-                    call.respond(MarketplaceService.joinGroupBuy(call.parameters["id"]!!.toLong()))
+                    call.respond(ControlDeviceService.joinGroup(call.authUser().id, call.parameters["id"]!!.toLong()))
+                }
+                get("/market/group-buys/mine") {
+                    call.requireRole(Role.KONSUMEN)
+                    call.respond(ControlDeviceService.myGroups(call.authUser().id))
                 }
                 get("/market/gift-cards") { call.requireRole(Role.KONSUMEN); call.respond(MarketplaceService.giftCards(call.authUser().id)) }
                 post("/market/gift-cards") {
@@ -1241,6 +1259,10 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
             post("/trust/backups/{id}/run") {
                 call.requireRole(Role.ADMIN)
                 call.respond(TrustService.runBackupJob(call.authUser().id, call.parameters["id"]!!.toLong()))
+            }
+            get("/trust/backups/{id}/artifact") {
+                call.requireRole(Role.ADMIN)
+                call.respondText(ControlDeviceService.backupArtifact())
             }
             get("/quality/rate-limits") { call.requireRole(Role.ADMIN); call.respond(PlatformQualityService.rateLimits()) }
             put("/quality/rate-limits/{code}") {

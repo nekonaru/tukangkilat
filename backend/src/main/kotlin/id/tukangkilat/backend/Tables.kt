@@ -413,6 +413,7 @@ object TrustedDevicesTable : Table("trusted_devices") {
     val deviceName = varchar("device_name", 120)
     val deviceId = varchar("device_id", 120)
     val trusted = bool("trusted")
+    val loginOtpRequired = bool("login_otp_required")
     val createdAt = safeTimestampWithTimeZone("created_at")
     val lastSeen = safeTimestampWithTimeZone("last_seen")
     override val primaryKey = PrimaryKey(id)
@@ -552,6 +553,14 @@ object FlashSalesTable : Table("flash_sales") {
     val endsAt = safeTimestampWithTimeZone("ends_at")
     val isActive = bool("is_active")
     val createdAt = safeTimestampWithTimeZone("created_at")
+    override val primaryKey = PrimaryKey(id)
+}
+
+object GroupBuyMembersTable : Table("group_buy_members") {
+    val id = long("id").autoIncrement()
+    val groupId = long("group_id").references(GroupBuysTable.id)
+    val userId = long("user_id").references(UsersTable.id)
+    val joinedAt = safeTimestampWithTimeZone("joined_at")
     override val primaryKey = PrimaryKey(id)
 }
 
@@ -860,6 +869,7 @@ object ScheduledJobsTable : Table("scheduled_jobs") {
     val intervalMs = long("interval_ms")
     val enabled = bool("enabled")
     val lastRun = safeTimestampWithTimeZone("last_run").nullable()
+    val lastResult = varchar("last_result", 255)
     val createdAt = safeTimestampWithTimeZone("created_at")
     override val primaryKey = PrimaryKey(id)
 }

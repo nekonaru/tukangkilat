@@ -2236,7 +2236,7 @@ class ApiIntegrationTest {
         }
         val info = client.get("/server-info")
         assertEquals(HttpStatusCode.OK, info.status)
-        assertTrue(info.bodyAsText().contains("7.1.0"))
+        assertTrue(info.bodyAsText().contains("7.2.0"))
     }
 
 
@@ -2310,6 +2310,57 @@ class ApiIntegrationTest {
         val history = client.okGet("/consumer/ledger/history", consumer).bodyAsText()
             .let { json.decodeFromString<List<LedgerEntryDto>>(it) }
         assertTrue(history.isNotEmpty())
+    }
+
+
+    @Test
+    fun `group membership device otp job execution and backup artifact work`() = testApplication {
+        setupApp()
+        val consumer = client.loginToken("rina", "rina12345")
+        val admin = client.loginToken("admin", "admin12345")
+        val serviceId = client.okGet("/consumer/services", consumer).bodyAsText()
+            .let { json.decodeFromString<List<ServiceDto>>(it).first().id }
+        val group = client.post("/consumer/market/group-buys") {
+            bearer(consumer)
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(CreateGroupBuyRequest.serializer(), CreateGroupBuyRequest(serviceId, "RT uji", 3)))
+        }
+        val groupId = json.decodeFromString<GroupBuyDto>(group.bodyAsText()).id
+        client.post("/consumer/market/group-buys/$groupId/join") { bearer(consumer) }
+        val joined = client.post("/consumer/market/group-buys/$groupId/join") { bearer(consumer) }
+        assertEquals(HttpStatusCode.OK, joined.status)
+        val mine = client.okGet("/consumer/market/group-buys/mine", consumer).bodyAsText()
+            .let { json.decodeFromString<List<GroupBuyDto>>(it) }
+        assertTrue(mine.any { it.id == groupId })
+
+        client.post("/consumer/trust/devices") {
+            bearer(consumer)
+            contentType(ContentType.Application.Json)
+            setBody("{\"deviceName\":\"Perangkat asing\",\"deviceId\":\"untrusted-1\",\"trusted\":false}")
+        }
+        val otpRequired = client.post("/auth/login") {
+            contentType(ContentType.Application.Json)
+            setBody("{\"username\":\"rina\",\"password\":\"rina12345\"}")
+        }
+        assertEquals(HttpStatusCode.BadRequest, otpRequired.status)
+        transaction {
+            TrustedDevicesTable.update({ TrustedDevicesTable.deviceId eq "untrusted-1" }) {
+                it[trusted] = true
+                it[loginOtpRequired] = false
+            }
+        }
+
+        val job = client.post("/admin/quality/jobs/DISPATCH/run") { bearer(admin) }
+        assertEquals(HttpStatusCode.OK, job.status)
+        val backup = client.post("/admin/trust/backups") {
+            bearer(admin)
+            contentType(ContentType.Application.Json)
+            setBody("{\"name\":\"Cadangan uji\",\"frequency\":\"HARIAN\",\"enabled\":true}")
+        }
+        val backupId = json.decodeFromString<BackupJobDto>(backup.bodyAsText()).id
+        val artifact = client.get("/admin/trust/backups/$backupId/artifact") { bearer(admin) }
+        assertEquals(HttpStatusCode.OK, artifact.status)
+        assertTrue(artifact.bodyAsText().contains("Tukang Kilat backup"))
     }
 
 }

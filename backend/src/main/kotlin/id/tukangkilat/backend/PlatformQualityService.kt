@@ -244,12 +244,26 @@ object PlatformQualityService {
         jobs().first { it.code == normalizedCode }
     }
 
-    fun runJob(code: String): ScheduledJobDto = transaction {
-        val row = ScheduledJobsTable.selectAll().where { ScheduledJobsTable.code eq code }
-            .singleOrNull() ?: throw NotFoundException("Jadwal tidak ditemukan")
-        ScheduledJobsTable.update({ ScheduledJobsTable.id eq row[ScheduledJobsTable.id] }) {
-            it[lastRun] = OffsetDateTime.now()
+    suspend fun runJob(code: String): ScheduledJobDto {
+        jobs()
+        val row = transaction {
+            ScheduledJobsTable.selectAll().where { ScheduledJobsTable.code eq code }
+                .singleOrNull() ?: throw NotFoundException("Jadwal tidak ditemukan")
         }
-        jobs().first { it.id == row[ScheduledJobsTable.id] }
+        val result = try {
+            when (row[ScheduledJobsTable.code]) {
+                "DISPATCH" -> { DispatchService.dispatchRound(); "dispatch selesai" }
+                "MAINTENANCE" -> { DispatchService.maintenanceRound(); "maintenance selesai" }
+                "AUTO_ONLINE" -> { EcosystemService.applyAutoSchedules(); "auto online diterapkan" }
+                else -> "tanpa aksi"
+            }
+        } catch (e: Exception) { "gagal: ${e.message ?: "error"}" }
+        transaction {
+            ScheduledJobsTable.update({ ScheduledJobsTable.id eq row[ScheduledJobsTable.id] }) {
+                it[lastRun] = OffsetDateTime.now()
+                it[lastResult] = result.take(255)
+            }
+        }
+        return jobs().first { it.id == row[ScheduledJobsTable.id] }
     }
 }
