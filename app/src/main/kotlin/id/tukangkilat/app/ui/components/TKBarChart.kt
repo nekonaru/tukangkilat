@@ -8,6 +8,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 /** Lightweight native bar chart. No external chart dependency. */
@@ -20,8 +26,12 @@ fun TKBarChart(
     if (values.isEmpty()) return
     val color = MaterialTheme.colorScheme.primary
     val track = MaterialTheme.colorScheme.surfaceVariant
+    val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val measurer: TextMeasurer = rememberTextMeasurer()
+    val textStyle = MaterialTheme.typography.labelSmall
     val max = (values.maxOrNull() ?: 1f).coerceAtLeast(1f)
-    Canvas(modifier.fillMaxWidth().height(140.dp)) {
+    Canvas(modifier.fillMaxWidth().height(140.dp)
+        .semantics { contentDescription = labels.joinToString(", ") }) {
         val count = values.size
         val slot = size.width / count
         val barWidth = slot * 0.55f
@@ -38,6 +48,15 @@ fun TKBarChart(
                 topLeft = Offset(left, size.height - 28f - height),
                 size = Size(barWidth, height)
             )
+            if (index < labels.size) {
+                val text = labels[index].take(8)
+                val layout = measurer.measure(text, textStyle)
+                drawText(
+                    textLayoutResult = layout,
+                    color = labelColor,
+                    topLeft = Offset(left - (layout.size.width - barWidth) / 2f, size.height - 22f)
+                )
+            }
         }
     }
 }
