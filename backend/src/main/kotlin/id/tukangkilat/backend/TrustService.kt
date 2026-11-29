@@ -45,6 +45,7 @@ object TrustService {
                 it[deviceName] = req.deviceName.trim().take(120)
                 it[deviceId] = req.deviceId.trim().take(120)
                 it[trusted] = req.trusted
+                it[loginOtpRequired] = !req.trusted
                 it[createdAt] = OffsetDateTime.now()
                 it[lastSeen] = OffsetDateTime.now()
             } get TrustedDevicesTable.id
@@ -52,6 +53,7 @@ object TrustService {
             TrustedDevicesTable.update({ TrustedDevicesTable.id eq existing[TrustedDevicesTable.id] }) {
                 it[deviceName] = req.deviceName.trim().take(120)
                 it[trusted] = req.trusted
+                it[loginOtpRequired] = !req.trusted
                 it[lastSeen] = OffsetDateTime.now()
             }
             existing[TrustedDevicesTable.id]

@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.2.0] - 2026-11-29
+
+### Changed
+
+- Group buying records one membership per user and prevents duplicate joins.
+- Untrusted devices require an OTP at login.
+- Scheduled jobs execute their named maintenance work.
+- Backup jobs can produce a portable text artifact.
+- Migration V23 adds membership and device columns and is included in export/import.
+
 ## [7.1.0] - 2026-11-29
 
 ### Changed
@@ -562,6 +572,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Demo data**: seeded services (Perbaikan Listrik, Pipa Bocor, Servis AC), slots (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, demo accounts for admin, consumer, and two technicians.
 - **Verification**: backend integration tests covering auth, RBAC, full order lifecycle, payment simulator, cancellation rules, and access isolation; shared module state machine tests; Android debug build in CI; gitleaks secret scan.
 
+[7.2.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v7.2.0
 [7.1.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v7.1.0
 [7.0.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v7.0.0
 [6.3.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v6.3.0
