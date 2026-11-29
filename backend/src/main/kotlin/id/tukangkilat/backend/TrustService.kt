@@ -64,7 +64,10 @@ object TrustService {
     fun setDeviceTrust(userId: Long, id: Long, trusted: Boolean) = transaction {
         val updated = TrustedDevicesTable.update({
             (TrustedDevicesTable.id eq id) and (TrustedDevicesTable.userId eq userId)
-        }) { it[this.trusted] = trusted }
+        }) {
+                it[this.trusted] = trusted
+                it[loginOtpRequired] = !trusted
+            }
         if (updated == 0) throw NotFoundException("Perangkat tidak ditemukan")
     }
 

@@ -28,7 +28,11 @@ object ControlDeviceService {
                 it[status] = if (joined >= group[GroupBuysTable.targetCount]) "TERCAPAI" else "OPEN"
             }
         }
-        MarketplaceService.groupBuys().first { it.id == groupId }
+        val updated = GroupBuysTable.selectAll().where { GroupBuysTable.id eq groupId }.single()
+        GroupBuyDto(
+            updated[GroupBuysTable.id], updated[GroupBuysTable.serviceId], updated[GroupBuysTable.areaName],
+            updated[GroupBuysTable.targetCount], updated[GroupBuysTable.joinedCount], updated[GroupBuysTable.status]
+        )
     }
 
     fun myGroups(userId: Long): List<GroupBuyDto> = transaction {

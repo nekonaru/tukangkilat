@@ -97,6 +97,12 @@ object MarketplaceService {
             it[status] = "OPEN"
             it[createdAt] = OffsetDateTime.now()
         } get GroupBuysTable.id
+        val memberId = userId
+        GroupBuyMembersTable.insert {
+            it[GroupBuyMembersTable.groupId] = id
+            it[GroupBuyMembersTable.userId] = memberId
+            it[GroupBuyMembersTable.joinedAt] = OffsetDateTime.now()
+        }
         groupBuys().first { it.id == id }
     }
 

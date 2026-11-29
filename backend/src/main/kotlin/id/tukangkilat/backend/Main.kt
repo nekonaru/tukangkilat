@@ -157,6 +157,12 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
                     if (expires == null || expires.isBefore(OffsetDateTime.now()) || factor.otpCode != code.trim()) {
                         throw BadRequestException("Kode OTP tidak valid")
                     }
+                    transaction {
+                        TwoFactorsTable.update({ TwoFactorsTable.userId eq response.user.id }) {
+                            it[otpCode] = ""
+                            it[otpExpires] = null
+                        }
+                    }
                 }
                 val factor = TrustService.twoFactor(response.user.id)
                 if (factor.enabled) {
