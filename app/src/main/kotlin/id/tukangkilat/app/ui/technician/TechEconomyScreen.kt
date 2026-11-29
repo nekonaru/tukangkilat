@@ -217,6 +217,10 @@ fun TechEconomyScreen(onBack: () -> Unit, viewModel: TechEconomyViewModel = hilt
                             Text("Skor keseluruhan ${r.overall}", fontWeight = FontWeight.Bold)
                             Text("Kualitas ${r.quality} · respons ${r.response} · ketepatan ${r.punctuality} · kepuasan ${r.satisfaction}")
                         }
+                        TKBarChart(
+                            values = listOf(r.quality, r.response, r.punctuality, r.satisfaction).map { it.toFloat() },
+                            labels = listOf("Kualitas", "Respons", "Ketepatan", "Kepuasan")
+                        )
                     }
                 }
                 1 -> LazyColumn(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {

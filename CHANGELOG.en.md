@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.3.0] - 2026-11-29
+
+### Added
+
+- Native Canvas bar charts for weekly order trends and technician reputation, without a chart library.
+- Migration smoke test verifying all migrations apply and key tables exist.
+
+### Changed
+
+- Final hardening of the v6 plan: existing features are connected, enforced, and verified end to end.
+- Migration V20 adds quality indexes and is included in export/import.
+
 ## [6.2.0] - 2026-11-29
 
 ### Changed
@@ -527,6 +539,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Demo data**: seeded services (Perbaikan Listrik, Pipa Bocor, Servis AC), slots (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, demo accounts for admin, consumer, and two technicians.
 - **Verification**: backend integration tests covering auth, RBAC, full order lifecycle, payment simulator, cancellation rules, and access isolation; shared module state machine tests; Android debug build in CI; gitleaks secret scan.
 
+[6.3.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v6.3.0
 [6.2.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v6.2.0
 [6.1.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v6.1.0
 [6.0.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v6.0.0

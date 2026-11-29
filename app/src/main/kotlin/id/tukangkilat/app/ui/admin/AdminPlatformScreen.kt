@@ -186,6 +186,13 @@ fun AdminPlatformScreen(onBack: () -> Unit, viewModel: AdminPlatformViewModel = 
                             Text("Sengketa terbuka ${s.openDisputes} · SLA ${s.slaBreaches} · ulasan dilaporkan ${s.flaggedReviews}")
                         }
                     }
+                    if (state.weekly.isNotEmpty()) {
+                        SectionLabel("Tren pesanan mingguan")
+                        TKBarChart(
+                            values = state.weekly.map { it.orders.toFloat() },
+                            labels = state.weekly.map { it.weekStart }
+                        )
+                    }
                 }
                 1 -> Column(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
                     TKOutlinedField(state.flagKey, { viewModel.field("flagKey", it) }, label = "Kunci fitur")
