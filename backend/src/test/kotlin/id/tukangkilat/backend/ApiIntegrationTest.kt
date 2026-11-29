@@ -2236,7 +2236,7 @@ class ApiIntegrationTest {
         }
         val info = client.get("/server-info")
         assertEquals(HttpStatusCode.OK, info.status)
-        assertTrue(info.bodyAsText().contains("7.0.0"))
+        assertTrue(info.bodyAsText().contains("7.1.0"))
     }
 
 
@@ -2280,6 +2280,36 @@ class ApiIntegrationTest {
 
         val typing = client.post("/technician/direct-messages/2/typing") { bearer(technician) }
         assertEquals(HttpStatusCode.OK, typing.status)
+    }
+
+
+    @Test
+    fun `ledger reconciliation invoice and export work`() = testApplication {
+        setupApp()
+        val consumer = client.loginToken("rina", "rina12345")
+        val admin = client.loginToken("admin", "admin12345")
+        val recon = client.okGet("/consumer/ledger/reconcile", consumer).bodyAsText()
+            .let { json.decodeFromString<ReconciliationDto>(it) }
+        assertTrue(recon.consistent)
+
+        val serviceId = client.okGet("/consumer/services", consumer).bodyAsText()
+            .let { json.decodeFromString<List<ServiceDto>>(it).first().id }
+        val addressId = client.okGet("/consumer/addresses", consumer).bodyAsText()
+            .let { json.decodeFromString<List<AddressDto>>(it).first().id }
+        val slotId = client.okGet("/consumer/slots?date=${java.time.LocalDate.now().plusDays(3)}", consumer).bodyAsText()
+            .let { json.decodeFromString<List<SlotDto>>(it).first().id }
+        val orderId = client.createTestOrder(consumer, serviceId, addressId, slotId)
+        val invoice = client.get("/consumer/ledger/invoice/$orderId") { bearer(consumer) }
+        assertEquals(HttpStatusCode.OK, invoice.status)
+        assertTrue(invoice.bodyAsText().contains("INVOICE"))
+
+        val exported = client.get("/admin/ledger/export") { bearer(admin) }
+        assertEquals(HttpStatusCode.OK, exported.status)
+        assertTrue(exported.bodyAsText().contains("kode,akun,debit,kredit"))
+
+        val history = client.okGet("/consumer/ledger/history", consumer).bodyAsText()
+            .let { json.decodeFromString<List<LedgerEntryDto>>(it) }
+        assertTrue(history.isNotEmpty())
     }
 
 }

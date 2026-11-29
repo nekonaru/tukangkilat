@@ -653,6 +653,7 @@ object LedgerEntriesTable : Table("ledger_entries") {
     val credit = long("credit")
     val reference = varchar("reference", 128)
     val createdAt = safeTimestampWithTimeZone("created_at")
+    val walletTxId = long("wallet_tx_id").nullable()
     override val primaryKey = PrimaryKey(id)
 }
 

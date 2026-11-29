@@ -147,6 +147,15 @@ interface ApiService {
     @DELETE("/consumer/trust/two-factor")
     suspend fun disableTwoFactor(): Map<String, String>
 
+    @GET("/consumer/ledger/reconcile")
+    suspend fun reconcile(): ReconciliationDto
+
+    @GET("/consumer/ledger/history")
+    suspend fun ledgerHistory(): List<LedgerEntryDto>
+
+    @GET("/consumer/ledger/invoice/{orderId}")
+    suspend fun invoice(@Path("orderId") orderId: Long): String
+
     @GET("/consumer/trust/privacy")
     suspend fun privacySnapshot(): PrivacySnapshotDto
 
@@ -845,6 +854,13 @@ interface ApiService {
 
 
     // ----- v4 platform -----
+
+    @GET("/admin/ledger/export")
+    suspend fun exportLedger(
+        @Query("account") account: String? = null,
+        @Query("from") from: String? = null,
+        @Query("to") to: String? = null
+    ): String
 
     @GET("/admin/market/summary")
     suspend fun marketSummary(): MarketSummaryDto
