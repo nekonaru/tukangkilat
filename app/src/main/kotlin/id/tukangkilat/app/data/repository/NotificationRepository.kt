@@ -59,11 +59,12 @@ class NotificationRepository @Inject constructor(
     }
 
     private fun add(event: WsEvent) {
-        if (event.type == WsEventType.TECHNICIAN_LOCATION) return
+        if (event.type == WsEventType.TECHNICIAN_LOCATION || event.type == WsEventType.CHAT_TYPING) return
         val (title, body) = when (event.type) {
             WsEventType.ORDER_STATUS -> "Pesanan diperbarui" to "Status pesanan berubah. Buka detail untuk melihat yang terbaru."
             WsEventType.PRICE_ALERT -> "Harga turun" to "Layanan yang Anda simpan mencapai harga target."
             WsEventType.SOS_ALERT -> "Sinyal darurat" to "Ada sinyal darurat. Buka pusat kepercayaan admin."
+            WsEventType.CHAT_TYPING -> "Mengetik" to "Lawan bicara sedang mengetik."
             WsEventType.OFFER_NEW -> "Tawaran pekerjaan baru" to "Ada pesanan baru menunggu di beranda teknisi."
             WsEventType.OFFER_EXPIRED -> "Tawaran kedaluarsa" to "Penawaran sebelumnya sudah berakhir."
             WsEventType.CHAT_MESSAGE -> "Pesan baru" to "Ada pesan baru untuk pesanan kamu."

@@ -16,14 +16,21 @@ object NegotiationService {
         }.orderBy(DirectMessagesTable.createdAt to SortOrder.ASC).limit(200).map { row ->
             val sender = UsersTable.selectAll().where { UsersTable.id eq row[DirectMessagesTable.senderId] }
                 .singleOrNull()?.get(UsersTable.fullName) ?: "Pengguna"
+            val body = if (row[DirectMessagesTable.cipher] == "XOR1")
+                ChatCryptoService.decrypt(
+                    row[DirectMessagesTable.consumerId], row[DirectMessagesTable.technicianId],
+                    row[DirectMessagesTable.body]
+                )
+            else row[DirectMessagesTable.body]
             DirectMessageDto(
                 id = row[DirectMessagesTable.id],
                 consumerId = row[DirectMessagesTable.consumerId],
                 technicianId = row[DirectMessagesTable.technicianId],
                 senderId = row[DirectMessagesTable.senderId],
                 senderName = sender,
-                body = row[DirectMessagesTable.body],
-                createdAt = row[DirectMessagesTable.createdAt].toString()
+                body = body,
+                createdAt = row[DirectMessagesTable.createdAt].toString(),
+                pinned = row[DirectMessagesTable.pinned]
             )
         }
     }
@@ -33,16 +40,21 @@ object NegotiationService {
         if (text.isBlank()) throw BadRequestException("Pesan tidak boleh kosong")
         if (text.length > 2000) throw BadRequestException("Pesan maksimal 2000 karakter")
         val pair = if (consumerSide) userId to peerId else peerId to userId
+        val encoded = ChatCryptoService.encrypt(pair.first, pair.second, text)
         val created = transaction {
             DirectMessagesTable.insert {
                 it[consumerId] = pair.first
                 it[technicianId] = pair.second
                 it[senderId] = userId
-                it[DirectMessagesTable.body] = text
+                it[DirectMessagesTable.body] = encoded
+                it[cipher] = "XOR1"
+                it[delivered] = true
                 it[createdAt] = OffsetDateTime.now()
             } get DirectMessagesTable.id
         }
-        WsHub.sendTo(peerId, WsEvent(WsEventType.CHAT_MESSAGE, null))
+        if (!ChatCryptoService.isQuiet(peerId)) {
+            WsHub.sendTo(peerId, WsEvent(WsEventType.CHAT_MESSAGE, null))
+        }
         return listMessages(userId, peerId).first { it.id == created }
     }
 

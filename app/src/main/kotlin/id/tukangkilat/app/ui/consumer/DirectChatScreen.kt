@@ -43,7 +43,10 @@ data class DirectChatUiState(
     val proposalDate: String = "",
     val proposalTime: String = "",
     val selectedServiceId: Long? = null,
-    val notice: String? = null
+    val notice: String? = null,
+    val search: String = "",
+    val templates: List<TemplateDto> = emptyList(),
+    val typing: Boolean = false
 )
 
 @HiltViewModel
@@ -68,6 +71,7 @@ class DirectChatViewModel @Inject constructor(
                 val messages = if (technicianSide) api.technicianDirectMessages(peerId)
                 else api.consumerMessages(peerId)
                 val services = if (technicianSide) runCatching { api.services() }.getOrDefault(emptyList()) else emptyList()
+                val templates = if (technicianSide) runCatching { api.chatTemplates() }.getOrDefault(emptyList()) else emptyList()
                 runCatching {
                     if (technicianSide) api.markTechnicianPeerRead(peerId) else api.markConsumerPeerRead(peerId)
                 }
@@ -75,6 +79,7 @@ class DirectChatViewModel @Inject constructor(
                     isLoading = false,
                     messages = messages,
                     services = services,
+                    templates = templates,
                     selectedServiceId = _state.value.selectedServiceId ?: services.firstOrNull()?.id
                 )
             } catch (e: Exception) {
@@ -83,7 +88,32 @@ class DirectChatViewModel @Inject constructor(
         }
     }
 
-    fun onDraft(value: String) { _state.value = _state.value.copy(draft = value) }
+    fun onDraft(value: String) {
+        val wasEmpty = _state.value.draft.isEmpty()
+        _state.value = _state.value.copy(draft = value)
+        if (wasEmpty && value.isNotEmpty()) {
+            viewModelScope.launch { runCatching { api.notifyTyping(currentPeer) } }
+        }
+    }
+
+    private var currentPeer: Long = -1L
+
+    fun setPeer(peerId: Long) { currentPeer = peerId }
+
+    fun onSearch(value: String) { _state.value = _state.value.copy(search = value) }
+
+    fun export() {
+        viewModelScope.launch {
+            try {
+                val text = if (technicianSideValue) api.exportTechnicianChat(currentPeer) else api.exportChat(currentPeer)
+                _state.value = _state.value.copy(notice = "Riwayat diekspor (${text.length} karakter)")
+            } catch (e: Exception) { _state.value = _state.value.copy(notice = e.cleanApiError()) }
+        }
+    }
+
+    private var technicianSideValue: Boolean = false
+
+    fun setSide(value: Boolean) { technicianSideValue = value }
 
     fun send(peerId: Long, technicianSide: Boolean) {
         val body = _state.value.draft.trim()
@@ -179,7 +209,11 @@ fun DirectChatScreen(
     var showProposal by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
 
-    LaunchedEffect(peerId, technicianSide) { viewModel.load(peerId, technicianSide) }
+    LaunchedEffect(peerId, technicianSide) {
+        viewModel.setPeer(peerId)
+        viewModel.setSide(technicianSide)
+        viewModel.load(peerId, technicianSide)
+    }
     LaunchedEffect(state.notice) {
         state.notice?.let { snackbar.showSnackbar(it); viewModel.clearNotice() }
     }
@@ -199,11 +233,24 @@ fun DirectChatScreen(
             if (state.error != null && state.messages.isEmpty()) {
                 ErrorView(message = state.error ?: "Ada kendala sebentar", onRetry = { viewModel.load(peerId, technicianSide) })
             } else {
+                OutlinedTextField(
+                    value = state.search,
+                    onValueChange = viewModel::onSearch,
+                    label = { Text("Cari pesan") },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = TKSpacing.Sm)
+                )
                 LazyColumn(
                     Modifier.fillMaxSize().weight(1f).padding(horizontal = TKSpacing.Sm),
                     verticalArrangement = Arrangement.spacedBy(TKSpacing.Xs)
                 ) {
-                    items(state.messages, key = { it.id }) { message ->
+                    items(state.messages.filter { it.pinned }, key = { "pin${it.id}" }) { message ->
+                        Text("Tersemat: ${message.body}", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    }
+                    items(
+                        state.messages.filter { it.pinned.not() &&
+                            (state.search.isBlank() || it.body.contains(state.search, true)) },
+                        key = { it.id }
+                    ) { message ->
                         val mine = message.senderId == state.myUserId
                         ChatBubble(
                             text = message.body,
@@ -214,6 +261,29 @@ fun DirectChatScreen(
                             TextButton(onClick = { viewModel.report(message.id, technicianSide, "Pesan tidak pantas") }) {
                                 Text("Laporkan pesan", style = MaterialTheme.typography.labelSmall)
                             }
+                        }
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(TKSpacing.Xs)) {
+                    TextButton(onClick = viewModel::export) { Text("Ekspor") }
+                    if (technicianSide && state.templates.isNotEmpty()) {
+                        var showTemplates by remember { mutableStateOf(false) }
+                        TextButton(onClick = { showTemplates = true }) { Text("Template") }
+                        if (showTemplates) {
+                            AlertDialog(
+                                onDismissRequest = { showTemplates = false },
+                                confirmButton = { TextButton(onClick = { showTemplates = false }) { Text("Tutup") } },
+                                text = {
+                                    Column {
+                                        state.templates.forEach { template ->
+                                            TextButton(onClick = {
+                                                viewModel.onDraft(template.body)
+                                                showTemplates = false
+                                            }) { Text(template.title) }
+                                        }
+                                    }
+                                }
+                            )
                         }
                     }
                 }

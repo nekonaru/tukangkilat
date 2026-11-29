@@ -4,6 +4,19 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.0.0] - 2026-11-29
+
+### Changed
+
+- **Chat encryption simulation**: direct messages are encrypted locally with a conversation-derived key and decrypted on read.
+- **Pinned messages** can be set by either party and appear at the top of the conversation.
+- **Chat search** filters messages in the conversation.
+- **Technician templates** can be inserted directly into the chat draft.
+- **Chat export** produces a plain text history.
+- **Typing signal** is sent to the peer.
+- **Quiet hours** suppress chat pushes during configured hours.
+- Migration V21 adds chat wiring columns and indexes and is included in export/import.
+
 ## [6.3.0] - 2026-11-29
 
 ### Added
@@ -539,6 +552,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Demo data**: seeded services (Perbaikan Listrik, Pipa Bocor, Servis AC), slots (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, demo accounts for admin, consumer, and two technicians.
 - **Verification**: backend integration tests covering auth, RBAC, full order lifecycle, payment simulator, cancellation rules, and access isolation; shared module state machine tests; Android debug build in CI; gitleaks secret scan.
 
+[7.0.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v7.0.0
 [6.3.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v6.3.0
 [6.2.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v6.2.0
 [6.1.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v6.1.0

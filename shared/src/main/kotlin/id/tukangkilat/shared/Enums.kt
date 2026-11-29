@@ -71,6 +71,7 @@ enum class WsEventType {
     ORDER_STATUS,
     PRICE_ALERT,
     SOS_ALERT,
+    CHAT_TYPING,
     OFFER_NEW,
     OFFER_EXPIRED,
     TECHNICIAN_LOCATION,

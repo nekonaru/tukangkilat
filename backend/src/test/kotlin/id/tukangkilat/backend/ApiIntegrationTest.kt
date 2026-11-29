@@ -2236,7 +2236,50 @@ class ApiIntegrationTest {
         }
         val info = client.get("/server-info")
         assertEquals(HttpStatusCode.OK, info.status)
-        assertTrue(info.bodyAsText().contains("6.3.0"))
+        assertTrue(info.bodyAsText().contains("7.0.0"))
+    }
+
+
+    @Test
+    fun `chat encryption pinning export and typing work`() = testApplication {
+        setupApp()
+        val consumer = client.loginToken("rina", "rina12345")
+        val technician = client.loginToken("budi", "budi12345")
+        val techId = transaction {
+            UsersTable.selectAll().where { UsersTable.username eq "budi" }.single()[UsersTable.id]
+        }
+
+        val sent = client.post("/consumer/technicians/$techId/messages") {
+            bearer(consumer)
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(SendDirectMessageRequest.serializer(), SendDirectMessageRequest("Pesan rahasia v7")))
+        }
+        assertEquals(HttpStatusCode.OK, sent.status, sent.bodyAsText())
+        val messageId = json.decodeFromString<DirectMessageDto>(sent.bodyAsText()).id
+
+        val stored = transaction { DirectMessagesTable.selectAll().where { DirectMessagesTable.id eq messageId }.single() }
+        assertEquals("XOR1", stored[DirectMessagesTable.cipher])
+        assertTrue(stored[DirectMessagesTable.body] != "Pesan rahasia v7")
+
+        val read = client.okGet("/technician/direct-messages/2", technician).bodyAsText()
+            .let { json.decodeFromString<List<DirectMessageDto>>(it) }
+        assertTrue(read.any { it.body == "Pesan rahasia v7" })
+
+        client.post("/technician/direct-messages/$messageId/pin") {
+            bearer(technician)
+            contentType(ContentType.Application.Json)
+            setBody("{\"pinned\":true}")
+        }
+        val pinned = client.okGet("/technician/direct-messages/2", technician).bodyAsText()
+            .let { json.decodeFromString<List<DirectMessageDto>>(it) }
+        assertTrue(pinned.any { it.id == messageId && it.pinned })
+
+        val exported = client.get("/technician/direct-messages/2/export") { bearer(technician) }
+        assertEquals(HttpStatusCode.OK, exported.status)
+        assertTrue(exported.bodyAsText().contains("Pesan rahasia v7"))
+
+        val typing = client.post("/technician/direct-messages/2/typing") { bearer(technician) }
+        assertEquals(HttpStatusCode.OK, typing.status)
     }
 
 }

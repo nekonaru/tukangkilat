@@ -147,7 +147,8 @@ data class DirectMessageDto(
     val senderId: Long,
     val senderName: String,
     val body: String,
-    val createdAt: String
+    val createdAt: String,
+    val pinned: Boolean = false
 )
 
 @Serializable
