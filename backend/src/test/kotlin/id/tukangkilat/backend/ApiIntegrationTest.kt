@@ -2233,10 +2233,13 @@ class ApiIntegrationTest {
             val names = mutableSetOf<String>()
             while (indexes.next()) indexes.getString("INDEX_NAME")?.let { names.add(it.lowercase()) }
             assertTrue(names.any { it.contains("quality_tech") })
+        val diagnostics = client.get("/system/diagnostics")
+        assertEquals(HttpStatusCode.OK, diagnostics.status)
+        assertTrue(diagnostics.bodyAsText().contains("ledgerEntries"))
         }
         val info = client.get("/server-info")
         assertEquals(HttpStatusCode.OK, info.status)
-        assertTrue(info.bodyAsText().contains("7.2.0"))
+        assertTrue(info.bodyAsText().contains("7.3.0"))
     }
 
 

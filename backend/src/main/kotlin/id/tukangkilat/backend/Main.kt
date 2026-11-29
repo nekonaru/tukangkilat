@@ -97,6 +97,7 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
 
     routing {
         get("/health") { call.respond(mapOf("status" to "ok")) }
+        get("/system/diagnostics") { call.respond(DiagnosticsService.snapshot()) }
         get("/v2/health") {
             if (!ControlWiringService.isVersionActive("v2")) throw NotFoundException("API v2 tidak aktif")
             call.respond(mapOf("status" to "ok", "version" to "v2"))
@@ -105,8 +106,8 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
             call.respond(mapOf(
                 "status" to "ok",
                 "mode" to if (config.h2InMemory) "embedded" else "lan",
-                "version" to "7.2.0",
-                "migrations" to "23"
+                "version" to "7.3.0",
+                "migrations" to "24"
             ))
         }
         get("/announcements") { call.respond(EcosystemService.announcements()) }
