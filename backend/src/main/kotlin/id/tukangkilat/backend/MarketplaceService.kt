@@ -215,6 +215,7 @@ object MarketplaceService {
             it[updatedAt] = OffsetDateTime.now()
         }
         CoreWiringService.ledger("KAS", amount, 0, "HADIAH:$code")
+        CoreWiringService.ledger("HADIAH", 0, amount, "HADIAH:$code")
         WalletTransactionsTable.insert {
             it[WalletTransactionsTable.userId] = userId
             it[WalletTransactionsTable.amount] = -amount
@@ -236,7 +237,8 @@ object MarketplaceService {
             it[balance] = wallet[WalletsTable.balance] + card[GiftCardsTable.amount]
             it[updatedAt] = OffsetDateTime.now()
         }
-        CoreWiringService.ledger("HADIAH", 0, card[GiftCardsTable.amount], "HADIAH:${card[GiftCardsTable.code]}")
+        CoreWiringService.ledger("HADIAH", card[GiftCardsTable.amount], 0, "HADIAH:${card[GiftCardsTable.code]}")
+        CoreWiringService.ledger("KAS", 0, card[GiftCardsTable.amount], "HADIAH:${card[GiftCardsTable.code]}")
         WalletTransactionsTable.insert {
             it[this.userId] = userId
             it[amount] = card[GiftCardsTable.amount]

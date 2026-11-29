@@ -424,8 +424,8 @@ object CommerceService {
             it[status] = if (paid >= row[InstallmentPlansTable.months]) "LUNAS" else "AKTIF"
         }
         val ref = "CICILAN:$id"
-        CoreWiringService.ledger("KAS", row[InstallmentPlansTable.monthly], 0, ref)
-        CoreWiringService.ledger("PIUTANG_CICILAN", 0, row[InstallmentPlansTable.monthly], ref)
+        CoreWiringService.ledger("PIUTANG_CICILAN", row[InstallmentPlansTable.monthly], 0, ref)
+        CoreWiringService.ledger("KAS", 0, row[InstallmentPlansTable.monthly], ref)
         installmentDto(InstallmentPlansTable.selectAll().where { InstallmentPlansTable.id eq id }.single())
     }
 
@@ -505,8 +505,8 @@ object CommerceService {
         }
         if (cashback > 0) {
             val cashbackRef = "CASHBACK:${order[OrdersTable.code]}"
-            CoreWiringService.ledger("KAS", cashback, 0, cashbackRef)
-            CoreWiringService.ledger("CASHBACK", 0, cashback, cashbackRef)
+            CoreWiringService.ledger("CASHBACK", cashback, 0, cashbackRef)
+            CoreWiringService.ledger("KAS", 0, cashback, cashbackRef)
             WalletTransactionsTable.insert {
                 it[this.userId] = userId
                 it[amount] = cashback

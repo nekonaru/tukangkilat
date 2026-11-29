@@ -587,7 +587,13 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
                 }
                 get("/ledger/invoice/{orderId}") {
                     call.requireRole(Role.KONSUMEN, Role.TUKANG)
-                    call.respondText(LedgerWiringService.invoice(call.parameters["orderId"]!!.toLong()))
+                    val id = call.parameters["orderId"]?.toLongOrNull()
+                        ?: throw BadRequestException("ID pesanan tidak valid")
+                    val row = transaction { OrderQueries.loadOrderRow(id) }
+                    if (row[OrdersTable.consumerId] != call.authUser().id &&
+                        row[OrdersTable.technicianId] != call.authUser().id
+                    ) throw ForbiddenException("Bukan pesanan Anda")
+                    call.respondText(LedgerWiringService.invoice(id))
                 }
                 get("/trust/privacy") { call.requireRole(Role.KONSUMEN, Role.TUKANG); call.respond(TrustService.privacySnapshot(call.authUser().id)) }
                 get("/trust/privacy/export") { call.requireRole(Role.KONSUMEN, Role.TUKANG); call.respondText(TrustService.exportData(call.authUser().id)) }

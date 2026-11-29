@@ -20,9 +20,22 @@ object LedgerWiringService {
 
     /** Full ledger history for one user through wallet-linked entries. */
     fun userLedger(userId: Long): List<LedgerEntryDto> = transaction {
-        // Ledger rows are local simulation data; return the full history for this device.
-        LedgerEntriesTable.selectAll()
-            .orderBy(LedgerEntriesTable.createdAt to SortOrder.DESC).map {
+        val refs = mutableSetOf<String>()
+        OrdersTable.select(OrdersTable.id).where { OrdersTable.consumerId eq userId }
+            .forEach { refs.add("ORDER:${it[OrdersTable.id]}") }
+        WalletTransactionsTable.select(WalletTransactionsTable.reference)
+            .where { WalletTransactionsTable.userId eq userId }
+            .forEach { refs.add(it[WalletTransactionsTable.reference]) }
+        TipsTable.select(TipsTable.orderId).where { TipsTable.consumerId eq userId }
+            .forEach { refs.add("TIP:${it[TipsTable.orderId]}") }
+        InstallmentPlansTable.select(InstallmentPlansTable.id)
+            .where { InstallmentPlansTable.consumerId eq userId }
+            .forEach { refs.add("CICILAN:${it[InstallmentPlansTable.id]}") }
+        LedgerEntriesTable.selectAll().orderBy(LedgerEntriesTable.createdAt to SortOrder.DESC)
+            .toList().filter { row ->
+                val ref = row[LedgerEntriesTable.reference]
+                ref in refs || ref.startsWith("TARIK:$userId:") || ref.contains(":$userId:")
+            }.map {
                 LedgerEntryDto(
                     it[LedgerEntriesTable.id], it[LedgerEntriesTable.code], it[LedgerEntriesTable.account],
                     it[LedgerEntriesTable.debit], it[LedgerEntriesTable.credit], it[LedgerEntriesTable.reference],
@@ -56,12 +69,19 @@ object LedgerWiringService {
                 (from.isNullOrBlank() || row[LedgerEntriesTable.createdAt].toString().take(10) >= from) &&
                 (to.isNullOrBlank() || row[LedgerEntriesTable.createdAt].toString().take(10) <= to)
         }
+        fun cell(value: String): String {
+            var text = value.replace("\n", " ").replace("\r", " ")
+            if (text.isNotEmpty() && text.first() in listOf('=', '+', '-', '@')) text = "'$text"
+            return "\"" + text.replace("\"", "\"\"") + "\""
+        }
         buildString {
             append("kode,akun,debit,kredit,referensi,dibuat\n")
             rows.forEach {
-                append("${it[LedgerEntriesTable.code]},${it[LedgerEntriesTable.account]},")
+                append(cell(it[LedgerEntriesTable.code]) + ",")
+                append(cell(it[LedgerEntriesTable.account]) + ",")
                 append("${it[LedgerEntriesTable.debit]},${it[LedgerEntriesTable.credit]},")
-                append("${it[LedgerEntriesTable.reference]},${it[LedgerEntriesTable.createdAt]}\n")
+                append(cell(it[LedgerEntriesTable.reference]) + ",")
+                append(cell(it[LedgerEntriesTable.createdAt].toString()) + "\n")
             }
         }
     }
