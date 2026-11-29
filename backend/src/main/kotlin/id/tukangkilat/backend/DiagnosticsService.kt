@@ -7,8 +7,6 @@ import org.jetbrains.exposed.sql.transactions.transaction
 object DiagnosticsService {
     fun snapshot(): Map<String, String> = transaction {
         mapOf(
-            "version" to "7.3.0",
-            "migrations" to "24",
             "users" to UsersTable.selectAll().count().toString(),
             "orders" to OrdersTable.selectAll().count().toString(),
             "walletTransactions" to WalletTransactionsTable.selectAll().count().toString(),

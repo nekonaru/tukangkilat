@@ -97,7 +97,10 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
 
     routing {
         get("/health") { call.respond(mapOf("status" to "ok")) }
-        get("/system/diagnostics") { call.respond(DiagnosticsService.snapshot()) }
+        get("/system/diagnostics") {
+            if (!config.h2InMemory) call.requireRole(Role.ADMIN)
+            call.respond(DiagnosticsService.snapshot())
+        }
         get("/v2/health") {
             if (!ControlWiringService.isVersionActive("v2")) throw NotFoundException("API v2 tidak aktif")
             call.respond(mapOf("status" to "ok", "version" to "v2"))
