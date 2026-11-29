@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.1.0] - 2026-11-29
+
+### Changed
+
+- Withdrawals, cashback, installments, gifts and tips now produce ledger entries.
+- Wallet reconciliation compares the stored balance with the sum of transactions.
+- Order invoices are available as plain text from the app.
+- Users can view their ledger history; admins can export the ledger to CSV with filters.
+- Migration V22 adds ledger indexes and is included in export/import.
+
 ## [7.0.0] - 2026-11-29
 
 ### Changed
@@ -552,6 +562,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Demo data**: seeded services (Perbaikan Listrik, Pipa Bocor, Servis AC), slots (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, demo accounts for admin, consumer, and two technicians.
 - **Verification**: backend integration tests covering auth, RBAC, full order lifecycle, payment simulator, cancellation rules, and access isolation; shared module state machine tests; Android debug build in CI; gitleaks secret scan.
 
+[7.1.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v7.1.0
 [7.0.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v7.0.0
 [6.3.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v6.3.0
 [6.2.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v6.2.0

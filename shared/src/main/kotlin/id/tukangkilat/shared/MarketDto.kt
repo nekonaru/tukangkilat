@@ -92,4 +92,12 @@ data class AddLedgerRequest(val account: String, val debit: Long, val credit: Lo
 data class CommissionRuleDto(val code: String, val serviceId: Long?, val percent: Int, val priority: Int, val isActive: Boolean)
 
 @Serializable
+data class ReconciliationDto(
+    val userId: Long,
+    val balance: Long,
+    val expected: Long,
+    val consistent: Boolean
+)
+
+@Serializable
 data class SaveCommissionRequest(val serviceId: Long?, val percent: Int, val priority: Int, val isActive: Boolean)

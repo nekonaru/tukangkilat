@@ -33,7 +33,10 @@ data class CommerceUiState(
     val installments: List<InstallmentDto> = emptyList(),
     val refunds: List<RefundRequestDto> = emptyList(),
     val referralCode: String = "",
-    val notice: String? = null
+    val notice: String? = null,
+    val reconcile: ReconciliationDto? = null,
+    val ledger: List<LedgerEntryDto> = emptyList(),
+    val invoiceOrderId: String = ""
 )
 
 @HiltViewModel
@@ -52,7 +55,10 @@ class CommerceViewModel @Inject constructor(private val api: ApiService) : ViewM
                     vouchers = runCatching { api.vouchers() }.getOrDefault(emptyList()),
                     referrals = runCatching { api.referrals() }.getOrDefault(emptyList()),
                     installments = runCatching { api.installments() }.getOrDefault(emptyList()),
-                    refunds = runCatching { api.refunds() }.getOrDefault(emptyList())
+                    refunds = runCatching { api.refunds() }.getOrDefault(emptyList()),
+                    reconcile = runCatching { api.reconcile() }.getOrNull(),
+                    ledger = runCatching { api.ledgerHistory() }.getOrDefault(emptyList()),
+                    invoiceOrderId = _state.value.invoiceOrderId
                 )
             } catch (e: Exception) {
                 _state.value = _state.value.copy(isLoading = false, notice = e.cleanApiError())
@@ -63,6 +69,19 @@ class CommerceViewModel @Inject constructor(private val api: ApiService) : ViewM
     fun tab(index: Int) { _state.value = _state.value.copy(tab = index) }
 
     fun onReferralCode(value: String) { _state.value = _state.value.copy(referralCode = value) }
+
+    fun onInvoiceOrder(value: String) { _state.value = _state.value.copy(invoiceOrderId = value) }
+
+    fun showInvoice() {
+        val id = _state.value.invoiceOrderId.toLongOrNull()
+        if (id == null) { _state.value = _state.value.copy(notice = "ID pesanan tidak valid"); return }
+        viewModelScope.launch {
+            try {
+                val text = api.invoice(id)
+                _state.value = _state.value.copy(notice = text.take(300))
+            } catch (e: Exception) { _state.value = _state.value.copy(notice = e.cleanApiError()) }
+        }
+    }
 
     fun saveSettings(req: SaveWalletSettingsRequest) {
         viewModelScope.launch {
@@ -114,7 +133,7 @@ fun CommerceScreen(onBack: () -> Unit, viewModel: CommerceViewModel = hiltViewMo
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             ScrollableTabRow(selectedTabIndex = state.tab) {
-                listOf("Dompet", "Manfaat", "Voucher", "Cicilan", "Refund").forEachIndexed { i, title ->
+                listOf("Dompet", "Manfaat", "Voucher", "Cicilan", "Refund", "Keuangan").forEachIndexed { i, title ->
                     Tab(selected = state.tab == i, onClick = { viewModel.tab(i) }, text = { Text(title) })
                 }
             }
@@ -178,12 +197,27 @@ fun CommerceScreen(onBack: () -> Unit, viewModel: CommerceViewModel = hiltViewMo
                         }
                     }
                 }
-                else -> LazyColumn(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
+                4 -> LazyColumn(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
                     items(state.refunds, key = { it.id }) { refund ->
                         TKCard {
                             Text("Pesanan ${refund.orderId} · Rp${refund.amount}")
                             Text("${refund.status} · ${refund.reason}")
                             if (refund.note.isNotBlank()) Text(refund.note, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+                else -> Column(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
+                    state.reconcile?.let { r ->
+                        TKCard {
+                            Text("Saldo ${r.balance} · diharapkan ${r.expected}", fontWeight = FontWeight.Bold)
+                            Text(if (r.consistent) "Saldo konsisten" else "Saldo tidak konsisten")
+                        }
+                    }
+                    TKOutlinedField(state.invoiceOrderId, viewModel::onInvoiceOrder, label = "ID pesanan untuk invoice")
+                    TKButton("Lihat invoice", viewModel::showInvoice, variant = TKButtonVariant.Tonal)
+                    LazyColumn(Modifier.fillMaxSize()) {
+                        items(state.ledger, key = { it.id }) { entry ->
+                            Text("${entry.code} · ${entry.account} · D${entry.debit} K${entry.credit}", style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }

@@ -105,8 +105,8 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
             call.respond(mapOf(
                 "status" to "ok",
                 "mode" to if (config.h2InMemory) "embedded" else "lan",
-                "version" to "7.0.0",
-                "migrations" to "21"
+                "version" to "7.1.0",
+                "migrations" to "22"
             ))
         }
         get("/announcements") { call.respond(EcosystemService.announcements()) }
@@ -576,6 +576,24 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
                     call.requireRole(Role.KONSUMEN, Role.TUKANG)
                     TrustService.disableTwoFactor(call.authUser().id)
                     call.respond(mapOf("status" to "ok"))
+                }
+                get("/ledger/reconcile") {
+                    call.requireRole(Role.KONSUMEN, Role.TUKANG)
+                    call.respond(LedgerWiringService.reconcile(call.authUser().id))
+                }
+                get("/ledger/history") {
+                    call.requireRole(Role.KONSUMEN, Role.TUKANG)
+                    call.respond(LedgerWiringService.userLedger(call.authUser().id))
+                }
+                get("/ledger/invoice/{orderId}") {
+                    call.requireRole(Role.KONSUMEN, Role.TUKANG)
+                    val id = call.parameters["orderId"]?.toLongOrNull()
+                        ?: throw BadRequestException("ID pesanan tidak valid")
+                    val row = transaction { OrderQueries.loadOrderRow(id) }
+                    if (row[OrdersTable.consumerId] != call.authUser().id &&
+                        row[OrdersTable.technicianId] != call.authUser().id
+                    ) throw ForbiddenException("Bukan pesanan Anda")
+                    call.respondText(LedgerWiringService.invoice(id))
                 }
                 get("/trust/privacy") { call.requireRole(Role.KONSUMEN, Role.TUKANG); call.respond(TrustService.privacySnapshot(call.authUser().id)) }
                 get("/trust/privacy/export") { call.requireRole(Role.KONSUMEN, Role.TUKANG); call.respondText(TrustService.exportData(call.authUser().id)) }
@@ -1242,6 +1260,12 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
             post("/quality/jobs/{code}/run") {
                 call.requireRole(Role.ADMIN)
                 call.respond(PlatformQualityService.runJob(call.parameters["code"]!!))
+            }
+            get("/ledger/export") {
+                call.requireRole(Role.ADMIN)
+                val q = call.request.queryParameters
+                call.response.header(HttpHeaders.ContentDisposition, "attachment; filename=\"buku-besar.csv\"")
+                call.respondText(LedgerWiringService.exportCsv(q["account"], q["from"], q["to"]))
             }
             get("/market/summary") { call.requireRole(Role.ADMIN); call.respond(MarketplaceService.summary()) }
             get("/market/ledger") { call.requireRole(Role.ADMIN); call.respond(MarketplaceService.ledger()) }
