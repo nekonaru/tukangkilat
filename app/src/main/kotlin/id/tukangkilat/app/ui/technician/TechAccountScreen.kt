@@ -246,14 +246,14 @@ fun TechAccountScreen(
                     Spacer(Modifier.height(TKSpacing.Xs))
                     if (state.saving) {
                         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(color = TKColor.Orange)
+                            CircularProgressIndicator(color = TKColor.AccentText)
                         }
                     } else {
                         Button(
                             onClick = { viewModel.saveProfile() },
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).heightIn(min = TKSpacing.MinTouch),
                             shape = TKShape.Media,
-                            colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange)
+                            colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange, contentColor = TKColor.OnAccent)
                         ) {
                             Text("Simpan perubahan", fontWeight = FontWeight.Bold)
                         }
@@ -303,7 +303,7 @@ private fun ReviewCard(review: id.tukangkilat.shared.ReviewDto) {
         }
         if (review.tags.isNotEmpty()) {
             Spacer(Modifier.height(4.dp))
-            Text(review.tags.joinToString(" · "), color = TKColor.Orange, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            Text(review.tags.joinToString(" · "), color = TKColor.AccentText, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         }
         if (review.comment.isNotBlank()) {
             Spacer(Modifier.height(6.dp))
@@ -365,7 +365,7 @@ private fun PasswordDialog(onDismiss: () -> Unit, onSubmit: (String, String) -> 
                     newPassword != confirm -> error = "Konfirmasi tidak cocok"
                     else -> onSubmit(oldPassword, newPassword)
                 }
-            }) { Text("Simpan", color = TKColor.Orange) }
+            }) { Text("Simpan", color = TKColor.AccentText) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("Batal", color = TKColor.Mist) }

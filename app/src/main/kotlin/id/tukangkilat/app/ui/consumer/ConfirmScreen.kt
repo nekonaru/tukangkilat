@@ -165,7 +165,7 @@ fun ConfirmScreen(
                     }
                     Spacer(Modifier.height(TKSpacing.Sm))
                     if (state.isSubmitting) {
-                        CircularProgressIndicator(color = TKColor.Orange)
+                        CircularProgressIndicator(color = TKColor.AccentText)
                     } else {
                         TKPrimaryButton("Sudah beres", onClick = { viewModel.confirm(orderId, onDone) })
                     }

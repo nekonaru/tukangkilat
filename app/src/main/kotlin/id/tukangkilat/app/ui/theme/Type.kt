@@ -20,7 +20,8 @@ val PlusJakartaSans = FontFamily(
 private fun style(size: Int, weight: FontWeight) = TextStyle(
     fontFamily = PlusJakartaSans,
     fontWeight = weight,
-    fontSize = size.sp
+    fontSize = size.sp,
+    lineHeight = (size * 1.35).sp
 )
 
 /** Type scale from the Figma foundation: Display 36, Headline 28, Title 20/16, Body 14/12, Label 12 bold. */
@@ -34,10 +35,10 @@ val TukangKilatTypography = Typography(
     titleLarge = style(20, FontWeight.W700),
     titleMedium = style(20, FontWeight.W600),
     titleSmall = style(16, FontWeight.W600),
-    bodyLarge = style(14, FontWeight.W500),
-    bodyMedium = style(14, FontWeight.W400),
-    bodySmall = style(12, FontWeight.W400),
-    labelLarge = style(12, FontWeight.W700),
-    labelMedium = style(12, FontWeight.W600),
+    bodyLarge = style(16, FontWeight.W500),
+    bodyMedium = style(15, FontWeight.W400),
+    bodySmall = style(13, FontWeight.W400),
+    labelLarge = style(14, FontWeight.W700),
+    labelMedium = style(13, FontWeight.W600),
     labelSmall = style(12, FontWeight.W500)
 )

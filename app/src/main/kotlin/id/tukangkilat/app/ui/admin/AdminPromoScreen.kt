@@ -258,7 +258,7 @@ private fun PromoFormDialog(
                         )
                     )
                 }
-            }) { Text("Simpan", color = TKColor.Orange) }
+            }) { Text("Simpan", color = TKColor.AccentText) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("Batal", color = TKColor.Mist) }

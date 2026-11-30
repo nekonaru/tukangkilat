@@ -275,7 +275,7 @@ fun RegisterTechnicianScreen(
             Spacer(Modifier.height(20.dp))
             if (state.isLoading) {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = TKColor.Orange)
+                    CircularProgressIndicator(color = TKColor.AccentText)
                 }
             } else {
                 TKPrimaryButton("Kirim pendaftaran", onClick = viewModel::submit)
@@ -319,7 +319,7 @@ private fun PhotoUploadBox(
         contentAlignment = Alignment.Center
     ) {
         if (uploading) {
-            CircularProgressIndicator(color = TKColor.Orange, modifier = Modifier.size(24.dp))
+            CircularProgressIndicator(color = TKColor.AccentText, modifier = Modifier.size(24.dp))
         } else if (preview != null) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 AsyncImage(

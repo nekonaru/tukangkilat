@@ -141,7 +141,7 @@ fun RegisterScreen(
             Spacer(Modifier.height(20.dp))
             if (state.isLoading) {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = TKColor.Orange)
+                    CircularProgressIndicator(color = TKColor.AccentText)
                 }
             } else {
                 TKPrimaryButton("Daftar", onClick = viewModel::submit)

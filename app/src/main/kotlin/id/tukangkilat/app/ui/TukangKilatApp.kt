@@ -170,7 +170,7 @@ fun TukangKilatApp(
                 )
                 Spacer(Modifier.height(24.dp))
                 if (startupError == null) {
-                    CircularProgressIndicator(color = TKColor.Orange)
+                    CircularProgressIndicator(color = TKColor.AccentText)
                     Spacer(Modifier.height(12.dp))
                     Text("Menyiapkan aplikasi...", color = TKColor.Mist, fontSize = 13.sp)
                 } else {

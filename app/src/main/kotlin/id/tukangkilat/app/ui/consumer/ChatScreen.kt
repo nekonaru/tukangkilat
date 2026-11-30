@@ -143,7 +143,7 @@ fun ChatScreen(
 
         if (state.isLoading) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = TKColor.Orange)
+                CircularProgressIndicator(color = TKColor.AccentText)
             }
         } else {
             LazyColumn(

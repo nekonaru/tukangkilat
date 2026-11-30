@@ -373,7 +373,7 @@ private fun RescheduleDialog(
             TextButton(
                 enabled = selectedSlot != null,
                 onClick = { selectedSlot?.let { onConfirm(currentDate, it) } }
-            ) { Text("Simpan", color = TKColor.Orange) }
+            ) { Text("Simpan", color = TKColor.AccentText) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("Batal", color = TKColor.Mist) }
@@ -399,7 +399,7 @@ private fun RescheduleDialog(
                 Text("Pilih slot:", color = TKColor.Mist, fontSize = 12.sp)
                 Spacer(Modifier.height(6.dp))
                 if (slotsLoading) {
-                    CircularProgressIndicator(color = TKColor.Orange, modifier = Modifier.size(18.dp))
+                    CircularProgressIndicator(color = TKColor.AccentText, modifier = Modifier.size(18.dp))
                 } else {
                     slots.filter { it.available }.forEach { slot ->
                         Row(

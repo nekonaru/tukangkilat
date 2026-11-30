@@ -203,7 +203,7 @@ private fun AdminOrderRow(
         Row {
             Text(order.code, color = TKColor.Mist, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
-            Text(statusLabel(order.status), color = TKColor.Orange, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text(statusLabel(order.status), color = TKColor.AccentText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(6.dp))
         Text(order.serviceName, color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
@@ -222,7 +222,7 @@ private fun AdminOrderRow(
                     onClick = onSimulateSuccess,
                     modifier = Modifier.weight(1f).height(40.dp),
                     shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange)
+                    colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange, contentColor = TKColor.OnAccent)
                 ) { Text("Simulasikan berhasil", fontSize = 12.sp) }
             }
         }

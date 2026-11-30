@@ -229,7 +229,7 @@ fun TechJobScreen(
                             modifier = Modifier.fillMaxWidth().height(46.dp),
                             shape = TKShape.Media,
                             border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.InkLine),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.White)
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.Ink)
                         ) {
                             Icon(Icons.Filled.Navigation, "Arah", modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(TKSpacing.Xs))
@@ -303,14 +303,14 @@ private fun ActionBar(
                 )
             } else if (isActing) {
                 Box(Modifier.fillMaxWidth().height(56.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = TKColor.Orange)
+                    CircularProgressIndicator(color = TKColor.AccentText)
                 }
             } else {
                 Button(
                     onClick = { onAction(spec.second) },
                     modifier = Modifier.fillMaxWidth().height(56.dp),
                     shape = TKShape.Card,
-                    colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange)
+                    colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange, contentColor = TKColor.OnAccent)
                 ) {
                     Icon(spec.third, spec.first)
                     Spacer(Modifier.width(10.dp))

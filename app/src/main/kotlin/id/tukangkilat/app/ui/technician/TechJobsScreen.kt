@@ -271,7 +271,7 @@ private fun OfferCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(offer.serviceName, color = TKColor.Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
                 if (offer.isRevisit) {
-                    Text("Kunjungan ulang", color = TKColor.Orange, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("Kunjungan ulang", color = TKColor.AccentText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
             }
             Box(
@@ -307,7 +307,7 @@ private fun OfferCard(
                 onClick = onAccept,
                 modifier = Modifier.weight(1.5f).heightIn(min = TKSpacing.MinTouch),
                 shape = TKShape.Media,
-                colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange)
+                colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange, contentColor = TKColor.OnAccent)
             ) { Text("Terima tawaran", fontWeight = FontWeight.Bold) }
         }
     }
@@ -416,7 +416,7 @@ private fun JobListCard(order: OrderSummaryDto, onClick: () -> Unit) {
         Row {
             Text(order.code, color = TKColor.Mist, fontSize = 12.sp)
             Spacer(Modifier.weight(1f))
-            Text(order.status.name.replace('_', ' '), color = TKColor.Orange, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text(order.status.name.replace('_', ' '), color = TKColor.AccentText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(6.dp))
         Text(order.serviceName, color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)

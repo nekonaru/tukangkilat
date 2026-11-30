@@ -370,7 +370,7 @@ fun OrderFormScreen(
                     val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
                     cameraUri = uri
                     cameraLauncher.launch(uri)
-                }) { Text("Ambil foto", color = TKColor.Orange, fontSize = 12.sp) }
+                }) { Text("Ambil foto", color = TKColor.AccentText, fontSize = 12.sp) }
             }
             Spacer(Modifier.height(4.dp))
             var zoomModel by remember { mutableStateOf<Any?>(null) }
@@ -436,11 +436,11 @@ fun OrderFormScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             if (state.uploadingCount > 0) {
-                                CircularProgressIndicator(color = TKColor.Orange, modifier = Modifier.size(24.dp))
+                                CircularProgressIndicator(color = TKColor.AccentText, modifier = Modifier.size(24.dp))
                             } else {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     Icon(Icons.Filled.AddAPhoto, "Tambah foto", tint = TKColor.Orange)
-                                    Text("Tambah", color = TKColor.Orange, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("Tambah", color = TKColor.AccentText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                 }
                             }
                         }
@@ -454,7 +454,7 @@ fun OrderFormScreen(
             DateSelector(date = state.date, onDate = viewModel::onDate)
             Spacer(Modifier.height(10.dp))
             if (state.isLoadingSlots) {
-                LinearProgressIndicator(color = TKColor.Orange, modifier = Modifier.fillMaxWidth())
+                LinearProgressIndicator(color = TKColor.AccentText, modifier = Modifier.fillMaxWidth())
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     state.slots.forEach { slot ->
@@ -543,7 +543,7 @@ fun OrderFormScreen(
                 Spacer(Modifier.width(TKSpacing.Xs))
                 Text(
                     if (state.isLocating) "Mencari lokasi..." else "Gunakan lokasi saya",
-                    color = TKColor.Orange,
+                    color = TKColor.AccentText,
                     fontWeight = FontWeight.SemiBold
                 )
             }
@@ -555,7 +555,7 @@ fun OrderFormScreen(
             Spacer(Modifier.height(14.dp))
             if (state.isSubmitting) {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = TKColor.Orange)
+                    CircularProgressIndicator(color = TKColor.AccentText)
                 }
             } else {
                 TKPrimaryButton(
@@ -595,7 +595,7 @@ private fun DateSelector(date: String, onDate: (String) -> Unit) {
                         onDate(d.toString())
                     }
                     showPicker = false
-                }) { Text("Pilih", color = TKColor.Orange) }
+                }) { Text("Pilih", color = TKColor.AccentText) }
             },
             dismissButton = {
                 TextButton(onClick = { showPicker = false }) { Text("Batal", color = TKColor.Mist) }
@@ -629,7 +629,7 @@ private fun AddressPickerDialog(
     var show by remember { mutableStateOf(false) }
     Text(
         "Ubah",
-        color = TKColor.Orange,
+        color = TKColor.AccentText,
         fontWeight = FontWeight.Bold,
         fontSize = 14.sp,
         modifier = Modifier
@@ -639,7 +639,7 @@ private fun AddressPickerDialog(
     if (show) {
         AlertDialog(
             onDismissRequest = { show = false },
-            confirmButton = { TextButton(onClick = { show = false }) { Text("Tutup", color = TKColor.Orange) } },
+            confirmButton = { TextButton(onClick = { show = false }) { Text("Tutup", color = TKColor.AccentText) } },
             containerColor = TKColor.InkSoft,
             title = { Text("Pilih alamat", color = TKColor.White) },
             text = {

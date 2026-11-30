@@ -230,7 +230,7 @@ fun AccountScreen(
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(horizontal = TKSpacing.Sm)
                 )
-                TextButton(onClick = { viewModel.refresh() }) { Text("Coba lagi", color = TKColor.Orange) }
+                TextButton(onClick = { viewModel.refresh() }) { Text("Coba lagi", color = TKColor.AccentText) }
             }
             LazyColumn(modifier = Modifier.fillMaxSize()) {
                 item {
@@ -306,7 +306,7 @@ fun AccountScreen(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { showFavorites = false }) { Text("Tutup", color = TKColor.Orange) } }
+            confirmButton = { TextButton(onClick = { showFavorites = false }) { Text("Tutup", color = TKColor.AccentText) } }
         )
     }
 
@@ -414,7 +414,7 @@ private fun AddressEditorDialog(
                 TextFieldDark(fullAddress, { fullAddress = it }, placeholder = "Alamat lengkap")
                 Spacer(Modifier.height(TKSpacing.Xs))
                 TextButton(onClick = { useCurrentLocation() }) {
-                    Text("Gunakan lokasi saya", color = TKColor.Orange, fontSize = 12.sp)
+                    Text("Gunakan lokasi saya", color = TKColor.AccentText, fontSize = 12.sp)
                 }
                 Text(
                     "Titik lokasi: ${if (latText.isBlank() || lngText.isBlank()) "belum diambil" else "$latText, $lngText"}",
@@ -442,7 +442,7 @@ private fun AddressEditorDialog(
                         null
                     }
                 }
-            }) { Text("Simpan", color = TKColor.Orange) }
+            }) { Text("Simpan", color = TKColor.AccentText) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Batal", color = TKColor.Mist) } }
     )
@@ -487,7 +487,7 @@ private fun ChangePasswordDialog(onDismiss: () -> Unit, onSubmit: (String, Strin
                     newPassword != confirm -> error = "Konfirmasi tidak cocok"
                     else -> onSubmit(oldPassword, newPassword)
                 }
-            }) { Text("Simpan", color = TKColor.Orange) }
+            }) { Text("Simpan", color = TKColor.AccentText) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("Batal", color = TKColor.Mist) }
@@ -520,7 +520,7 @@ private fun AddressDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             Row(horizontalArrangement = Arrangement.Start) {
-                TextButton(onClick = onAdd) { Text("Tambah", color = TKColor.Orange) }
+                TextButton(onClick = onAdd) { Text("Tambah", color = TKColor.AccentText) }
                 TextButton(onClick = onDismiss) { Text("Tutup", color = TKColor.Mist) }
             }
         },

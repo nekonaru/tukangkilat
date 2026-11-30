@@ -222,13 +222,13 @@ private fun ReportCard(
                     modifier = Modifier.weight(1f).height(44.dp),
                     shape = TKShape.Media,
                     border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.InkLine),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.White)
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.Ink)
                 ) { Text("Tutup", fontWeight = FontWeight.Bold) }
                 Button(
                     onClick = onRevisit,
                     modifier = Modifier.weight(1.5f).height(44.dp),
                     shape = TKShape.Media,
-                    colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange)
+                    colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange, contentColor = TKColor.OnAccent)
                 ) { Text("Jadwalkan kunjungan ulang", fontWeight = FontWeight.Bold) }
             }
         }

@@ -9,10 +9,10 @@ import androidx.compose.ui.graphics.Color
 
 /** Primitive palette from the Figma foundation. Semantic aliases live in [LightColors] and [DarkColors]. */
 object TKPalette {
-    val Primary = Color(0xFFFFC928)
-    val OnPrimary = Color(0xFF14243B)
-    val PrimaryContainer = Color(0xFFFFF0B3)
-    val OnPrimaryContainer = Color(0xFF473800)
+    val Primary = Color(0xFFF97316)
+    val OnPrimary = Color(0xFF241000)
+    val PrimaryContainer = Color(0xFFFFEDD5)
+    val OnPrimaryContainer = Color(0xFF5A2A00)
     val Secondary = Color(0xFF193653)
     val OnSecondary = Color(0xFFFFFFFF)
     val Surface = Color(0xFFF8FAFC)
@@ -26,13 +26,14 @@ object TKPalette {
     val ErrorContainer = Color(0xFFFCE9E7)
     val Success = Color(0xFF126344)
     val SuccessContainer = Color(0xFFE0F4E9)
-    val Warning = Color(0xFF785600)
-    val WarningContainer = Color(0xFFFFF2CC)
+    val Warning = Color(0xFF9A3412)
+    val WarningContainer = Color(0xFFFFEDD5)
+    val AccentText = Color(0xFFB45309)
 
-    val DarkPrimary = Color(0xFFFFC928)
-    val DarkOnPrimary = Color(0xFF14243B)
-    val DarkPrimaryContainer = Color(0xFF554400)
-    val DarkOnPrimaryContainer = Color(0xFFFFF0B3)
+    val DarkPrimary = Color(0xFFFB923C)
+    val DarkOnPrimary = Color(0xFF2A1600)
+    val DarkPrimaryContainer = Color(0xFF7C3D00)
+    val DarkOnPrimaryContainer = Color(0xFFFFEDD5)
     val DarkSecondary = Color(0xFFA8CAE8)
     val DarkOnSecondary = Color(0xFF10304A)
     val DarkSurface = Color(0xFF101C2C)
@@ -46,8 +47,9 @@ object TKPalette {
     val DarkErrorContainer = Color(0xFF601410)
     val DarkSuccess = Color(0xFF7DDBAC)
     val DarkSuccessContainer = Color(0xFF123B2C)
-    val DarkWarning = Color(0xFFF4CB64)
-    val DarkWarningContainer = Color(0xFF493600)
+    val DarkWarning = Color(0xFFFDBA74)
+    val DarkWarningContainer = Color(0xFF7C2D12)
+    val DarkAccentText = Color(0xFFFDBA74)
 }
 
 /** Material 3 has no success or warning roles, so the app supplies them through a theme extension. */
@@ -99,8 +101,8 @@ val LightColors: ColorScheme = lightColorScheme().copy(
     onErrorContainer = TKPalette.Error,
     secondaryContainer = TKPalette.SurfaceVariant,
     onSecondaryContainer = TKPalette.OnSurface,
-    tertiary = TKPalette.Primary,
-    onTertiary = TKPalette.OnPrimary,
+    tertiary = TKPalette.AccentText,
+    onTertiary = Color(0xFFFFFFFF),
     tertiaryContainer = TKPalette.PrimaryContainer,
     onTertiaryContainer = TKPalette.OnPrimaryContainer,
     surfaceContainerLow = TKPalette.Surface,
@@ -134,8 +136,8 @@ val DarkColors: ColorScheme = darkColorScheme().copy(
     onErrorContainer = TKPalette.DarkError,
     secondaryContainer = TKPalette.DarkSurfaceVariant,
     onSecondaryContainer = TKPalette.DarkOnSurface,
-    tertiary = TKPalette.DarkPrimary,
-    onTertiary = TKPalette.DarkOnPrimary,
+    tertiary = TKPalette.DarkAccentText,
+    onTertiary = Color(0xFF2A1600),
     tertiaryContainer = TKPalette.DarkPrimaryContainer,
     onTertiaryContainer = TKPalette.DarkOnPrimaryContainer,
     surfaceContainerLow = TKPalette.DarkSurface,
@@ -157,6 +159,8 @@ object TKColor {
     val InkSoft: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainer
     val InkLine: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant
     val Orange: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.primary
+    val AccentText: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.tertiary
+    val OnAccent: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary
     val OrangeSoft: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer
     val Mist: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
     val White: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.onSurface

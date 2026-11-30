@@ -386,7 +386,7 @@ private fun PaymentSelectContent(
                 Spacer(Modifier.height(TKSpacing.Sm))
                 if (state.isSubmitting) {
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = TKColor.Orange)
+                        CircularProgressIndicator(color = TKColor.AccentText)
                     }
                 } else {
                     TKPrimaryButton("Bayar sekarang", onClick = onPay)
@@ -551,7 +551,7 @@ private fun PaymentPendingContent(state: PaymentUiState, onPaid: () -> Unit, onB
                 Spacer(Modifier.width(TKSpacing.Xs))
                 Text(
                     "Sisa waktu: %02d:%02d".format(mm, ss),
-                    color = TKColor.Orange,
+                    color = TKColor.AccentText,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 20.sp
                 )

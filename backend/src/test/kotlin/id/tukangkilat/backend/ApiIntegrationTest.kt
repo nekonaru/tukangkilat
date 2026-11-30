@@ -2239,7 +2239,7 @@ class ApiIntegrationTest {
         }
         val info = client.get("/server-info")
         assertEquals(HttpStatusCode.OK, info.status)
-        assertTrue(info.bodyAsText().contains("7.3.0"))
+        assertTrue(info.bodyAsText().contains("8.0.0"))
     }
 
 

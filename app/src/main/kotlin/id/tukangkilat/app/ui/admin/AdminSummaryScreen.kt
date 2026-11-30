@@ -249,7 +249,7 @@ fun AdminSummaryScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text("Panel Admin", color = TKColor.White, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
-                        Text("Mode Admin", color = TKColor.Orange, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("Mode Admin", color = TKColor.AccentText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                     IconButton(onClick = { viewModel.logout() }) {
                         Icon(Icons.Filled.Logout, "Keluar", tint = TKColor.Red)

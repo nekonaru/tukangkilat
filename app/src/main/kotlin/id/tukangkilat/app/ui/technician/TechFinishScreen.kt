@@ -193,7 +193,7 @@ fun TechFinishScreen(
                             val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
                             cameraUri = uri
                             cameraLauncher.launch(uri)
-                        }) { Text("Ambil foto", color = TKColor.Orange, fontSize = 12.sp) }
+                        }) { Text("Ambil foto", color = TKColor.AccentText, fontSize = 12.sp) }
                     }
                     Spacer(Modifier.height(4.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -231,11 +231,11 @@ fun TechFinishScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     if (state.uploadingCount > 0) {
-                                        CircularProgressIndicator(color = TKColor.Orange, modifier = Modifier.size(24.dp))
+                                        CircularProgressIndicator(color = TKColor.AccentText, modifier = Modifier.size(24.dp))
                                     } else {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                             Icon(Icons.Filled.AddAPhoto, "Tambah foto", tint = TKColor.Orange)
-                                            Text("Tambah", color = TKColor.Orange, fontSize = 11.sp)
+                                            Text("Tambah", color = TKColor.AccentText, fontSize = 11.sp)
                                         }
                                     }
                                 }
@@ -294,7 +294,7 @@ fun TechFinishScreen(
                     Spacer(Modifier.height(18.dp))
                     if (state.isSubmitting) {
                         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(color = TKColor.Orange)
+                            CircularProgressIndicator(color = TKColor.AccentText)
                         }
                     } else {
                         TKPrimaryButton("Selesaikan pekerjaan", onClick = { viewModel.submit(orderId, onDone) }, enabled = state.canSubmit)

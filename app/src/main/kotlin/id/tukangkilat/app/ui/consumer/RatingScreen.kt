@@ -257,7 +257,7 @@ private fun RatingForm(
                     2 -> "2 dari 5 · Kurang"
                     else -> "1 dari 5 · Sangat kecewa"
                 },
-                color = TKColor.Orange,
+                color = TKColor.AccentText,
                 fontSize = 13.sp
             )
             Spacer(Modifier.height(18.dp))
@@ -322,7 +322,7 @@ private fun RatingForm(
             }
             Spacer(Modifier.height(TKSpacing.Sm))
             if (state.isSubmitting) {
-                CircularProgressIndicator(color = TKColor.Orange)
+                CircularProgressIndicator(color = TKColor.AccentText)
             } else {
                 TKPrimaryButton("Kirim penilaian", onClick = onSubmit)
             }
@@ -406,7 +406,7 @@ internal fun ReceiptContent(order: OrderDto, onBack: () -> Unit, isFavorite: Boo
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 shape = TKShape.Card,
                 border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.InkLine),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.White)
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.Ink)
             ) {
                 Icon(
                     if (isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
@@ -423,7 +423,7 @@ internal fun ReceiptContent(order: OrderDto, onBack: () -> Unit, isFavorite: Boo
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 shape = TKShape.Card,
                 border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.InkLine),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.White)
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.Ink)
             ) {
                 Icon(Icons.Filled.Send, "Kirim", modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(10.dp))
@@ -445,7 +445,7 @@ private fun ShareReceiptButton(order: OrderDto) {
         modifier = Modifier.fillMaxWidth().height(52.dp),
         shape = TKShape.Card,
         border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.InkLine),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.White)
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.Ink)
     ) {
         Icon(Icons.Filled.Send, "Kirim", modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(10.dp))
