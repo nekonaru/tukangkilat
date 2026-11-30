@@ -360,7 +360,7 @@ private fun ActiveOrderCard(order: OrderSummaryDto, onClick: () -> Unit) {
         Row {
             Text(order.code, color = TKColor.CreamText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             Spacer(Modifier.weight(1f))
-            Text(statusLabel(order.status), color = TKColor.Orange, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text(statusLabel(order.status), color = TKColor.AccentText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         }
         Spacer(Modifier.height(TKSpacing.Xs))
         Text(order.serviceName, color = TKColor.CreamText, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)

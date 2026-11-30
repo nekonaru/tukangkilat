@@ -277,7 +277,7 @@ private fun ServerDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(value.trim()) }) { Text("Simpan", color = TKColor.Orange) }
+            TextButton(onClick = { onSave(value.trim()) }) { Text("Simpan", color = TKColor.AccentText) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("Batal", color = TKColor.Mist) }

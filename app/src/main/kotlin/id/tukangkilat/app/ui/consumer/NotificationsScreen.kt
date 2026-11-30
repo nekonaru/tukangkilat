@@ -88,7 +88,7 @@ fun NotificationsScreen(
                 label = { Text(if (unreadOnly) "Belum dibaca" else "Semua") }
             )
             TextButton(onClick = { viewModel.markAllRead() }) {
-                Text("Tandai dibaca", color = TKColor.Orange)
+                Text("Tandai dibaca", color = TKColor.AccentText)
             }
             TextButton(onClick = { viewModel.clear() }) {
                 Text("Hapus semua", color = TKColor.Mist)

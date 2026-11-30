@@ -109,7 +109,7 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
             call.respond(mapOf(
                 "status" to "ok",
                 "mode" to if (config.h2InMemory) "embedded" else "lan",
-                "version" to "7.3.0",
+                "version" to "8.0.0",
                 "migrations" to "24"
             ))
         }

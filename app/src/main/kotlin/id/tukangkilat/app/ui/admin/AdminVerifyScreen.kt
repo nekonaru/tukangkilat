@@ -214,7 +214,7 @@ private fun VerificationCard(
                 onClick = onApprove,
                 modifier = Modifier.weight(1f).height(46.dp),
                 shape = TKShape.Media,
-                colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange)
+                colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange, contentColor = TKColor.OnAccent)
             ) { Text("Setujui", fontWeight = FontWeight.Bold) }
         }
     }

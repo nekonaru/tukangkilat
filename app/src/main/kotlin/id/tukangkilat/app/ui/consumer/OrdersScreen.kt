@@ -179,7 +179,7 @@ private fun OrderListCard(order: OrderSummaryDto, onClick: () -> Unit) {
         Row {
             Text(order.code, color = TKColor.Mist, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
-            Text(statusLabel(order.status), color = TKColor.Orange, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(statusLabel(order.status), color = TKColor.AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(6.dp))
         Text(order.serviceName, color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)

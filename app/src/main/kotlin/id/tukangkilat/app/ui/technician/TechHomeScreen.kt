@@ -387,13 +387,13 @@ private fun ActiveJobCard(order: OrderSummaryDto, onClick: () -> Unit) {
         Row {
             Text(order.code, color = TKColor.Mist, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
-            Text(statusLabel(order.status), color = TKColor.Orange, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(statusLabel(order.status), color = TKColor.AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
         Text(order.serviceName, color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
         Text("${order.scheduledDate} · ${order.slotLabel}", color = TKColor.Mist, fontSize = 12.sp)
         Button(
             onClick = onClick,
-            colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange),
+            colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange, contentColor = TKColor.OnAccent),
             shape = RoundedCornerShape(10.dp),
             modifier = Modifier.align(Alignment.End).height(40.dp)
         ) {
@@ -424,7 +424,7 @@ private fun UpcomingJobCard(order: OrderSummaryDto, onClick: () -> Unit) {
         Row {
             Text(order.code, color = TKColor.Mist, fontSize = 11.sp)
             Spacer(Modifier.weight(1f))
-            Text(order.slotLabel, color = TKColor.Orange, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text(order.slotLabel, color = TKColor.AccentText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(2.dp))
         Text(order.serviceName, color = TKColor.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)

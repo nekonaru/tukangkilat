@@ -148,7 +148,7 @@ fun TechniciansScreen(
         TextButton(
             onClick = { viewModel.load(skill, query) },
             modifier = Modifier.padding(horizontal = 12.dp)
-        ) { Text("Cari", color = TKColor.Orange) }
+        ) { Text("Cari", color = TKColor.AccentText) }
 
         when {
             state.isLoading -> LoadingView()
@@ -194,7 +194,7 @@ fun TechniciansScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { detail = null }) { Text("Tutup", color = TKColor.Orange) }
+                TextButton(onClick = { detail = null }) { Text("Tutup", color = TKColor.AccentText) }
             }
         )
     }

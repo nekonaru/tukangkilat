@@ -56,11 +56,11 @@ fun TKButton(
             disabledContentColor = scheme.onPrimaryContainer.copy(alpha = 0.7f)
         )
         TKButtonVariant.Outlined -> ButtonDefaults.outlinedButtonColors(
-            contentColor = scheme.primary,
+            contentColor = scheme.tertiary,
             disabledContentColor = scheme.onSurfaceVariant
         )
         TKButtonVariant.Text -> ButtonDefaults.textButtonColors(
-            contentColor = scheme.primary,
+            contentColor = scheme.tertiary,
             disabledContentColor = scheme.onSurfaceVariant
         )
     }
@@ -68,7 +68,7 @@ fun TKButton(
         if (loading) {
             CircularProgressIndicator(
                 modifier = Modifier.size(TKSpacing.Sm),
-                color = if (variant == TKButtonVariant.Filled) scheme.onPrimary else scheme.primary,
+                color = if (variant == TKButtonVariant.Filled) scheme.onPrimary else scheme.tertiary,
                 strokeWidth = 2.dp
             )
             Spacer(Modifier.width(TKSpacing.Xs))

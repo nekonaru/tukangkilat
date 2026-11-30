@@ -223,7 +223,7 @@ fun ReportScreen(
                     val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
                     cameraUri = uri
                     cameraLauncher.launch(uri)
-                }) { Text("Ambil foto", color = TKColor.Orange, fontSize = 12.sp) }
+                }) { Text("Ambil foto", color = TKColor.AccentText, fontSize = 12.sp) }
             }
             Spacer(Modifier.height(TKSpacing.Xs))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -282,7 +282,7 @@ fun ReportScreen(
                         Column {
                             Text(
                                 if (state.uploadingCount > 0) "Mengunggah..." else "Unggah foto",
-                                color = TKColor.Orange,
+                                color = TKColor.AccentText,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -319,7 +319,7 @@ fun ReportScreen(
             Spacer(Modifier.height(TKSpacing.Sm))
             if (state.isSubmitting) {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = TKColor.Orange)
+                    CircularProgressIndicator(color = TKColor.AccentText)
                 }
             } else {
                 TKPrimaryButton("Minta kunjungan ulang", onClick = { viewModel.submit(orderId, onDone) })

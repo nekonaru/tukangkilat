@@ -149,7 +149,7 @@ fun TechEarningsScreen(
                         Spacer(Modifier.height(12.dp))
                         Button(
                             onClick = { viewModel.requestPayout() },
-                            colors = ButtonDefaults.buttonColors(containerColor = TKColor.White),
+                            colors = ButtonDefaults.buttonColors(containerColor = TKColor.White, contentColor = TKColor.Ink),
                             shape = TKShape.Media
                         ) {
                             Text("Tarik saldo", color = TKColor.Ink, fontWeight = FontWeight.ExtraBold)
@@ -183,7 +183,7 @@ fun TechEarningsScreen(
                                         Text("Penarikan saldo", color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                         Text(w.createdAt.take(16), color = TKColor.Mist, fontSize = 11.sp)
                                     }
-                                    Text("-${Format.rupiah(w.amount)}", color = TKColor.Orange, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                    Text("-${Format.rupiah(w.amount)}", color = TKColor.AccentText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                 }
                             }
                         }

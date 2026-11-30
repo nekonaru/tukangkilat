@@ -133,7 +133,7 @@ fun AdminServicesScreen(
                     Button(
                         onClick = { showCreate = true },
                         modifier = Modifier.fillMaxWidth().heightIn(min = TKSpacing.MinTouch),
-                        colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange),
+                        colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange, contentColor = TKColor.OnAccent),
                         shape = TKShape.Media
                     ) { Text("Layanan baru", color = TKColor.White, fontWeight = FontWeight.Bold) }
                 }
@@ -214,7 +214,7 @@ private fun ServiceRow(
                 modifier = Modifier.height(40.dp),
                 shape = RoundedCornerShape(10.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.InkLine),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.White)
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.Ink)
             ) {
                 Icon(Icons.Filled.Edit, "Ubah", modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
@@ -263,7 +263,7 @@ private fun CreateServiceDialog(
                 } else {
                     onSave(ServiceCreateRequest(name.trim(), "bolt", "LISTRIK", price, fee))
                 }
-            }) { Text("Simpan", color = TKColor.Orange) }
+            }) { Text("Simpan", color = TKColor.AccentText) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Batal", color = TKColor.Mist) } }
     )
@@ -292,7 +292,7 @@ private fun EditServiceDialog(
                     fee == null || fee < 0 -> error = "Biaya kunjungan tidak valid"
                     else -> onSave(ServiceUpdateRequest(name = name.trim(), basePrice = price, visitFee = fee))
                 }
-            }) { Text("Simpan", color = TKColor.Orange) }
+            }) { Text("Simpan", color = TKColor.AccentText) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("Batal", color = TKColor.Mist) }
