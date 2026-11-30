@@ -52,7 +52,7 @@ fun ReceiptScreen(
     LaunchedEffect(orderId) { viewModel.load(orderId) }
 
     when {
-        state.isLoading -> LoadingView()
+        state.isLoading -> LoadingView(onTimeout = { viewModel.load(orderId) })
         state.error != null && state.order == null -> ErrorView(message = state.error!!, onRetry = { viewModel.load(orderId) })
         else -> ReceiptContent(order = state.order!!, onBack = onBack, onReorder = onReorder)
     }

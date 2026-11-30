@@ -409,8 +409,9 @@ fun TukangKilatApp(
                 val orderId = entry.arguments!!.getLong("orderId")
                 PaymentScreen(
                     orderId = orderId,
-                    onPaid = { navController.navigate(Routes.searching(orderId)) { popUpTo(Routes.C_HOME) { inclusive = false } } },
-                    onBack = { navController.navigateUp() }
+                    onPaid = { navController.navigate(Routes.receipt(orderId)) { popUpTo(Routes.C_HOME) { inclusive = false } } },
+                    onBack = { navController.navigateUp() },
+                    onCancel = { navController.navigate(Routes.C_HOME) { popUpTo(Routes.C_HOME) { inclusive = true } } }
                 )
             }
             composable(Routes.C_SEARCHING, arguments = listOf(navArgument("orderId") { type = NavType.LongType })) { entry ->

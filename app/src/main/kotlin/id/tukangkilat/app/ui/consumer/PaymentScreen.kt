@@ -229,6 +229,18 @@ class PaymentViewModel @Inject constructor(
         _state.value = _state.value.copy(payFailed = false, payment = null, snackbar = null)
     }
 
+    fun cancelOrder(onDone: () -> Unit) {
+        val id = _state.value.order?.id ?: return
+        viewModelScope.launch {
+            try {
+                orderRepository.cancel(id, "Dibatalkan dari halaman pembayaran")
+                onDone()
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(snackbar = e.cleanApiError())
+            }
+        }
+    }
+
     fun clearSnackbar() { _state.value = _state.value.copy(snackbar = null) }
 }
 
@@ -237,6 +249,7 @@ fun PaymentScreen(
     orderId: Long,
     onPaid: () -> Unit,
     onBack: () -> Unit,
+    onCancel: () -> Unit,
     viewModel: PaymentViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
@@ -264,6 +277,7 @@ fun PaymentScreen(
             onPromo = viewModel::onPromo,
             onPay = { viewModel.pay(orderId, onPaid) },
             onBack = onBack,
+            onCancel = { viewModel.cancelOrder(onCancel) },
             onDismissSnackbar = viewModel::clearSnackbar
         )
     }
@@ -277,6 +291,7 @@ private fun PaymentSelectContent(
     onPromo: (String) -> Unit,
     onPay: () -> Unit,
     onBack: () -> Unit,
+    onCancel: () -> Unit,
     onDismissSnackbar: () -> Unit
 ) {
     val order = state.order!!
@@ -390,6 +405,10 @@ private fun PaymentSelectContent(
                     }
                 } else {
                     TKPrimaryButton("Bayar sekarang", onClick = onPay)
+                }
+                Spacer(Modifier.height(10.dp))
+                TextButton(onClick = onCancel) {
+                    Text("Batalkan pesanan", color = TKColor.Red)
                 }
                 Spacer(Modifier.height(24.dp))
             }

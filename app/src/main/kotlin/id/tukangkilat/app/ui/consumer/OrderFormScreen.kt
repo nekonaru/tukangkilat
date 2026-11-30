@@ -137,7 +137,7 @@ class OrderFormViewModel @Inject constructor(
     fun onDate(value: String) { _state.value = _state.value.copy(date = value, selectedSlotId = null); loadSlots() }
     fun onCustomTime(value: String) { _state.value = _state.value.copy(customTime = value, selectedSlotId = null, showSlotError = false) }
 
-    fun selectSlot(id: Long) { _state.value = _state.value.copy(selectedSlotId = id, showSlotError = false) }
+    fun selectSlot(id: Long) { _state.value = _state.value.copy(selectedSlotId = id, customTime = null, showSlotError = false) }
     fun selectAddress(id: Long) { _state.value = _state.value.copy(selectedAddressId = id) }
 
     fun uploadPhotos(uris: List<Uri>, context: android.content.Context) {
@@ -453,9 +453,24 @@ fun OrderFormScreen(
             Spacer(Modifier.height(TKSpacing.Xs))
             DateSelector(date = state.date, onDate = viewModel::onDate)
             Spacer(Modifier.height(10.dp))
-            if (state.isLoadingSlots) {
+            if (state.customTime != null) {
+                Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                        .background(TKColor.Card).padding(14.dp)
+                ) {
+                    Text("Jadwal kamu sudah diatur", color = TKColor.Mist, fontSize = 12.sp)
+                    Text(
+                        "${state.date} pukul ${state.customTime}",
+                        color = TKColor.White,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+            }
+            if (state.customTime == null && state.isLoadingSlots) {
                 LinearProgressIndicator(color = TKColor.AccentText, modifier = Modifier.fillMaxWidth())
-            } else {
+            } else if (state.customTime == null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     state.slots.forEach { slot ->
                         val selected = slot.id == state.selectedSlotId
@@ -510,7 +525,10 @@ fun OrderFormScreen(
                 ) { TimePicker(state = timeState) }
             }
             TextButton(onClick = { showTimePicker = true }) {
-                Text(if (state.customTime != null) "Ubah jam: ${state.customTime}" else "Tentukan jam sendiri")
+                Text(
+                    if (state.customTime != null) "Jam dipilih: ${state.customTime} · ketuk untuk ubah"
+                    else "Pilih jam kunjungan sendiri"
+                )
             }
             Spacer(Modifier.height(18.dp))
 
