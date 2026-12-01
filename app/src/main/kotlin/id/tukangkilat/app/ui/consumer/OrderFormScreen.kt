@@ -67,6 +67,7 @@ data class OrderFormUiState(
     val services: List<ServiceDto> = emptyList(),
     val selectedServiceId: Long? = null,
     val description: String = "",
+    val severity: String = "RINGAN",
     val photos: List<String> = emptyList(),
     val pendingUris: List<android.net.Uri> = emptyList(),
     val uploadingCount: Int = 0,
@@ -134,6 +135,7 @@ class OrderFormViewModel @Inject constructor(
 
     fun selectService(id: Long) { _state.value = _state.value.copy(selectedServiceId = id) }
     fun onDescription(value: String) { _state.value = _state.value.copy(description = value) }
+    fun onSeverity(value: String) { _state.value = _state.value.copy(severity = value) }
     fun onDate(value: String) { _state.value = _state.value.copy(date = value, selectedSlotId = null); loadSlots() }
     fun onCustomTime(value: String) { _state.value = _state.value.copy(customTime = value, selectedSlotId = null, showSlotError = false) }
 
@@ -361,6 +363,39 @@ fun OrderFormScreen(
                 singleLine = false,
                 isError = state.error == "Ceritakan masalahnya"
             )
+            Spacer(Modifier.height(18.dp))
+
+            Text("Tingkat kerusakan", color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            Spacer(Modifier.height(TKSpacing.Xs))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("RINGAN" to "Ringan", "SEDANG" to "Sedang", "BERAT" to "Berat").forEach { (value, label) ->
+                    val selected = state.severity == value
+                    Text(
+                        label,
+                        color = if (selected) TKColor.White else TKColor.Mist,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(if (selected) TKColor.Orange else TKColor.Card)
+                            .clickable { viewModel.onSeverity(value) }
+                            .padding(horizontal = 16.dp, vertical = 10.dp)
+                    )
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            val multiplier = when (state.severity) { "RINGAN" -> 1.0; "BERAT" -> 1.6; else -> 1.3 }
+            val previewService = (state.selectedService?.basePrice ?: 0L) * multiplier
+            val previewTotal = previewService + (state.selectedService?.visitFee ?: 0L)
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                    .background(TKColor.Card).padding(14.dp)
+            ) {
+                Text("Rincian biaya", color = TKColor.Mist, fontSize = 12.sp)
+                Text("Jasa (${state.severity.lowercase()}): ${Format.rupiah(previewService.toLong())}", color = TKColor.White, fontSize = 13.sp)
+                Text("Kunjungan: ${Format.rupiah(state.selectedService?.visitFee ?: 0L)}", color = TKColor.White, fontSize = 13.sp)
+                Text("Estimasi total: ${Format.rupiah(previewTotal.toLong())}", color = TKColor.AccentText, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            }
             Spacer(Modifier.height(18.dp))
 
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

@@ -201,7 +201,12 @@ object OrderService {
             throw ConflictException("Slot $slotLabel sudah penuh untuk tanggal tersebut")
         }
 
-        var serviceFee = service[ServicesTable.basePrice]
+        val multiplier = when (req.severity.trim().uppercase()) {
+            "RINGAN" -> 1.0
+            "BERAT" -> 1.6
+            else -> 1.3
+        }
+        var serviceFee = (service[ServicesTable.basePrice] * multiplier).toLong()
         var visitFee = service[ServicesTable.visitFee]
 
         // v4 pricing: surge, bundle, membership and voucher.
@@ -251,7 +256,7 @@ object OrderService {
             it[OrdersTable.consumerId] = consumerId
             it[technicianId] = null
             it[serviceId] = service[ServicesTable.id]
-            it[description] = req.description.trim()
+            it[description] = req.description.trim() + " - " + req.severity.trim().uppercase()
             it[addressId] = address[AddressesTable.id]
             it[OrdersTable.scheduledDate] = scheduledDate
             it[OrdersTable.slotId] = slotId
