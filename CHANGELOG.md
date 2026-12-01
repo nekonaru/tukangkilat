@@ -4,6 +4,18 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.1.0] - 2026-11-30
+
+### Ditambahkan
+
+- Tombol batal pesanan langsung dari layar pembayaran.
+
+### Diubah
+
+- Setelah pembayaran, aplikasi membuka struk dengan tombol pesan lagi, bukan layar pencarian yang lama.
+- Loading punya label jelas dan tombol coba lagi setelah batas waktu.
+- Jam kunjungan yang dipilih ditampilkan sebagai ringkasan tetap dan menyembunyikan pilihan slot.
+
 ## [8.0.0] - 2026-11-30
 
 ### Diubah
@@ -592,6 +604,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan p
 - **Data demo**: layanan (Perbaikan Listrik, Pipa Bocor, Servis AC), slot (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, akun demo untuk admin, konsumen, dan dua teknisi.
 - **Verifikasi**: tes integrasi backend mencakup autentikasi, RBAC, siklus pesanan lengkap, simulator pembayaran, aturan pembatalan, dan isolasi akses; tes unit state machine; build debug Android di CI; scan rahasia gitleaks.
 
+[8.1.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.1.0
 [8.0.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.0.0
 [7.3.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v7.3.0
 [7.2.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v7.2.0
