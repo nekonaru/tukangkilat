@@ -2239,7 +2239,7 @@ class ApiIntegrationTest {
         }
         val info = client.get("/server-info")
         assertEquals(HttpStatusCode.OK, info.status)
-        assertTrue(info.bodyAsText().contains("8.1.0"))
+        assertTrue(info.bodyAsText().contains("8.2.0"))
     }
 
 
@@ -2364,6 +2364,39 @@ class ApiIntegrationTest {
         val artifact = client.get("/admin/trust/backups/$backupId/artifact") { bearer(admin) }
         assertEquals(HttpStatusCode.OK, artifact.status)
         assertTrue(artifact.bodyAsText().contains("Tukang Kilat backup"))
+    }
+
+
+    @Test
+    fun `damage severity changes service price`() = testApplication {
+        setupApp()
+        val consumer = client.loginToken("rina", "rina12345")
+        val service = client.okGet("/consumer/services", consumer).bodyAsText()
+            .let { json.decodeFromString<List<ServiceDto>>(it).first() }
+        val addressId = client.okGet("/consumer/addresses", consumer).bodyAsText()
+            .let { json.decodeFromString<List<AddressDto>>(it).first().id }
+        val slotId = client.okGet("/consumer/slots?date=${java.time.LocalDate.now().plusDays(3)}", consumer).bodyAsText()
+            .let { json.decodeFromString<List<SlotDto>>(it).first().id }
+        val lightRes = client.post("/consumer/orders") {
+            bearer(consumer)
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(CreateOrderRequest.serializer(), CreateOrderRequest(
+                service.id, "Uji RINGAN", addressId,
+                java.time.LocalDate.now().plusDays(3).toString(), slotId, severity = "RINGAN"
+            )))
+        }
+        val heavyRes = client.post("/consumer/orders") {
+            bearer(consumer)
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(CreateOrderRequest.serializer(), CreateOrderRequest(
+                service.id, "Uji BERAT", addressId,
+                java.time.LocalDate.now().plusDays(3).toString(), slotId, severity = "BERAT"
+            )))
+        }
+        val light = json.decodeFromString<OrderDto>(lightRes.bodyAsText())
+        val heavy = json.decodeFromString<OrderDto>(heavyRes.bodyAsText())
+        assertTrue(heavy.serviceFee > light.serviceFee)
+        assertEquals((service.basePrice * 1.6).toLong(), heavy.serviceFee)
     }
 
 }

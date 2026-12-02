@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.2.0] - 2026-11-30
+
+### Added
+
+- Damage severity: light, medium and heavy with a transparent price multiplier.
+
+### Changed
+
+- The order form shows a cost breakdown before checkout.
+- Heavy damage increases the service fee so the price matches the difficulty.
+
 ## [8.1.0] - 2026-11-30
 
 ### Added
@@ -604,6 +615,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Demo data**: seeded services (Perbaikan Listrik, Pipa Bocor, Servis AC), slots (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, demo accounts for admin, consumer, and two technicians.
 - **Verification**: backend integration tests covering auth, RBAC, full order lifecycle, payment simulator, cancellation rules, and access isolation; shared module state machine tests; Android debug build in CI; gitleaks secret scan.
 
+[8.2.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.2.0
 [8.1.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.1.0
 [8.0.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.0.0
 [7.3.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v7.3.0

@@ -118,7 +118,8 @@ data class CreateOrderRequest(
     val promoCode: String? = null,
     val bundleId: Long? = null,
     val voucherCode: String? = null,
-    val photoUrls: List<String> = emptyList()
+    val photoUrls: List<String> = emptyList(),
+    val severity: String = "RINGAN"
 )
 
 @Serializable
