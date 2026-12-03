@@ -4,6 +4,16 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.3.1] - 2026-12-03
+
+### Diubah
+
+- **Teks lebih jelas.** Label kecil tidak lagi terlalu kecil, dan teks panjang menampilkan ellipsis, bukan terpotong.
+
+### Diperbaiki
+
+- **Penandatanganan rilis lebih aman.** Build rilis bertanda tangan kini mewajibkan nilai penandatanganan eksplisit, bukan fallback diam-diam atau artefak tanpa tanda tangan.
+
 ## [8.3.0] - 2026-12-03
 
 ### Ditambahkan

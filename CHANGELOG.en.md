@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.3.1] - 2026-12-03
+
+### Changed
+
+- **Clearer text.** Small labels are no longer too small, and long text shows an ellipsis instead of being cut off.
+
+### Fixed
+
+- **Safer release signing.** Building a signed release now requires explicit signing values instead of silent fallbacks or an unsigned artifact.
+
 ## [8.3.0] - 2026-12-03
 
 ### Added

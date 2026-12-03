@@ -209,7 +209,8 @@ fun HomeScreen(
                             } ?: "Atur alamat di tab Akun",
                             color = TKColor.White,
                             fontSize = 13.sp,
-                            maxLines = 1
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                         )
                     }
                     Spacer(Modifier.height(12.dp))
