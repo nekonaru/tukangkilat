@@ -15,8 +15,8 @@ android {
         applicationId = "id.tukangkilat.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 57
-        versionName = "8.3.0"
+        versionCode = 58
+        versionName = "8.3.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         val baseUrl = (project.findProperty("baseUrl") as String?) ?: "http://127.0.0.1:8080"
         buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
@@ -33,12 +33,10 @@ android {
             enableV2Signing = true
             enableV3Signing = true
             val storeFile = rootProject.file("release.keystore")
-            if (storeFile.exists()) {
-                this.storeFile = storeFile
-                storePassword = System.getenv("RELEASE_STORE_PASSWORD") ?: "changeit"
-                keyAlias = System.getenv("RELEASE_KEY_ALIAS") ?: "tukangkilat"
-                keyPassword = System.getenv("RELEASE_KEY_PASSWORD") ?: System.getenv("RELEASE_STORE_PASSWORD") ?: "changeit"
-            }
+            this.storeFile = storeFile
+            storePassword = System.getenv("RELEASE_STORE_PASSWORD")
+            keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+            keyPassword = System.getenv("RELEASE_KEY_PASSWORD") ?: System.getenv("RELEASE_STORE_PASSWORD")
         }
     }
 
@@ -53,9 +51,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            if (rootProject.file("release.keystore").exists()) {
-                signingConfig = signingConfigs.getByName("release")
-            }
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 

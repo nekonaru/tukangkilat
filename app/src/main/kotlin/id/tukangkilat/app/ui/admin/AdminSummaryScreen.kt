@@ -313,7 +313,7 @@ fun AdminSummaryScreen(
                                     ) {
                                         Column {
                                             Text("$count", color = TKColor.White, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
-                                            Text(status, color = TKColor.Mist, fontSize = 9.sp, maxLines = 1)
+                                            Text(status, color = TKColor.Mist, fontSize = 11.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                         }
                                     }
                                 }
