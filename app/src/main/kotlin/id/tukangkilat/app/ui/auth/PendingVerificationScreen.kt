@@ -4,7 +4,9 @@ import id.tukangkilat.app.ui.theme.TKSpacing
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.HourglassEmpty
 import androidx.compose.material3.*
@@ -25,6 +27,7 @@ fun PendingVerificationScreen(onBack: () -> Unit) {
         modifier = Modifier
             .fillMaxSize()
             .background(TKColor.Ink)
+            .verticalScroll(rememberScrollState())
             .padding(TKSpacing.Lg),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -54,6 +57,6 @@ fun PendingVerificationScreen(onBack: () -> Unit) {
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(28.dp))
-        TKPrimaryButton("Kembali ke halaman masuk", onBack, modifier = Modifier.width(280.dp))
+        TKPrimaryButton("Kembali ke halaman masuk", onBack, modifier = Modifier.fillMaxWidth(0.85f))
     }
 }

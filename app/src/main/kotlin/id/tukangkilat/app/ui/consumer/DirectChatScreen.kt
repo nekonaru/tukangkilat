@@ -1,6 +1,7 @@
 package id.tukangkilat.app.ui.consumer
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -254,7 +255,7 @@ fun DirectChatScreen(
             )
         }
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).tkScreenEnter()) {
+        Column(Modifier.fillMaxSize().padding(padding).tkScreenEnter().imePadding()) {
             if (state.error != null && state.messages.isEmpty()) {
                 ErrorView(message = state.error ?: "Ada kendala sebentar", onRetry = { viewModel.load(peerId, technicianSide) })
             } else {
