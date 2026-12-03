@@ -14,6 +14,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.tukangkilat.app.data.api.ApiService
 import id.tukangkilat.app.ui.components.*
+import id.tukangkilat.app.ui.theme.TKColor
 import id.tukangkilat.app.ui.theme.TKSpacing
 import id.tukangkilat.app.ui.util.cleanApiError
 import id.tukangkilat.shared.*
@@ -120,6 +121,12 @@ class AdminMarketViewModel @Inject constructor(private val api: ApiService) : Vi
         }
     }
 
+    suspend fun exportLedger(): String = api.exportLedger(
+        state.value.account.ifBlank { null }, null, null
+    )
+
+    fun setNotice(message: String) { _state.value = _state.value.copy(notice = message) }
+
     fun clearNotice() { _state.value = _state.value.copy(notice = null) }
 }
 
@@ -169,6 +176,17 @@ fun AdminMarketScreen(onBack: () -> Unit, viewModel: AdminMarketViewModel = hilt
                         TKOutlinedField(state.credit, { viewModel.field("credit", it) }, label = "Kredit", modifier = Modifier.weight(1f))
                     }
                     TKButton("Tambah entri", viewModel::addLedger, variant = TKButtonVariant.Tonal)
+                    val exportContext = androidx.compose.ui.platform.LocalContext.current
+                    TextButton(onClick = {
+                        viewModel.viewModelScope.launch {
+                            try {
+                                val text = viewModel.exportLedger()
+                                val clipboard = exportContext.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Buku besar", text))
+                                viewModel.setNotice("Buku besar disalin (${text.length} karakter)")
+                            } catch (_: Exception) {}
+                        }
+                    }) { Text("Salin buku besar CSV", color = TKColor.AccentText) }
                     LazyColumn(Modifier.fillMaxSize()) {
                         items(state.ledger, key = { it.id }) { entry ->
                             Text("${entry.code} · ${entry.account} · D${entry.debit} K${entry.credit}", modifier = Modifier.padding(vertical = 4.dp))
