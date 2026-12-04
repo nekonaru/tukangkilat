@@ -19,7 +19,7 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
 
       - name: Run shared and backend tests
         run: bash ./gradlew :shared:test :backend:test --console=plain
@@ -35,7 +35,7 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
 
       - name: Install missing SDK components (if the runner has them)
         continue-on-error: true
