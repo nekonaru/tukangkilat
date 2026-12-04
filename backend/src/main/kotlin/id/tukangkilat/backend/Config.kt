@@ -21,17 +21,19 @@ data class AppConfig(
     companion object {
         fun fromEnv(env: Map<String, String> = System.getenv()): AppConfig {
             val h2 = (env["DB_URL"] ?: "jdbc:postgresql://localhost:5432/tukangkilat").startsWith("jdbc:h2")
+            val dbPassword = env["DB_PASSWORD"] ?: error("DB_PASSWORD is required")
+            val jwtSecret = env["JWT_SECRET"] ?: error("JWT_SECRET is required")
             return AppConfig(
                 dbUrl = env["DB_URL"] ?: "jdbc:postgresql://localhost:5432/tukangkilat",
                 dbUser = env["DB_USER"] ?: "tukangkilat",
-                dbPassword = env["DB_PASSWORD"] ?: "tukangkilat",
-                jwtSecret = env["JWT_SECRET"] ?: "dev-only-insecure-secret-change-me-32bytes!!",
+                dbPassword = dbPassword,
+                jwtSecret = jwtSecret,
                 jwtIssuer = env["JWT_ISSUER"] ?: "tukangkilat",
                 uploadDir = env["UPLOAD_DIR"] ?: "uploads",
                 port = env["PORT"]?.toIntOrNull() ?: 8080,
                 startDispatcher = env["START_DISPATCHER"]?.toBooleanStrictOrNull() ?: true,
                 dispatcherTickMs = env["DISPATCHER_TICK_MS"]?.toLongOrNull() ?: 15_000L,
-                seedDemoData = env["SEED_DEMO_DATA"]?.toBooleanStrictOrNull() ?: true,
+                seedDemoData = env["SEED_DEMO_DATA"]?.toBooleanStrictOrNull() ?: false,
                 demoAdminPassword = env["DEMO_ADMIN_PASSWORD"],
                 demoConsumerPassword = env["DEMO_CONSUMER_PASSWORD"],
                 demoTechPassword = env["DEMO_TECH_PASSWORD"],
