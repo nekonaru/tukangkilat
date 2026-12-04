@@ -165,7 +165,6 @@ class AdminRepository @Inject constructor(
     suspend fun services() = api.adminServices()
     suspend fun createService(req: ServiceCreateRequest) = api.createService(req)
     suspend fun updateService(id: Long, req: ServiceUpdateRequest) = api.updateService(id, req)
-    suspend fun setUserStatus(id: Long, status: String) = api.setUserStatus(id, UserStatusUpdateRequest(status))
     suspend fun simulatePaymentSuccess(orderId: Long) = api.simulatePaymentSuccess(orderId)
     suspend fun simulatePaymentFail(orderId: Long) = api.simulatePaymentFail(orderId)
     suspend fun promoCodes() = api.adminPromoCodes()

@@ -11,8 +11,6 @@ interface ApiService {
     @GET("/content/{code}")
     suspend fun publicContent(@Path("code") code: String): ContentDto
 
-    @GET("/flags")
-    suspend fun publicFlags(@Query("role") role: String): List<FeatureFlagDto>
 
     @GET("/health")
     suspend fun health(): Map<String, String>
@@ -33,8 +31,6 @@ interface ApiService {
     @POST("/auth/login")
     suspend fun login(@Body req: LoginRequest): LoginResponse
 
-    @POST("/auth/refresh")
-    suspend fun refresh(@Body req: RefreshRequest): LoginResponse
 
     @POST("/auth/logout")
     suspend fun logout(@Body req: RefreshRequest): Map<String, String>
@@ -93,8 +89,6 @@ interface ApiService {
     @GET("/consumer/trust/sessions")
     suspend fun sessions(): List<SessionDto>
 
-    @POST("/consumer/trust/sessions")
-    suspend fun recordSession(@Body req: Map<String, String>): SessionDto
 
     @POST("/consumer/trust/sessions/{id}/revoke")
     suspend fun revokeSession(@Path("id") id: Long): Map<String, String>
@@ -111,8 +105,6 @@ interface ApiService {
     @POST("/consumer/trust/blocks")
     suspend fun blockUser(@Body req: Map<String, Long>): BlockDto
 
-    @DELETE("/consumer/trust/blocks/{id}")
-    suspend fun unblockUser(@Path("id") id: Long)
 
     @GET("/consumer/trust/login-alerts")
     suspend fun loginAlerts(): List<LoginAlertDto>
@@ -207,16 +199,12 @@ interface ApiService {
     @GET("/admin/quality/jobs")
     suspend fun scheduledJobs(): List<ScheduledJobDto>
 
-    @POST("/admin/quality/jobs")
-    suspend fun saveJob(@Body req: SaveJobRequest): ScheduledJobDto
 
     @POST("/admin/quality/jobs/{code}/run")
     suspend fun runJob(@Path("code") code: String): ScheduledJobDto
     @GET("/consumer/market/bundles")
     suspend fun marketBundles(): List<CustomBundleDto>
 
-    @POST("/consumer/market/bundles")
-    suspend fun createBundle(@Body req: CreateBundleRequest): CustomBundleDto
 
     @GET("/consumer/market/flash-sales")
     suspend fun flashSales(): List<FlashSaleDto>
@@ -224,8 +212,6 @@ interface ApiService {
     @GET("/consumer/market/group-buys")
     suspend fun groupBuys(): List<GroupBuyDto>
 
-    @POST("/consumer/market/group-buys")
-    suspend fun createGroupBuy(@Body req: CreateGroupBuyRequest): GroupBuyDto
 
     @POST("/consumer/market/group-buys/{id}/join")
     suspend fun joinGroupBuy(@Path("id") id: Long): GroupBuyDto
@@ -251,8 +237,6 @@ interface ApiService {
     @POST("/consumer/market/point-items/redeem")
     suspend fun redeemPoint(@Body req: RedeemPointRequest): PointRedemptionDto
 
-    @POST("/consumer/market/tips")
-    suspend fun createTip(@Body req: CreateTipRequest): TipDto
 
     @GET("/consumer/market/wishlist")
     suspend fun wishlist(): List<WishlistDto>
@@ -260,8 +244,6 @@ interface ApiService {
     @POST("/consumer/market/wishlist")
     suspend fun addWishlist(@Body req: AddWishlistRequest): WishlistDto
 
-    @DELETE("/consumer/market/wishlist/{id}")
-    suspend fun removeWishlist(@Path("id") id: Long)
 
     @GET("/consumer/market/price-alerts")
     suspend fun priceAlerts(): List<PriceAlertDto>
@@ -269,10 +251,6 @@ interface ApiService {
     @POST("/consumer/market/price-alerts")
     suspend fun addPriceAlert(@Body req: AddPriceAlertRequest): PriceAlertDto
 
-    @GET("/consumer/market/price-history/{serviceId}")
-    suspend fun priceHistory(@Path("serviceId") serviceId: Long): List<PricePointDto>
-    @GET("/consumer/categories")
-    suspend fun categories(): List<ServiceCategoryDto>
 
     @GET("/consumer/bundles")
     suspend fun bundles(): List<ServiceBundleDto>
@@ -302,8 +280,6 @@ interface ApiService {
     @GET("/consumer/installments")
     suspend fun installments(): List<InstallmentDto>
 
-    @POST("/consumer/installments")
-    suspend fun createInstallment(@Body req: CreateInstallmentRequest): InstallmentDto
 
     @POST("/consumer/installments/{id}/pay")
     suspend fun payInstallment(@Path("id") id: Long): InstallmentDto
@@ -332,29 +308,15 @@ interface ApiService {
 
     @POST("/consumer/reviews/{orderId}/report")
     suspend fun reportReview(@Path("orderId") orderId: Long, @Body req: ReportReviewRequest): Map<String, String>
-    @POST("/consumer/reviews/{orderId}/vote")
-    suspend fun voteReview(@Path("orderId") orderId: Long, @Body req: ReviewVoteRequest): Map<String, String>
 
     @GET("/consumer/refunds")
     suspend fun refunds(): List<RefundRequestDto>
 
-    @POST("/consumer/refunds")
-    suspend fun createRefund(@Query("orderId") orderId: Long, @Body req: CreateRefundRequest): RefundRequestDto
 
-    @GET("/consumer/preferences")
-    suspend fun preferences(): PreferencesDto
 
-    @PUT("/consumer/preferences")
-    suspend fun savePreferences(@Body req: SavePreferencesRequest): Map<String, String>
 
-    @GET("/consumer/offline-queue")
-    suspend fun offlineQueue(): List<OfflineActionDto>
 
-    @POST("/consumer/offline-queue")
-    suspend fun enqueueOffline(@Body req: QueueActionRequest): OfflineActionDto
 
-    @DELETE("/consumer/offline-queue")
-    suspend fun clearOfflineQueue()
 
     @GET("/consumer/technicians")
     suspend fun technicians(
@@ -364,8 +326,6 @@ interface ApiService {
         @Query("lng") lng: Double? = null
     ): List<TechnicianBrowseDto>
 
-    @GET("/consumer/direct-peers")
-    suspend fun consumerDirectPeers(): List<DirectPeerDto>
 
     @POST("/consumer/direct-peers/{peerId}/read")
     suspend fun markConsumerPeerRead(@Path("peerId") peerId: Long): Map<String, String>
@@ -454,8 +414,6 @@ interface ApiService {
     @POST("/orders/{id}/signature")
     suspend fun saveSignature(@Path("id") id: Long, @Body req: SignatureRequest): SignatureDto
 
-    @GET("/orders/{id}/signatures")
-    suspend fun signatures(@Path("id") id: Long): List<SignatureDto>
 
     @GET("/orders/{id}/checklist")
     suspend fun checklist(@Path("id") id: Long): List<ChecklistItemDto>
@@ -507,8 +465,6 @@ interface ApiService {
     @PUT("/technician/profile")
     suspend fun updateTechnicianProfile(@Body req: TechnicianUpdateRequest): TechnicianProfileDto
 
-    @GET("/technician/direct-peers")
-    suspend fun directPeers(): List<Long>
 
     @GET("/technician/direct-peers/summary")
     suspend fun directPeerSummaries(): List<DirectPeerDto>
@@ -537,8 +493,6 @@ interface ApiService {
     @GET("/technician/direct-messages/{consumerId}/export")
     suspend fun exportTechnicianChat(@Path("consumerId") consumerId: Long): String
 
-    @POST("/technician/direct-messages/{consumerId}/typing")
-    suspend fun notifyTechnicianTyping(@Path("consumerId") consumerId: Long): Map<String, String>
 
     @GET("/technician/direct-messages/{consumerId}")
     suspend fun technicianDirectMessages(@Path("consumerId") consumerId: Long): List<DirectMessageDto>
@@ -549,8 +503,6 @@ interface ApiService {
         @Body req: SendDirectMessageRequest
     ): DirectMessageDto
 
-    @GET("/technician/proposals")
-    suspend fun technicianProposals(): List<ProposalDto>
 
     @POST("/technician/proposals")
     suspend fun createProposal(@Body req: CreateProposalRequest): ProposalDto
@@ -593,8 +545,6 @@ interface ApiService {
     @POST("/technician/documents")
     suspend fun addTechDocument(@Body req: AddDocumentRequest): TechDocumentDto
 
-    @GET("/technician/documents/expiring")
-    suspend fun expiringDocuments(): List<TechDocumentDto>
 
     @GET("/technician/areas")
     suspend fun serviceAreas(): List<ServiceAreaDto>
@@ -602,8 +552,6 @@ interface ApiService {
     @POST("/technician/areas")
     suspend fun addServiceArea(@Body req: AddServiceAreaRequest): ServiceAreaDto
 
-    @DELETE("/technician/areas/{id}")
-    suspend fun deleteServiceArea(@Path("id") id: Long)
 
     @GET("/technician/auto-accept")
     suspend fun autoAccept(): AutoAcceptDto
@@ -617,11 +565,7 @@ interface ApiService {
     @POST("/technician/orders/{id}/checkin")
     suspend fun checkin(@Path("id") id: Long, @Body req: CheckinRequest): CheckinDto
 
-    @GET("/technician/orders/{id}/checkins")
-    suspend fun checkins(@Path("id") id: Long): List<CheckinDto>
 
-    @GET("/technician/materials")
-    suspend fun materials(@Query("orderId") orderId: Long? = null): List<MaterialDto>
 
     @POST("/technician/materials")
     suspend fun addMaterial(@Body req: AddMaterialRequest): MaterialDto
@@ -638,8 +582,6 @@ interface ApiService {
     @POST("/technician/chat-templates")
     suspend fun addChatTemplate(@Body req: AddTemplateRequest): TemplateDto
 
-    @DELETE("/technician/chat-templates/{id}")
-    suspend fun deleteChatTemplate(@Path("id") id: Long)
 
     @GET("/technician/leaves")
     suspend fun leaves(): List<LeaveDto>
@@ -701,14 +643,10 @@ interface ApiService {
     @POST("/technician/economy/helpers")
     suspend fun addHelper(@Body req: AddHelperRequest): HelperDto
 
-    @GET("/technician/economy/heatmap")
-    suspend fun heatmap(): List<HeatmapDto>
 
     @PUT("/technician/economy/heatmap")
     suspend fun saveHeatmap(@Body req: SaveHeatmapRequest): HeatmapDto
 
-    @POST("/technician/economy/permits/{orderId}")
-    suspend fun issuePermit(@Path("orderId") orderId: Long): WorkPermitDto
 
     @POST("/technician/economy/forecast")
     suspend fun forecast(@Body req: Map<String, String>): ForecastDto
@@ -716,8 +654,6 @@ interface ApiService {
     @POST("/technician/economy/tax")
     suspend fun simulateTax(@Body req: SimulateTaxRequest): TaxDto
 
-    @GET("/technician/economy/payout-schedule")
-    suspend fun payoutSchedule(): PayoutScheduleDto
 
     @PUT("/technician/economy/payout-schedule")
     suspend fun savePayoutSchedule(@Body req: SavePayoutScheduleRequest): Map<String, String>
@@ -725,24 +661,16 @@ interface ApiService {
     @GET("/technician/economy/quality")
     suspend fun qualityScores(): List<QualityDto>
 
-    @POST("/technician/economy/quality")
-    suspend fun saveQuality(@Body req: SaveQualityRequest): QualityDto
 
     @GET("/technician/economy/storefront")
     suspend fun storefront(): StorefrontDto
 
     @PUT("/technician/economy/storefront")
     suspend fun saveStorefront(@Body req: SaveStorefrontRequest): Map<String, String>
-    @GET("/technician/market/bids/{orderId}")
-    suspend fun technicianBids(@Path("orderId") orderId: Long): List<BidDto>
 
     @POST("/technician/market/bids")
     suspend fun placeBid(@Body req: PlaceBidRequest): BidDto
-    @GET("/technician/review-details")
-    suspend fun reviewDetails(): List<ReviewDetailDto>
 
-    @POST("/technician/reviews/{orderId}/reply")
-    suspend fun replyReview(@Path("orderId") orderId: Long, @Body req: ReviewReplyRequest): ReviewDetailDto
 
     @GET("/technician/withdrawals")
     suspend fun withdrawals(): List<WithdrawalDto>
@@ -809,8 +737,6 @@ interface ApiService {
     @GET("/admin/trust/retention")
     suspend fun retentionPolicies(): List<RetentionDto>
 
-    @PUT("/admin/trust/retention/{code}")
-    suspend fun saveRetention(@Path("code") code: String, @Body req: SaveRetentionRequest): RetentionDto
 
     @GET("/admin/trust/backups")
     suspend fun backupJobs(): List<BackupJobDto>
@@ -826,17 +752,9 @@ interface ApiService {
     @POST("/admin/technician-documents/{id}/verify")
     suspend fun verifyDocument(@Path("id") id: Long, @Body req: VerifyDocumentRequest): TechDocumentDto
 
-    @GET("/admin/technician-leaves")
-    suspend fun adminLeaves(): List<LeaveDto>
 
-    @POST("/admin/technician-leaves/{id}/resolve")
-    suspend fun resolveLeave(@Path("id") id: Long, @Body req: Map<String, Boolean>): Map<String, String>
 
-    @GET("/admin/refunds")
-    suspend fun adminRefunds(): List<RefundRequestDto>
 
-    @POST("/admin/refunds/{id}/resolve")
-    suspend fun resolveRefund(@Path("id") id: Long, @Body req: ResolveRefundRequest): RefundRequestDto
 
     @POST("/admin/vouchers/issue")
     suspend fun issueVoucher(@Body req: Map<String, Long>): VoucherDto
@@ -883,8 +801,6 @@ interface ApiService {
     @POST("/admin/market/flash-sales")
     suspend fun createFlashSale(@Body req: Map<String, Int>): FlashSaleDto
 
-    @POST("/admin/market/price-history")
-    suspend fun recordPrice(@Body req: Map<String, Long>): Map<String, String>
     @GET("/admin/platform-summary")
     suspend fun platformSummary(): PlatformSummaryDto
 
@@ -915,8 +831,6 @@ interface ApiService {
     @GET("/admin/sla-policies")
     suspend fun slaPolicies(): List<SlaPolicyDto>
 
-    @PUT("/admin/sla-policies/{code}")
-    suspend fun saveSlaPolicy(@Path("code") code: String, @Body req: SaveSlaPolicyRequest): SlaPolicyDto
 
     @GET("/admin/sla-breaches")
     suspend fun slaBreaches(): List<SlaBreachDto>
@@ -924,8 +838,6 @@ interface ApiService {
     @POST("/admin/sla-breaches/{id}/compensate")
     suspend fun compensateBreach(@Path("id") id: Long): SlaBreachDto
 
-    @POST("/admin/notes")
-    suspend fun addAdminNote(@Body req: AddAdminNoteRequest): AdminNoteDto
 
     @GET("/admin/weekly-reports")
     suspend fun weeklyReports(): List<WeeklyReportDto>
@@ -968,8 +880,6 @@ interface ApiService {
     @PUT("/admin/services/{id}")
     suspend fun updateService(@Path("id") id: Long, @Body req: ServiceUpdateRequest): ServiceDto
 
-    @POST("/admin/users/{id}/status")
-    suspend fun setUserStatus(@Path("id") id: Long, @Body req: UserStatusUpdateRequest): Map<String, String>
 
     @POST("/admin/payments/{orderId}/simulate-success")
     suspend fun simulatePaymentSuccess(@Path("orderId") orderId: Long): Map<String, String>
