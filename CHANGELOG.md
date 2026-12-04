@@ -4,6 +4,16 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.3.2] - 2026-12-04
+
+### Ditambahkan
+
+- **Peringatan dependensi.** Dependabot memeriksa Gradle dan GitHub Actions setiap minggu.
+
+### Diubah
+
+- **Konfigurasi backend ketat.** `DB_PASSWORD` dan `JWT_SECRET` wajib; data demo mati secara default.
+
 ## [8.3.1] - 2026-12-03
 
 ### Diubah
