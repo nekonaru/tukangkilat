@@ -4,6 +4,12 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.3.4] - 2026-12-05
+
+### Diperbaiki
+
+- **Pencabutan token.** Pengguna yang dinonaktifkan atau perubahan peran ditolak pada permintaan berautentikasi berikutnya.
+
 ## [8.3.3] - 2026-12-04
 
 ### Diubah

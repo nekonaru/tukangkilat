@@ -2239,7 +2239,7 @@ class ApiIntegrationTest {
         }
         val info = client.get("/server-info")
         assertEquals(HttpStatusCode.OK, info.status)
-        assertTrue(info.bodyAsText().contains("8.3.3"))
+        assertTrue(info.bodyAsText().contains("8.3.4"))
     }
 
 
@@ -2399,4 +2399,31 @@ class ApiIntegrationTest {
         assertEquals((service.basePrice * 1.6).toLong(), heavy.serviceFee)
     }
 
+
+    @Test
+    fun `suspended user token is rejected on next request`() = testApplication {
+        setupApp()
+        val adminToken = client.loginToken("admin", "admin12345")
+        val loginRes = client.login("rina", "rina12345")
+        val body = json.decodeFromString(LoginResponse.serializer(), loginRes.bodyAsText())
+        val userId = body.user.id
+        val token = body.accessToken
+        assertEquals(HttpStatusCode.OK, client.get("/consumer/services") { bearer(token) }.status)
+        try {
+            val suspendRes = client.post("/admin/users/$userId/status") {
+                bearer(adminToken)
+                contentType(ContentType.Application.Json)
+                setBody("{\"status\":\"DITANGGUHKAN\"}")
+            }
+            assertEquals(HttpStatusCode.OK, suspendRes.status, suspendRes.bodyAsText())
+            val after = client.get("/consumer/services") { bearer(token) }
+            assertEquals(HttpStatusCode.Unauthorized, after.status)
+        } finally {
+            client.post("/admin/users/$userId/status") {
+                bearer(adminToken)
+                contentType(ContentType.Application.Json)
+                setBody("{\"status\":\"AKTIF\"}")
+            }
+        }
+    }
 }
