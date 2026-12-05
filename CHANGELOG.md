@@ -4,6 +4,12 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.3.5] - 2026-12-05
+
+### Diperbaiki
+
+- **Impor database lebih aman.** Memulihkan cadangan tidak lagi memulihkan token, OTP, app lock, perangkat tepercaya, atau peran subadmin, dan admin lokal mempertahankan kredensialnya sendiri.
+
 ## [8.3.4] - 2026-12-05
 
 ### Diperbaiki

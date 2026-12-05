@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.3.5] - 2026-12-05
+
+### Fixed
+
+- **Safer database import.** Restoring a backup no longer restores tokens, OTP, app lock, trusted devices or subadmin roles, and the local admin keeps its own credentials.
+
 ## [8.3.4] - 2026-12-05
 
 ### Fixed

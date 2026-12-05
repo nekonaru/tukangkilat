@@ -78,6 +78,12 @@ object DatabaseTransfer {
 
     private val SAFE_TABLES = TABLES.toSet()
 
+    /** Security state is never restored from an archive; it is reset and re-owned locally. */
+    private val SECURITY_TABLES = listOf(
+        "refresh_tokens", "two_factors", "app_locks", "trusted_devices",
+        "user_sessions", "subadmin_roles", "login_alerts"
+    )
+
     @Serializable
     data class Snapshot(
         val version: Int,
@@ -181,6 +187,7 @@ object DatabaseTransfer {
         DriverManager.getConnection(jdbcUrl(context), "", "").use { conn ->
             conn.autoCommit = false
             try {
+                val preservedAdmins = snapshotAdmins(conn)
                 TABLES.asReversed().forEach { table ->
                     conn.createStatement().use { it.execute("DELETE FROM $table") }
                 }
@@ -188,16 +195,28 @@ object DatabaseTransfer {
                     snapshot.tables[table]?.forEach { row -> insertRow(conn, table, row) }
                 }
                 conn.commit()
+                // An archive may carry data, never local security state or admin authority.
+                conn.createStatement().use { st ->
+                    SECURITY_TABLES.forEach { st.execute("DELETE FROM $it") }
+                    st.execute("UPDATE users SET role = 'KONSUMEN' WHERE role = 'ADMIN'")
+                }
+                preservedAdmins.forEach { row -> restoreAdmin(conn, row) }
                 // H2 implicitly commits DDL, so identity resets must run after the data commit.
                 val identityTables = AUTO_ID_TABLES + setOf(
                     "trusted_devices", "user_sessions", "sos_alerts", "login_alerts",
                     "subadmin_roles", "incidents", "backup_jobs"
                 )
-                val restarts = tablesToRestore.filter { it in identityTables }.map { table ->
+                val restarts = tablesToRestore.filter { it in identityTables && it != "users" }.map { table ->
                     val rows = snapshot.tables[table].orEmpty()
                     val max = rows.mapNotNull { it["id"]?.toLongOrNull() }.maxOrNull() ?: 0
                     "ALTER TABLE $table ALTER COLUMN id RESTART WITH ${max + 1}"
                 }
+                val maxUserId = conn.createStatement().use { st ->
+                    st.executeQuery("SELECT COALESCE(MAX(id), 0) FROM users").use { rs ->
+                        if (rs.next()) rs.getLong(1) else 0L
+                    }
+                }
+                conn.createStatement().use { it.execute("ALTER TABLE users ALTER COLUMN id RESTART WITH ${maxUserId + 1}") }
                 restarts.forEach { sql -> conn.createStatement().use { it.execute(sql) } }
             } catch (e: Exception) {
                 conn.rollback()
@@ -212,6 +231,41 @@ object DatabaseTransfer {
         dir.listFiles()?.forEach { file -> if (file.isFile && file.name !in photos) file.delete() }
         photos.forEach { (name, bytes) -> File(dir, name).writeBytes(bytes) }
         File(context.filesDir, "datastore/tukangkilat_session.preferences_pb").delete()
+    }
+
+    private fun snapshotAdmins(conn: java.sql.Connection): List<Map<String, String?>> {
+        val admins = mutableListOf<Map<String, String?>>()
+        conn.createStatement().use { st ->
+            st.executeQuery("SELECT * FROM users WHERE role = 'ADMIN'").use { rs ->
+                val meta = rs.metaData
+                while (rs.next()) {
+                    val row = linkedMapOf<String, String?>()
+                    for (i in 1..meta.columnCount) row[meta.getColumnName(i)] = rs.getString(i)
+                    admins += row
+                }
+            }
+        }
+        return admins
+    }
+
+    private fun restoreAdmin(conn: java.sql.Connection, row: Map<String, String?>) {
+        val username = row["username"] ?: return
+        val passwordHash = row["password_hash"] ?: return
+        val exists = conn.prepareStatement("SELECT COUNT(*) FROM users WHERE username = ?").use { ps ->
+            ps.setString(1, username)
+            ps.executeQuery().use { rs -> rs.next() && rs.getLong(1) > 0 }
+        }
+        if (exists) {
+            conn.prepareStatement(
+                "UPDATE users SET password_hash = ?, role = 'ADMIN', status = 'AKTIF' WHERE username = ?"
+            ).use { ps ->
+                ps.setString(1, passwordHash)
+                ps.setString(2, username)
+                ps.executeUpdate()
+            }
+        } else {
+            insertRow(conn, "users", row)
+        }
     }
 
     private fun readBounded(input: InputStream, limit: Int): ByteArray {
