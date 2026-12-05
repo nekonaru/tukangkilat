@@ -11,6 +11,8 @@ import io.ktor.server.auth.*
 import io.ktor.server.auth.jwt.*
 import io.ktor.server.response.*
 import id.tukangkilat.shared.Role
+import org.jetbrains.exposed.sql.selectAll
+import org.jetbrains.exposed.sql.transactions.transaction
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Base64
@@ -100,10 +102,16 @@ data class AuthUser(val id: Long, val role: Role, val username: String, val full
 fun ApplicationCall.authUser(): AuthUser {
     val principal = principal<JWTPrincipal>() ?: throw UnauthorizedException()
     val id = principal.subject?.toLongOrNull() ?: throw UnauthorizedException()
-    val role = principal.get("role")?.let { runCatching { Role.valueOf(it) }.getOrNull() } ?: throw UnauthorizedException()
-    val username = principal.get("username") ?: ""
-    val fullName = principal.get("fullName") ?: ""
-    return AuthUser(id, role, username, fullName)
+    val tokenRole = principal.get("role")?.let { runCatching { Role.valueOf(it) }.getOrNull() }
+        ?: throw UnauthorizedException()
+    val current = transaction {
+        UsersTable.selectAll().where { UsersTable.id eq id }.limit(1).singleOrNull()
+    } ?: throw UnauthorizedException()
+    if (current[UsersTable.status] != "AKTIF") throw UnauthorizedException()
+    val role = runCatching { Role.valueOf(current[UsersTable.role]) }.getOrNull()
+        ?: throw UnauthorizedException()
+    if (role != tokenRole) throw UnauthorizedException()
+    return AuthUser(id, role, current[UsersTable.username], current[UsersTable.fullName])
 }
 
 fun ApplicationCall.requireRole(vararg roles: Role): AuthUser {
