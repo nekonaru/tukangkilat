@@ -68,7 +68,8 @@ class WsManager @Inject constructor(
                     continue
                 }
                 val request = Request.Builder()
-                    .url("${serverUrl.replace("http", "ws", ignoreCase = true)}/ws?token=$token")
+                    .url("${serverUrl.replace("http", "ws", ignoreCase = true)}/ws")
+                    .header("Authorization", "Bearer $token")
                     .build()
                 val opened = try {
                     client.newWebSocket(request, object : WebSocketListener() {
