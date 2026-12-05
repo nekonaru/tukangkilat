@@ -22,11 +22,17 @@ import javax.inject.Singleton
 /** Adds Authorization header for API calls when a token is present. */
 @Singleton
 class AuthInterceptor @Inject constructor(
-    private val sessionManager: SessionManager
+    private val sessionManager: SessionManager,
+    private val serverConfig: ServerConfigManager
 ) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val token = runBlocking { sessionManager.accessTokenSnapshot() }
-        val request = if (!token.isNullOrEmpty()) {
+        val serverHost = runBlocking {
+            runCatching { java.net.URI(serverConfig.current()).host }.getOrNull()
+        }
+        val sameHost = !serverHost.isNullOrBlank() &&
+            chain.request().url.host.equals(serverHost, ignoreCase = true)
+        val request = if (sameHost && !token.isNullOrEmpty()) {
             chain.request().newBuilder()
                 .header("Authorization", "Bearer $token")
                 .build()

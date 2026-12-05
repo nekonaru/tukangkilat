@@ -4,6 +4,12 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.3.8] - 2026-12-05
+
+### Diperbaiki
+
+- **Kepercayaan server.** HTTP biasa hanya diterima untuk server jaringan lokal, dan token autentikasi hanya dikirim ke host server yang dikonfigurasi.
+
 ## [8.3.7] - 2026-12-05
 
 ### Diperbaiki
