@@ -4,7 +4,7 @@ agp = "8.13.2"
 gradle = "8.13"
 
 # Backend / shared
-ktor = "3.6.1"
+ktor = "3.6.2"
 ktor-cio = "3.6.1"
 exposed = "0.60.0"
 flyway = "13.12.2"
