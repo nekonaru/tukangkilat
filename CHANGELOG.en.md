@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.3.7] - 2026-12-05
+
+### Fixed
+
+- **Session-bound access tokens.** An access token stops working once every refresh token of the account is revoked.
+
 ## [8.3.6] - 2026-12-05
 
 ### Added
