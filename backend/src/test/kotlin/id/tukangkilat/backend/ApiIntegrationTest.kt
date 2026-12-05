@@ -2239,7 +2239,7 @@ class ApiIntegrationTest {
         }
         val info = client.get("/server-info")
         assertEquals(HttpStatusCode.OK, info.status)
-        assertTrue(info.bodyAsText().contains("8.3.6"))
+        assertTrue(info.bodyAsText().contains("8.3.7"))
     }
 
 
@@ -2423,6 +2423,31 @@ class ApiIntegrationTest {
                 bearer(adminToken)
                 contentType(ContentType.Application.Json)
                 setBody("{\"status\":\"AKTIF\"}")
+            }
+        }
+    }
+
+    @Test
+    fun `access token dies when all refresh tokens are revoked`() = testApplication {
+        setupApp()
+        val loginRes = client.login("rina", "rina12345")
+        val body = json.decodeFromString(LoginResponse.serializer(), loginRes.bodyAsText())
+        val token = body.accessToken
+        assertEquals(HttpStatusCode.OK, client.get("/consumer/services") { bearer(token) }.status)
+        val change = client.post("/account/password") {
+            bearer(token)
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(ChangePasswordRequest.serializer(), ChangePasswordRequest("rina12345", "rina123456")))
+        }
+        assertEquals(HttpStatusCode.OK, change.status, change.bodyAsText())
+        try {
+            assertEquals(HttpStatusCode.Unauthorized, client.get("/consumer/services") { bearer(token) }.status)
+        } finally {
+            val relogin = client.loginToken("rina", "rina123456")
+            client.post("/account/password") {
+                bearer(relogin)
+                contentType(ContentType.Application.Json)
+                setBody(json.encodeToString(ChangePasswordRequest.serializer(), ChangePasswordRequest("rina123456", "rina12345")))
             }
         }
     }

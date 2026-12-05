@@ -11,9 +11,11 @@ import io.ktor.server.auth.*
 import io.ktor.server.auth.jwt.*
 import io.ktor.server.response.*
 import id.tukangkilat.shared.Role
+import org.jetbrains.exposed.sql.and
 import org.jetbrains.exposed.sql.selectAll
 import org.jetbrains.exposed.sql.transactions.transaction
 import java.security.MessageDigest
+import java.time.OffsetDateTime
 import java.security.SecureRandom
 import java.util.Base64
 import java.util.Date
@@ -104,9 +106,17 @@ fun ApplicationCall.authUser(): AuthUser {
     val id = principal.subject?.toLongOrNull() ?: throw UnauthorizedException()
     val tokenRole = principal.get("role")?.let { runCatching { Role.valueOf(it) }.getOrNull() }
         ?: throw UnauthorizedException()
-    val current = transaction {
-        UsersTable.selectAll().where { UsersTable.id eq id }.limit(1).singleOrNull()
-    } ?: throw UnauthorizedException()
+    val (current, hasActiveSession) = transaction {
+        val user = UsersTable.selectAll().where { UsersTable.id eq id }.limit(1).singleOrNull()
+        val session = RefreshTokensTable.selectAll().where {
+            (RefreshTokensTable.userId eq id) and
+                (RefreshTokensTable.revoked eq false) and
+                (RefreshTokensTable.expiresAt greater OffsetDateTime.now())
+        }.limit(1).any()
+        user to session
+    }
+    current ?: throw UnauthorizedException()
+    if (!hasActiveSession) throw UnauthorizedException()
     if (current[UsersTable.status] != "AKTIF") throw UnauthorizedException()
     val role = runCatching { Role.valueOf(current[UsersTable.role]) }.getOrNull()
         ?: throw UnauthorizedException()
