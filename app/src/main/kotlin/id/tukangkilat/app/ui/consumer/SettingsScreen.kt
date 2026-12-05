@@ -64,7 +64,10 @@ class SettingsViewModel @Inject constructor(
     fun setTheme(mode: ThemeMode) = viewModelScope.launch { uiPreferences.setThemeMode(mode) }
 
     fun setServer(url: String) = viewModelScope.launch {
-        serverConfig.save(url)
+        if (!serverConfig.save(url)) {
+            _state.value = _state.value.copy(message = "Gunakan https, atau http hanya untuk server lokal")
+            return@launch
+        }
         BaseUrlInterceptor.invalidate()
         _state.value = _state.value.copy(
             message = "Alamat server disimpan", serverInfo = emptyMap(), faq = null, connection = null

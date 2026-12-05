@@ -71,7 +71,6 @@ object AppModule {
         serverConfig: ServerConfigManager
     ): ImageLoader {
         val client = OkHttpClient.Builder()
-            .addInterceptor(authInterceptor)
             .addInterceptor { chain ->
                 val request = chain.request()
                 val url = request.url
@@ -88,6 +87,7 @@ object AppModule {
                     chain.proceed(request)
                 }
             }
+            .addInterceptor(authInterceptor)
             .connectTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
             .readTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
             .build()
