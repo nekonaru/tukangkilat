@@ -242,6 +242,7 @@ class TrustViewModel @Inject constructor(private val api: ApiService) : ViewMode
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TrustCenterScreen(onBack: () -> Unit, viewModel: TrustViewModel = hiltViewModel()) {
+    SecureScreen()
     val state by viewModel.state.collectAsState()
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(Unit) { viewModel.refresh() }

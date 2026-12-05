@@ -252,6 +252,7 @@ fun PaymentScreen(
     onCancel: () -> Unit,
     viewModel: PaymentViewModel = hiltViewModel()
 ) {
+    SecureScreen()
     val state by viewModel.state.collectAsState()
 
     LaunchedEffect(orderId) { viewModel.load(orderId) }

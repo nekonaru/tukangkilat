@@ -8,6 +8,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import id.tukangkilat.app.data.repository.OrderRepository
 import id.tukangkilat.app.ui.components.ErrorView
 import id.tukangkilat.app.ui.components.LoadingView
+import id.tukangkilat.app.ui.components.SecureScreen
 import id.tukangkilat.app.ui.util.cleanApiError
 import id.tukangkilat.shared.OrderDto
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,6 +49,7 @@ fun ReceiptScreen(
     onReorder: (Long) -> Unit = {},
     viewModel: ReceiptViewModel = hiltViewModel()
 ) {
+    SecureScreen()
     val state by viewModel.state.collectAsState()
     LaunchedEffect(orderId) { viewModel.load(orderId) }
 
