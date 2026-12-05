@@ -4,6 +4,12 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.3.6] - 2026-12-05
+
+### Ditambahkan
+
+- **Layar terlindungi.** Layar pembayaran, struk, dan pusat kepercayaan memblokir tangkapan layar dan disembunyikan dari thumbnail aplikasi terakhir.
+
 ## [8.3.5] - 2026-12-05
 
 ### Diperbaiki
