@@ -45,6 +45,7 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
     val jwt = JwtService(config.jwtSecret, config.jwtIssuer)
     val authService = AuthService()
     val loginRateLimiter = RateLimiter(maxRequests = 10, windowMs = 60_000)
+    val uploadRateLimiter = RateLimiter(maxRequests = 5, windowMs = 60_000)
 
     install(ContentNegotiation) {
         json(Json {
@@ -97,10 +98,6 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
 
     routing {
         get("/health") { call.respond(mapOf("status" to "ok")) }
-        get("/system/diagnostics") {
-            if (!config.h2InMemory) call.requireRole(Role.ADMIN)
-            call.respond(DiagnosticsService.snapshot())
-        }
         get("/v2/health") {
             if (!ControlWiringService.isVersionActive("v2")) throw NotFoundException("API v2 tidak aktif")
             call.respond(mapOf("status" to "ok", "version" to "v2"))
@@ -109,7 +106,7 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
             call.respond(mapOf(
                 "status" to "ok",
                 "mode" to if (config.h2InMemory) "embedded" else "lan",
-                "version" to "8.3.9",
+                "version" to "8.3.10",
                 "migrations" to "24"
             ))
         }
@@ -131,6 +128,10 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
                 call.respond(HttpStatusCode.Created, authService.registerTechnician(req))
             }
             post("/register/photo") {
+                val clientIp = call.request.local.remoteHost ?: "unknown"
+                if (!uploadRateLimiter.allow("upload:$clientIp")) {
+                    throw RateLimitedException("Terlalu banyak unggahan. Coba lagi sebentar lagi")
+                }
                 Seed.ensureSystemUser()
                 val multipart = call.receiveMultipart()
                 var saved: PhotoService.PhotoDto? = null
@@ -196,6 +197,10 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
 
         // ---------- Account (any authenticated role) ----------
         authenticate("auth-jwt") {
+            get("/system/diagnostics") {
+                call.requireRole(Role.ADMIN)
+                call.respond(DiagnosticsService.snapshot())
+            }
             post("/account/password") {
                 val user = call.authUser()
                 val req = call.receive<ChangePasswordRequest>()

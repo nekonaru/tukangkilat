@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.3.10] - 2026-12-06
+
+### Fixed
+
+- **Diagnostics require admin.** System diagnostics are no longer public in any mode.
+- **Upload rate limit.** Registration photo uploads are limited per device.
+
 ## [8.3.9] - 2026-12-05
 
 ### Fixed
