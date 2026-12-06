@@ -4,6 +4,13 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.3.10] - 2026-12-06
+
+### Diperbaiki
+
+- **Diagnostik wajib admin.** Diagnostik sistem tidak lagi publik dalam mode apa pun.
+- **Batas unggah.** Unggahan foto pendaftaran dibatasi per perangkat.
+
 ## [8.3.9] - 2026-12-05
 
 ### Diperbaiki

@@ -2233,13 +2233,18 @@ class ApiIntegrationTest {
             val names = mutableSetOf<String>()
             while (indexes.next()) indexes.getString("INDEX_NAME")?.let { names.add(it.lowercase()) }
             assertTrue(names.any { it.contains("quality_tech") })
-        val diagnostics = client.get("/system/diagnostics")
-        assertEquals(HttpStatusCode.OK, diagnostics.status)
+        val anonymous = client.get("/system/diagnostics")
+        assertEquals(HttpStatusCode.Unauthorized, anonymous.status)
+        val consumerToken = client.loginToken("rina", "rina12345")
+        val forbidden = client.get("/system/diagnostics") { bearer(consumerToken) }
+        assertEquals(HttpStatusCode.Forbidden, forbidden.status)
+        val adminToken = client.loginToken("admin", "admin12345")
+        val diagnostics = client.okGet("/system/diagnostics", adminToken)
         assertTrue(diagnostics.bodyAsText().contains("ledgerEntries"))
         }
         val info = client.get("/server-info")
         assertEquals(HttpStatusCode.OK, info.status)
-        assertTrue(info.bodyAsText().contains("8.3.9"))
+        assertTrue(info.bodyAsText().contains("8.3.10"))
     }
 
 
