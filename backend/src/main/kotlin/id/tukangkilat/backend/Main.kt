@@ -106,7 +106,7 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
             call.respond(mapOf(
                 "status" to "ok",
                 "mode" to if (config.h2InMemory) "embedded" else "lan",
-                "version" to "8.4.0",
+                "version" to "8.5.0",
                 "migrations" to "24"
             ))
         }
@@ -279,6 +279,16 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
                     call.requireRole(Role.KONSUMEN)
                     val body = call.receive<ReportMessageRequest>()
                     call.respond(EcosystemService.reportMessage(call.authUser().id, body.copy(messageId = call.parameters["messageId"]!!.toLong())))
+                }
+                delete("/direct-messages/{messageId}") {
+                    call.requireRole(Role.KONSUMEN, Role.TUKANG)
+                    NegotiationService.deleteMessage(call.authUser().id, call.parameters["messageId"]!!.toLong())
+                    call.respond(HttpStatusCode.NoContent)
+                }
+                delete("/direct-messages/{peerId}/chat") {
+                    call.requireRole(Role.KONSUMEN, Role.TUKANG)
+                    NegotiationService.clearChat(call.authUser().id, call.parameters["peerId"]!!.toLong())
+                    call.respond(HttpStatusCode.NoContent)
                 }
                 post("/direct-messages/{messageId}/pin") {
                     call.requireRole(Role.KONSUMEN)
@@ -816,6 +826,16 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
             delete("/auto-schedule/{id}") {
                 call.requireRole(Role.TUKANG)
                 EcosystemService.deleteAutoSchedule(call.authUser().id, call.parameters["id"]!!.toLong())
+                call.respond(HttpStatusCode.NoContent)
+            }
+            delete("/direct-messages/{messageId}") {
+                call.requireRole(Role.TUKANG)
+                NegotiationService.deleteMessage(call.authUser().id, call.parameters["messageId"]!!.toLong())
+                call.respond(HttpStatusCode.NoContent)
+            }
+            delete("/direct-messages/{peerId}/chat") {
+                call.requireRole(Role.TUKANG)
+                NegotiationService.clearChat(call.authUser().id, call.parameters["peerId"]!!.toLong())
                 call.respond(HttpStatusCode.NoContent)
             }
             post("/direct-messages/{messageId}/pin") {

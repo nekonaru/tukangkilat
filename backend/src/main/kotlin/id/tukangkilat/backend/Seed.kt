@@ -49,6 +49,12 @@ object Seed {
         transaction {
             val hasUsers = UsersTable.selectAll().limit(1).any()
             if (hasUsers) {
+                // Existing installs still get the documented demo PIN.
+                listOf("rina", "budi", "sari").forEach { name ->
+                    UsersTable.selectAll().where { UsersTable.username eq name }.singleOrNull()?.let { user ->
+                        TrustService.seedDemoPin(user[UsersTable.id], "1234")
+                    }
+                }
                 log.info("Seed dilewati: tabel users tidak kosong")
                 return@transaction
             }
@@ -81,6 +87,7 @@ object Seed {
             val rinaId = insertUser("rina", config.demoConsumerPassword, Role.KONSUMEN, "Rina Putri", "081234567890")
             val budiId = insertUser("budi", config.demoTechPassword, Role.TUKANG, "Budi Santoso", "081298765432")
             val sariId = insertUser("sari", config.demoTech2Password, Role.TUKANG, "Sari Wulandari", "081277788899")
+            listOf(rinaId, budiId, sariId).forEach { id -> id?.let { TrustService.seedDemoPin(it, "1234") } }
 
             // rina demo address, Tebet, Jakarta Selatan
             if (rinaId != null) {

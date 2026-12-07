@@ -311,6 +311,7 @@ fun TrustCenterScreen(onBack: () -> Unit, viewModel: TrustViewModel = hiltViewMo
                 }
                 3 -> Column(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
                     TKOutlinedField(state.pin, { viewModel.field("pin", it) }, label = "PIN 4 sampai 8 digit")
+                    TKTextButton("Pakai PIN demo 1234", onClick = { viewModel.field("pin", "1234") })
                     Row(horizontalArrangement = Arrangement.spacedBy(TKSpacing.Xs)) {
                         TKButton("Aktifkan PIN", { viewModel.setPin(true) }, modifier = Modifier.weight(1f))
                         TKButton("Nonaktifkan", { viewModel.setPin(false) }, modifier = Modifier.weight(1f), variant = TKButtonVariant.Outlined)

@@ -150,7 +150,8 @@ data class DirectMessageDto(
     val body: String,
     val createdAt: String,
     val pinned: Boolean = false,
-    val photoUrl: String? = null
+    val photoUrl: String? = null,
+    val deleted: Boolean = false
 )
 
 @Serializable
