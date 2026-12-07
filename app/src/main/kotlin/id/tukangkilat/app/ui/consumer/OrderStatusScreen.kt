@@ -23,12 +23,14 @@ import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.core.net.toUri
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -193,7 +195,7 @@ fun OrderStatusScreen(
     onWorkDone: () -> Unit,
     viewModel: OrderStatusViewModel = hiltViewModel()
 ) {
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     var showCancelDialog by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
@@ -342,7 +344,7 @@ fun OrderStatusScreen(
                                     OutlinedButton(
                                         onClick = {
                                             tech.phone?.let { phone ->
-                                                context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone")))
+                                                context.startActivity(Intent(Intent.ACTION_DIAL, "tel:$phone".toUri()))
                                             }
                                         },
                                         modifier = Modifier.weight(1f).height(46.dp),
@@ -424,7 +426,9 @@ fun OrderStatusScreen(
                             }
                         }
                         TextButton(onClick = {
-                            notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                            if (android.os.Build.VERSION.SDK_INT >= 33) {
+                                notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                            }
                         }) { Text("Ingatkan 1 jam sebelum") }
 
                         if (order.status in CANCELABLE) {
@@ -596,7 +600,7 @@ private fun CancelDialog(
 }
 @Composable
 private fun SlaCountdownCard(order: OrderDto) {
-    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
             delay(60_000L)

@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.animation.core.RepeatMode
@@ -34,7 +35,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import androidx.navigation.NavDeepLink
+import androidx.navigation.navDeepLink
 import id.tukangkilat.app.R
 import id.tukangkilat.app.data.local.LocalBackend
 import id.tukangkilat.app.ui.components.rememberReduceMotion
@@ -126,18 +127,18 @@ object Routes {
 fun TukangKilatApp(
     viewModel: AppViewModel = hiltViewModel()
 ) {
-    val session by viewModel.session.collectAsState()
-    val backendReady by LocalBackend.ready.collectAsState()
-    val startupError by LocalBackend.startupError.collectAsState()
-    val serverUrl by viewModel.serverUrl.collectAsState()
+    val session by viewModel.session.collectAsStateWithLifecycle()
+    val backendReady by LocalBackend.ready.collectAsStateWithLifecycle()
+    val startupError by LocalBackend.startupError.collectAsStateWithLifecycle()
+    val serverUrl by viewModel.serverUrl.collectAsStateWithLifecycle()
     val usesEmbeddedBackend = listOf("127.0.0.1", "localhost", "10.0.2.2")
         .any { serverUrl.contains(it, ignoreCase = true) }
     val navController = rememberNavController()
     val lockViewModel: id.tukangkilat.app.ui.consumer.AppLockViewModel = hiltViewModel()
-    val lockState by lockViewModel.state.collectAsState()
-    val lockUnlocked by lockViewModel.unlocked.collectAsState()
-    val lockError by lockViewModel.error.collectAsState()
-    val lockCheckFailed by lockViewModel.checkFailed.collectAsState()
+    val lockState by lockViewModel.state.collectAsStateWithLifecycle()
+    val lockUnlocked by lockViewModel.unlocked.collectAsStateWithLifecycle()
+    val lockError by lockViewModel.error.collectAsStateWithLifecycle()
+    val lockCheckFailed by lockViewModel.checkFailed.collectAsStateWithLifecycle()
     var lockChecked by remember { mutableStateOf(false) }
     var pinInput by remember { mutableStateOf("") }
     val lockUserId = session.fullName
@@ -331,7 +332,7 @@ fun TukangKilatApp(
             composable(
                 Routes.C_DIRECT_CHAT,
                 arguments = listOf(navArgument("peerId") { type = NavType.LongType }),
-                deepLinks = listOf(NavDeepLink.Builder().setUriPattern("tukangkilat://chat/{peerId}").build())
+                deepLinks = listOf(navDeepLink { uriPattern = "tukangkilat://chat/{peerId}" })
             ) { entry ->
                 DirectChatScreen(
                     peerId = entry.arguments!!.getLong("peerId"),
@@ -362,7 +363,7 @@ fun TukangKilatApp(
                 )
             }
             composable(Routes.C_CATALOG,
-                deepLinks = listOf(NavDeepLink.Builder().setUriPattern("tukangkilat://promo/{code}").build())
+                deepLinks = listOf(navDeepLink { uriPattern = "tukangkilat://promo/{code}" })
             ) { entry ->
                 CatalogScreen(
                     promoCode = entry.arguments?.getString("code"),
@@ -396,7 +397,7 @@ fun TukangKilatApp(
             }
             composable(Routes.C_STATUS,
                 arguments = listOf(navArgument("orderId") { type = NavType.LongType }),
-                deepLinks = listOf(NavDeepLink.Builder().setUriPattern("tukangkilat://order/{orderId}").build())
+                deepLinks = listOf(navDeepLink { uriPattern = "tukangkilat://order/{orderId}" })
             ) { entry ->
                 val orderId = entry.arguments!!.getLong("orderId")
                 OrderStatusScreen(

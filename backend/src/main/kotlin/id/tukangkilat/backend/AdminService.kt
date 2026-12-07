@@ -132,12 +132,13 @@ object AdminService {
     }
 
     fun listOrders(status: String?, limit: Int): List<OrderSummaryDto> = transaction {
+        val serviceNames = ServicesTable.selectAll().associate { it[ServicesTable.id] to it[ServicesTable.name] }
         OrdersTable.selectAll().where {
             statusFilter(status) { OrdersTable.status eq status!!.uppercase() }
         }
             .orderBy(OrdersTable.createdAt, SortOrder.DESC)
             .limit(limit.coerceIn(1, 200))
-            .map { OrderQueries.toOrderSummary(it) }
+            .map { OrderQueries.toOrderSummary(it, serviceNames) }
     }
 
     fun listServices(): List<ServiceDto> = OrderService.listServices()

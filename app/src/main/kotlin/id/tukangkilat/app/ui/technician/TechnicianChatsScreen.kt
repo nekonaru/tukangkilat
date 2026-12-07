@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -50,7 +51,7 @@ class TechnicianChatsViewModel @Inject constructor(private val api: ApiService) 
 
 @Composable
 fun TechnicianChatsScreen(onOpenChat: (Long) -> Unit, onBack: () -> Unit, viewModel: TechnicianChatsViewModel = hiltViewModel()) {
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,

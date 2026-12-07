@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -72,10 +73,7 @@ data class OrderFormUiState(
     val pendingUris: List<android.net.Uri> = emptyList(),
     val uploadingCount: Int = 0,
     val date: String = "",
-    val slots: List<SlotDto> = emptyList(),
-    val selectedSlotId: Long? = null,
     val customTime: String? = null,
-    val isLoadingSlots: Boolean = false,
     val addresses: List<AddressDto> = emptyList(),
     val selectedAddressId: Long? = null,
     val isLocating: Boolean = false,
@@ -87,7 +85,7 @@ data class OrderFormUiState(
     val selectedAddress: AddressDto? get() = addresses.firstOrNull { it.id == selectedAddressId }
     val canSubmit: Boolean
         get() = selectedServiceId != null && description.isNotBlank() && date.isNotBlank() &&
-            (selectedSlotId != null || customTime != null) && selectedAddressId != null &&
+            customTime != null && selectedAddressId != null &&
             uploadingCount == 0 && !isSubmitting
 }
 
@@ -124,19 +122,6 @@ class OrderFormViewModel @Inject constructor(
         }
     }
 
-    fun loadSlots() {
-        val date = _state.value.date
-        viewModelScope.launch {
-            _state.value = _state.value.copy(isLoadingSlots = true, selectedSlotId = null)
-            try {
-                val slots = orderRepository.slots(date)
-                _state.value = _state.value.copy(isLoadingSlots = false, slots = slots)
-            } catch (e: Exception) {
-                _state.value = _state.value.copy(isLoadingSlots = false, error = e.cleanApiError())
-            }
-        }
-    }
-
     fun cancelBlocking() {
         val id = _state.value.blockingOrder?.id ?: return
         viewModelScope.launch {
@@ -153,10 +138,19 @@ class OrderFormViewModel @Inject constructor(
     fun selectService(id: Long) { _state.value = _state.value.copy(selectedServiceId = id) }
     fun onDescription(value: String) { _state.value = _state.value.copy(description = value) }
     fun onSeverity(value: String) { _state.value = _state.value.copy(severity = value) }
-    fun onDate(value: String) { _state.value = _state.value.copy(date = value, selectedSlotId = null); loadSlots() }
-    fun onCustomTime(value: String) { _state.value = _state.value.copy(customTime = value, selectedSlotId = null, showSlotError = false) }
+    fun onDate(value: String) { _state.value = _state.value.copy(date = value) }
 
-    fun selectSlot(id: Long) { _state.value = _state.value.copy(selectedSlotId = id, customTime = null, showSlotError = false) }
+    fun onCustomTime(value: String) {
+        val now = java.time.LocalDateTime.now()
+        if (_state.value.date == now.toLocalDate().toString()) {
+            val picked = runCatching { java.time.LocalTime.parse(value) }.getOrNull()
+            if (picked != null && picked.isBefore(now.toLocalTime())) {
+                _state.value = _state.value.copy(error = "Jam tidak boleh sebelum waktu sekarang")
+                return
+            }
+        }
+        _state.value = _state.value.copy(customTime = value, showSlotError = false, error = null)
+    }
     fun selectAddress(id: Long) { _state.value = _state.value.copy(selectedAddressId = id) }
 
     fun uploadPhotos(uris: List<Uri>, context: android.content.Context) {
@@ -205,6 +199,13 @@ class OrderFormViewModel @Inject constructor(
         viewModelScope.launch {
             _state.value = _state.value.copy(isLocating = true, error = null)
             try {
+                if (androidx.core.content.ContextCompat.checkSelfPermission(
+                        context, Manifest.permission.ACCESS_FINE_LOCATION
+                    ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                ) {
+                    _state.value = _state.value.copy(isLocating = false, error = "Izin lokasi diperlukan")
+                    return@launch
+                }
                 val client = LocationServices.getFusedLocationProviderClient(context)
                 val location = client.lastLocation.await()
                 if (location == null) {
@@ -244,7 +245,7 @@ class OrderFormViewModel @Inject constructor(
         val s = _state.value
         if (s.isSubmitting) return
         if (s.description.isBlank()) { _state.value = s.copy(error = "Ceritakan masalahnya"); return }
-        if (s.selectedSlotId == null && s.customTime == null) {
+        if (s.customTime == null) {
             _state.value = s.copy(showSlotError = true)
             return
         }
@@ -259,7 +260,7 @@ class OrderFormViewModel @Inject constructor(
                         description = s.description.trim(),
                         addressId = addressId,
                         scheduledDate = s.date,
-                        slotId = s.selectedSlotId ?: -1,
+                        slotId = -1,
                         customTime = s.customTime,
                         photoUrls = s.photos
                     )
@@ -285,7 +286,7 @@ fun OrderFormScreen(
     onCancelUnpaid: () -> Unit = {},
     viewModel: OrderFormViewModel = hiltViewModel()
 ) {
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     LaunchedEffect(preselectedServiceId) { viewModel.load(preselectedServiceId) }
@@ -315,6 +316,7 @@ fun OrderFormScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .imePadding()
             .background(TKColor.Ink)
     ) {
         ScreenHeader("Pemesanan", onBack = onBack)
@@ -787,6 +789,7 @@ private fun TimeWheelDialog(initial: String?, onDismiss: () -> Unit, onConfirm: 
 private fun WheelColumn(items: List<String>, selected: Int, onSelected: (Int) -> Unit) {
     val listState = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = selected)
     val fling = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(listState)
+    val activeIndex by remember { derivedStateOf { listState.firstVisibleItemIndex } }
     LaunchedEffect(listState) {
         snapshotFlow { listState.firstVisibleItemIndex }.collect { onSelected(it) }
     }
@@ -798,7 +801,7 @@ private fun WheelColumn(items: List<String>, selected: Int, onSelected: (Int) ->
             modifier = Modifier.fillMaxSize()
         ) {
             items(count = items.size) { index ->
-                val active = index == listState.firstVisibleItemIndex
+                val active = index == activeIndex
                 Box(Modifier.fillMaxWidth().height(44.dp), contentAlignment = Alignment.Center) {
                     Text(
                         items[index],

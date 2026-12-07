@@ -132,13 +132,15 @@ object OrderQueries {
         )
     }
 
-    fun toOrderSummary(row: ResultRow): OrderSummaryDto {
-        val service = ServicesTable.selectAll().where { ServicesTable.id eq row[OrdersTable.serviceId] }.single()
+    fun toOrderSummary(row: ResultRow, serviceNames: Map<Long, String>? = null): OrderSummaryDto {
+        val serviceId = row[OrdersTable.serviceId]
+        val serviceName = serviceNames?.get(serviceId)
+            ?: ServicesTable.selectAll().where { ServicesTable.id eq serviceId }.single()[ServicesTable.name]
         return OrderSummaryDto(
             id = row[OrdersTable.id],
             code = row[OrdersTable.code],
             status = OrderStatus.valueOf(row[OrdersTable.status]),
-            serviceName = service[ServicesTable.name],
+            serviceName = serviceName,
             scheduledDate = row[OrdersTable.scheduledDate].toString(),
             slotLabel = loadSlotLabel(row[OrdersTable.slotId]),
             total = row[OrdersTable.total],

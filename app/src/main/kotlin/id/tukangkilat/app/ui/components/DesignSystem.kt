@@ -115,8 +115,8 @@ fun TKButton(
 fun TKOutlinedField(
     value: String,
     onValueChange: (String) -> Unit,
-    label: String? = null,
     modifier: Modifier = Modifier,
+    label: String? = null,
     placeholder: String? = null,
     error: Boolean = false,
     errorMessage: String? = null,
@@ -299,12 +299,12 @@ fun TechnicianCard(
             Column(Modifier.weight(1f)) {
                 Text(name, style = MaterialTheme.typography.titleSmall)
                 Text(
-                    "★ ${String.format("%.1f", rating)} · $jobs pekerjaan",
+                    "★ ${String.format(java.util.Locale.ROOT, "%.1f", rating)} · $jobs pekerjaan",
                     style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant
                 )
                 Text(
                     if (busy) "Sedang bertugas · Jadwalkan nanti"
-                    else "${if (verified) "Terverifikasi" else "Menunggu verifikasi"} · $skills · ${String.format("%.1f", distanceKm)} km",
+                    else "${if (verified) "Terverifikasi" else "Menunggu verifikasi"} · $skills · ${String.format(java.util.Locale.ROOT, "%.1f", distanceKm)} km",
                     style = MaterialTheme.typography.bodySmall,
                     color = if (busy) extended.warning else scheme.onSurfaceVariant
                 )
@@ -527,7 +527,7 @@ fun JobOfferCard(
             this.value = value
         }
     }.value
-    val countdown = "${String.format("%02d", seconds / 60)}:${String.format("%02d", seconds % 60)}"
+    val countdown = "${String.format(java.util.Locale.ROOT, "%02d", seconds / 60)}:${String.format(java.util.Locale.ROOT, "%02d", seconds % 60)}"
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = TKShape.Card,
@@ -537,7 +537,7 @@ fun JobOfferCard(
         Column(Modifier.padding(TKSpacing.Sm)) {
             Text(countdown, style = MaterialTheme.typography.titleLarge, color = scheme.primary)
             Text("$serviceLabel · $serviceName", style = MaterialTheme.typography.titleSmall)
-            Text("${String.format("%.1f", distanceKm)} km · $area", style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+            Text("${String.format(java.util.Locale.ROOT, "%.1f", distanceKm)} km · $area", style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
             Text("Estimasi bersih ${Format.rupiah(netFee)}", style = MaterialTheme.typography.titleSmall)
             Spacer(Modifier.height(TKSpacing.Xs))
             Row(horizontalArrangement = Arrangement.spacedBy(TKSpacing.Xs)) {
@@ -795,8 +795,8 @@ private fun DesignCatalog() {
         item { TKButton("Outlined", {}, variant = TKButtonVariant.Outlined) }
         item { TKButton("Teks", {}, variant = TKButtonVariant.Text) }
         item { TKButton("Memproses", {}, loading = true) }
-        item { TKOutlinedField("", {}, "Nama layanan", placeholder = "Contoh: Perbaikan listrik") }
-        item { TKOutlinedField("salah", {}, "Kode promo", error = true) }
+        item { TKOutlinedField("", {}, label = "Nama layanan", placeholder = "Contoh: Perbaikan listrik") }
+        item { TKOutlinedField("salah", {}, label = "Kode promo", error = true) }
         item { StatusChip(OrderStatus.MENUNGGU_PEMBAYARAN) }
         item { StatusChip(OrderStatus.SEDANG_BEKERJA) }
         item { StatusChip(OrderStatus.SELESAI) }

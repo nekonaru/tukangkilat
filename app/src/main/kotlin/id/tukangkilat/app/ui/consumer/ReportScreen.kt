@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -146,7 +147,7 @@ fun ReportScreen(
     onBack: () -> Unit,
     viewModel: ReportViewModel = hiltViewModel()
 ) {
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     LaunchedEffect(orderId) { viewModel.load(orderId) }
 
@@ -162,6 +163,7 @@ fun ReportScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .imePadding()
             .background(TKColor.Ink)
             .verticalScroll(rememberScrollState())
     ) {

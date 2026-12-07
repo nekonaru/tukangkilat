@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -190,7 +191,7 @@ class ControlViewModel @Inject constructor(private val api: ApiService) : ViewMo
 
 @Composable
 fun ControlScreen(onBack: () -> Unit, viewModel: ControlViewModel = hiltViewModel()) {
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -225,7 +226,7 @@ fun ControlScreen(onBack: () -> Unit, viewModel: ControlViewModel = hiltViewMode
                 state.tab == 1 -> LazyColumn(Modifier.fillMaxSize().padding(horizontal = TKSpacing.Sm)) {
                     items(state.leaders, key = { it.technicianId }) { leader ->
                         Text(
-                            "${leader.name} · ${String.format("%.1f", leader.ratingAvg)} · ${leader.jobsCount} job · terima ${leader.acceptRate}%",
+                            "${leader.name} · ${String.format(java.util.Locale.ROOT, "%.1f", leader.ratingAvg)} · ${leader.jobsCount} job · terima ${leader.acceptRate}%",
                             modifier = Modifier.padding(vertical = TKSpacing.Xs)
                         )
                     }

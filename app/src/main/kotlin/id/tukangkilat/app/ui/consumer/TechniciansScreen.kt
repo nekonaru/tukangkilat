@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -110,7 +111,7 @@ fun TechniciansScreen(
     onChat: (Long) -> Unit,
     viewModel: TechniciansViewModel = hiltViewModel()
 ) {
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     var query by remember { mutableStateOf("") }
     var skill by remember { mutableStateOf("SEMUA") }
     var detail by remember { mutableStateOf<TechnicianBrowseDto?>(null) }
@@ -184,7 +185,7 @@ fun TechniciansScreen(
             text = {
                 Column {
                     Text("Keahlian: ${item.skills.joinToString(", ").ifBlank { "-" }}", color = TKColor.Mist, fontSize = 13.sp)
-                    Text("Rating: ${String.format("%.1f", item.ratingAvg)} dari ${item.jobsCount} pekerjaan", color = TKColor.Mist, fontSize = 13.sp)
+                    Text("Rating: ${String.format(java.util.Locale.ROOT, "%.1f", item.ratingAvg)} dari ${item.jobsCount} pekerjaan", color = TKColor.Mist, fontSize = 13.sp)
                     Text("Radius layanan: ${item.serviceRadiusKm} km", color = TKColor.Mist, fontSize = 13.sp)
                     Text(
                         if (item.isOnline) "Sedang online" else "Sedang offline",
@@ -230,8 +231,8 @@ private fun TechnicianCard(
                 )
                 Spacer(Modifier.width(4.dp))
                 Text(
-                    "${String.format("%.1f", item.ratingAvg)} (${item.jobsCount} pekerjaan)" +
-                        if (item.distanceKm != null) " · ${String.format("%.1f", item.distanceKm)} km" else "",
+                    "${String.format(java.util.Locale.ROOT, "%.1f", item.ratingAvg)} (${item.jobsCount} pekerjaan)" +
+                        if (item.distanceKm != null) " · ${String.format(java.util.Locale.ROOT, "%.1f", item.distanceKm)} km" else "",
                     color = TKColor.Mist,
                     fontSize = 11.sp
                 )

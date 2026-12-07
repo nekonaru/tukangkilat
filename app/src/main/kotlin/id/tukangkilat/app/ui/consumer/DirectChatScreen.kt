@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -305,7 +306,7 @@ fun DirectChatScreen(
     onBack: () -> Unit,
     viewModel: DirectChatViewModel = hiltViewModel()
 ) {
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     var showProposal by remember { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<DirectMessageDto?>(null) }
     var showClearConfirm by remember { mutableStateOf(false) }

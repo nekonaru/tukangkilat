@@ -26,9 +26,9 @@ class AuthInterceptor @Inject constructor(
     private val serverConfig: ServerConfigManager
 ) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
-        val token = runBlocking { sessionManager.accessTokenSnapshot() }
-        val serverHost = runBlocking {
-            runCatching { java.net.URI(serverConfig.current()).host }.getOrNull()
+        val (token, serverHost) = runBlocking {
+            sessionManager.accessTokenSnapshot() to
+                runCatching { java.net.URI(serverConfig.current()).host }.getOrNull()
         }
         val sameHost = !serverHost.isNullOrBlank() &&
             chain.request().url.host.equals(serverHost, ignoreCase = true)

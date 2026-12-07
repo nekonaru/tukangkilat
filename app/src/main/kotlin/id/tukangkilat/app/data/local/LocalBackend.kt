@@ -1,6 +1,7 @@
 package id.tukangkilat.app.data.local
 
 import android.content.Context
+import androidx.core.content.edit
 import android.content.SharedPreferences
 import id.tukangkilat.app.BuildConfig
 import id.tukangkilat.backend.AppConfig
@@ -85,7 +86,7 @@ object LocalBackend {
         val bytes = ByteArray(48)
         SecureRandom().nextBytes(bytes)
         val secret = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
-        prefs.edit().putString("jwt_secret", secret).apply()
+        prefs.edit { putString("jwt_secret", secret) }
         return secret
     }
 
