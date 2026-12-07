@@ -8,9 +8,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.MediaType.Companion.toMediaType
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -20,6 +27,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.tukangkilat.app.data.api.ApiService
 import id.tukangkilat.app.data.ws.WsManager
+import id.tukangkilat.app.ui.theme.TKColor
 import id.tukangkilat.shared.WsEventType
 import id.tukangkilat.app.data.local.SessionManager
 import id.tukangkilat.app.ui.components.*
@@ -49,7 +57,8 @@ data class DirectChatUiState(
     val notice: String? = null,
     val search: String = "",
     val templates: List<TemplateDto> = emptyList(),
-    val typing: Boolean = false
+    val typing: Boolean = false,
+    val uploadingPhoto: Boolean = false
 )
 
 @HiltViewModel
@@ -147,11 +156,50 @@ class DirectChatViewModel @Inject constructor(
         _state.value = _state.value.copy(draft = "")
         viewModelScope.launch {
             try {
-                if (technicianSide) api.sendTechnicianMessage(peerId, SendDirectMessageRequest(body))
-                else api.sendConsumerMessage(peerId, SendDirectMessageRequest(body))
+                sendRequest(peerId, technicianSide, body, null)
                 load(peerId, technicianSide)
             } catch (e: Exception) {
                 _state.value = _state.value.copy(error = e.cleanApiError(), draft = body)
+            }
+        }
+    }
+
+    private suspend fun sendRequest(
+        peerId: Long,
+        technicianSide: Boolean,
+        body: String,
+        photoUrl: String?
+    ) {
+        val req = SendDirectMessageRequest(body, photoUrl)
+        if (technicianSide) api.sendTechnicianMessage(peerId, req)
+        else api.sendConsumerMessage(peerId, req)
+    }
+
+    /** Uploads one photo and sends it as a chat attachment. */
+    fun sendPhoto(context: android.content.Context, uri: android.net.Uri, peerId: Long, technicianSide: Boolean) {
+        if (_state.value.uploadingPhoto) return
+        viewModelScope.launch {
+            _state.value = _state.value.copy(uploadingPhoto = true, error = null)
+            try {
+                val bytes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                        ?: throw IllegalStateException("Foto tidak bisa dibaca")
+                }
+                if (bytes.size > 5 * 1024 * 1024) throw IllegalStateException("Ukuran foto maksimal 5 MB")
+                val mime = context.contentResolver.getType(uri) ?: "image/jpeg"
+                val ext = if (mime.contains("png")) "png" else "jpg"
+                val part = okhttp3.MultipartBody.Part.createFormData(
+                    "file",
+                    "chat.$ext",
+                    bytes.toRequestBody(mime.toMediaType())
+                )
+                val url = api.uploadPhoto(part)["url"]
+                    ?: throw IllegalStateException("Unggahan foto gagal")
+                sendRequest(peerId, technicianSide, "Foto", url)
+                load(peerId, technicianSide)
+                _state.value = _state.value.copy(uploadingPhoto = false)
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(uploadingPhoto = false, error = e.cleanApiError())
             }
         }
     }
@@ -234,6 +282,10 @@ fun DirectChatScreen(
     val state by viewModel.state.collectAsState()
     var showProposal by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
+    val chatContext = LocalContext.current
+    val photoLauncher = rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()
+    ) { uri -> if (uri != null) viewModel.sendPhoto(chatContext, uri, peerId, technicianSide) }
 
     LaunchedEffect(peerId, technicianSide) {
         viewModel.setPeer(peerId)
@@ -286,6 +338,20 @@ fun DirectChatScreen(
                             time = message.createdAt.takeLast(8).take(5),
                             mine = mine
                         )
+                        if (!message.photoUrl.isNullOrBlank()) {
+                            androidx.compose.foundation.Image(
+                                painter = coil.compose.rememberAsyncImagePainter(
+                                    coil.request.ImageRequest.Builder(LocalContext.current)
+                                        .data(id.tukangkilat.app.BuildConfig.BASE_URL + message.photoUrl)
+                                        .crossfade(true)
+                                        .build()
+                                ),
+                                contentDescription = "Foto dari chat",
+                                modifier = Modifier
+                                    .size(180.dp)
+                                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                            )
+                        }
                         TextButton(onClick = { viewModel.togglePin(message.id, message.pinned) }) {
                             Text(if (message.pinned) "Lepaskan sematan" else "Sematkan")
                         }
@@ -340,6 +406,13 @@ fun DirectChatScreen(
                         label = "Tulis pesan",
                         modifier = Modifier.weight(1f)
                     )
+                    IconButton(onClick = { photoLauncher.launch(
+                        androidx.activity.result.PickVisualMediaRequest(
+                            androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly
+                        )
+                    ) }) {
+                        Icon(Icons.Filled.AddAPhoto, "Kirim foto", tint = TKColor.Orange)
+                    }
                     IconButton(onClick = { viewModel.send(peerId, technicianSide) }) {
                         Icon(Icons.Filled.Send, "Kirim", tint = MaterialTheme.colorScheme.primary)
                     }

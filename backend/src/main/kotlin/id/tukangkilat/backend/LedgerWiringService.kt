@@ -22,7 +22,11 @@ object LedgerWiringService {
     fun userLedger(userId: Long): List<LedgerEntryDto> = transaction {
         val refs = mutableSetOf<String>()
         OrdersTable.select(OrdersTable.id).where { OrdersTable.consumerId eq userId }
-            .forEach { refs.add("ORDER:${it[OrdersTable.id]}") }
+            .forEach {
+                refs.add("ORDER:${it[OrdersTable.id]}")
+                refs.add("ESCROW_MASUK:ORDER:${it[OrdersTable.id]}")
+                refs.add("ESCROW_LEPAS:ORDER:${it[OrdersTable.id]}")
+            }
         WalletTransactionsTable.select(WalletTransactionsTable.reference)
             .where { WalletTransactionsTable.userId eq userId }
             .forEach { refs.add(it[WalletTransactionsTable.reference]) }

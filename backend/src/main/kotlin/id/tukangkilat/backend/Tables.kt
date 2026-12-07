@@ -12,6 +12,7 @@ object DirectMessagesTable : Table("direct_messages") {
     val body = text("body")
     val pinned = bool("pinned")
     val cipher = varchar("cipher", 16)
+    val photoUrl = varchar("photo_url", 512).nullable()
     val delivered = bool("delivered")
     val readAt = safeTimestampWithTimeZone("read_at").nullable()
     val createdAt = safeTimestampWithTimeZone("created_at")
@@ -1086,6 +1087,7 @@ object OrdersTable : Table("orders") {
     val commissionRate = integer("commission_rate")
     val flashSaleId = long("flash_sale_id").references(FlashSalesTable.id).nullable()
     val pricingSnapshot = text("pricing_snapshot")
+    val payoutStatus = varchar("payout_status", 24).default("DITAHAN")
     override val primaryKey = PrimaryKey(id)
 }
 

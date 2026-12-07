@@ -95,19 +95,36 @@ object CoreWiringService {
         }
     }
 
-    /** Creates revenue and commission entries when an order is paid. Safe to call more than once. */
+    /** Money is received but held until the consumer validates the finished job. Idempotent. */
     fun recordOrderPayment(orderId: Long) = transaction {
-        val reference = "ORDER:$orderId"
+        val reference = "ESCROW_MASUK:ORDER:$orderId"
         if (LedgerEntriesTable.selectAll().where { LedgerEntriesTable.reference eq reference }.any()) return@transaction
         val order = OrderQueries.loadOrderRow(orderId)
         val total = order[OrdersTable.total]
-        val rate = order[OrdersTable.commissionRate]
-        val serviceFee = order[OrdersTable.serviceFee]
-        val commission = serviceFee * rate / 100
-        val revenue = total - commission
-        ledger("KAS", total, 0, reference)
-        ledger("PENDAPATAN", 0, revenue, reference)
-        ledger("KOMISI", 0, commission, reference)
+        ledger("ESCROW", total, 0, reference)
+        ledger("KEWAJIBAN", 0, total, reference)
+        OrdersTable.update({ OrdersTable.id eq orderId }) { it[payoutStatus] = "DITAHAN" }
+    }
+
+    /** Releases held money to the technician wallet. Idempotent by order reference. */
+    fun releaseEscrow(orderId: Long) = transaction {
+        val reference = "ESCROW_LEPAS:ORDER:$orderId"
+        if (LedgerEntriesTable.selectAll().where { LedgerEntriesTable.reference eq reference }.any()) return@transaction
+        val order = OrderQueries.loadOrderRow(orderId)
+        val total = order[OrdersTable.total]
+        val held = LedgerEntriesTable.selectAll().where {
+            LedgerEntriesTable.reference eq "ESCROW_MASUK:ORDER:$orderId"
+        }.any()
+        val technicianId = order[OrdersTable.technicianId]
+        if (held && technicianId != null) {
+            val commission = order[OrdersTable.serviceFee] * order[OrdersTable.commissionRate] / 100
+            val payout = total - commission
+            ledger("KEWAJIBAN", total, 0, reference)
+            ledger("KOMISI", 0, commission, reference)
+            ledger("PENDAPATAN", 0, payout, reference)
+            wallet(technicianId, payout, "PAYOUT_TUKANG", reference, null)
+        }
+        OrdersTable.update({ OrdersTable.id eq orderId }) { it[payoutStatus] = "DILEPAS" }
     }
 
     /** Refund reverses the ledger and credits the consumer. */

@@ -4,6 +4,23 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.4.0] - 2026-12-07
+
+### Ditambahkan
+
+- **Alur pembayaran nyata.** Transfer simulasi dikonfirmasi di aplikasi, lalu ditahan sampai pekerjaan divalidasi.
+- **Chat foto.** Pesan langsung dapat membawa lampiran foto.
+- **Validasi pekerjaan.** Konsumen menandatangani sebelum teknisi dibayar.
+
+### Diubah
+
+- **Satu transaksi belum dibayar.** Pesanan baru diblokir sampai transaksi lama dibayar atau dibatalkan.
+- **Jam kunjungan manual.** Tanggal memakai kalender, jam dan menit memakai pemutar roda.
+
+### Diperbaiki
+
+- **Biaya struk.** Biaya jasa dan kunjungan kini terbaca di struk.
+
 ## [8.3.10] - 2026-12-06
 
 ### Diperbaiki
@@ -694,6 +711,17 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan p
 - **Data demo**: layanan (Perbaikan Listrik, Pipa Bocor, Servis AC), slot (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, akun demo untuk admin, konsumen, dan dua teknisi.
 - **Verifikasi**: tes integrasi backend mencakup autentikasi, RBAC, siklus pesanan lengkap, simulator pembayaran, aturan pembatalan, dan isolasi akses; tes unit state machine; build debug Android di CI; scan rahasia gitleaks.
 
+[8.4.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.4.0
+[8.3.10]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.3.10
+[8.3.9]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.3.9
+[8.3.8]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.3.8
+[8.3.7]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.3.7
+[8.3.6]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.3.6
+[8.3.5]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.3.5
+[8.3.4]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.3.4
+[8.3.3]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.3.3
+[8.3.2]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.3.2
+[8.3.1]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.3.1
 [8.3.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.3.0
 [8.2.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.2.0
 [8.1.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.1.0

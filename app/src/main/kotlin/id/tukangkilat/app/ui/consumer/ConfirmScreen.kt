@@ -27,7 +27,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import id.tukangkilat.app.data.api.ApiService
 import id.tukangkilat.app.data.repository.OrderRepository
+import id.tukangkilat.app.ui.util.SignaturePad
+import id.tukangkilat.shared.SignatureRequest
 import id.tukangkilat.app.ui.components.*
 import id.tukangkilat.app.ui.theme.TKColor
 import id.tukangkilat.app.ui.util.cleanApiError
@@ -41,12 +44,14 @@ data class ConfirmUiState(
     val isLoading: Boolean = true,
     val error: String? = null,
     val order: OrderDto? = null,
-    val isSubmitting: Boolean = false
+    val isSubmitting: Boolean = false,
+    val signatureSaved: Boolean = false
 )
 
 @HiltViewModel
 class ConfirmViewModel @Inject constructor(
-    private val orderRepository: OrderRepository
+    private val orderRepository: OrderRepository,
+    private val api: ApiService
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ConfirmUiState())
@@ -59,6 +64,17 @@ class ConfirmViewModel @Inject constructor(
                 _state.value = ConfirmUiState(isLoading = false, order = order)
             } catch (e: Exception) {
                 _state.value = ConfirmUiState(isLoading = false, error = e.cleanApiError())
+            }
+        }
+    }
+
+    fun saveSignature(orderId: Long, dataUrl: String) {
+        viewModelScope.launch {
+            try {
+                api.saveSignature(orderId, SignatureRequest(dataUrl, "KONSUMEN"))
+                _state.value = _state.value.copy(signatureSaved = true, error = null)
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(error = e.cleanApiError())
             }
         }
     }
@@ -167,7 +183,23 @@ fun ConfirmScreen(
                     if (state.isSubmitting) {
                         CircularProgressIndicator(color = TKColor.AccentText)
                     } else {
-                        TKPrimaryButton("Sudah beres", onClick = { viewModel.confirm(orderId, onDone) })
+                        Text(
+                        if (state.signatureSaved) "Tanda tangan validasi tersimpan"
+                        else "Tanda tangani untuk memvalidasi pekerjaan",
+                        color = if (state.signatureSaved) TKColor.Green else TKColor.Mist,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    if (!state.signatureSaved) {
+                        SignaturePad { viewModel.saveSignature(orderId, it) }
+                        Spacer(Modifier.height(10.dp))
+                    }
+                    TKPrimaryButton(
+                        "Sudah beres, cairkan ke teknisi",
+                        onClick = { viewModel.confirm(orderId, onDone) },
+                        enabled = state.signatureSaved && !state.isSubmitting
+                    )
                     }
                     Spacer(Modifier.height(10.dp))
                     TKSecondaryButton("Belum, lapor masalah", onClick = onReport)

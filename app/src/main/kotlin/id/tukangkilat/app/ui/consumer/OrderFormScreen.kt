@@ -80,7 +80,8 @@ data class OrderFormUiState(
     val selectedAddressId: Long? = null,
     val isLocating: Boolean = false,
     val isSubmitting: Boolean = false,
-    val showSlotError: Boolean = false
+    val showSlotError: Boolean = false,
+    val blockingOrder: OrderSummaryDto? = null
 ) {
     val selectedService: ServiceDto? get() = services.firstOrNull { it.id == selectedServiceId }
     val selectedAddress: AddressDto? get() = addresses.firstOrNull { it.id == selectedAddressId }
@@ -113,7 +114,10 @@ class OrderFormViewModel @Inject constructor(
                     addresses = addresses,
                     selectedAddressId = addresses.firstOrNull { it.isPrimary }?.id ?: addresses.firstOrNull()?.id
                 )
-                loadSlots()
+                val unpaid = orderRepository.myOrders().firstOrNull {
+                    it.status == OrderStatus.MENUNGGU_PEMBAYARAN || it.status == OrderStatus.PEMBAYARAN_GAGAL
+                }
+                _state.value = _state.value.copy(blockingOrder = unpaid)
             } catch (e: Exception) {
                 _state.value = _state.value.copy(isLoadingServices = false, error = e.cleanApiError())
             }
@@ -129,6 +133,19 @@ class OrderFormViewModel @Inject constructor(
                 _state.value = _state.value.copy(isLoadingSlots = false, slots = slots)
             } catch (e: Exception) {
                 _state.value = _state.value.copy(isLoadingSlots = false, error = e.cleanApiError())
+            }
+        }
+    }
+
+    fun cancelBlocking() {
+        val id = _state.value.blockingOrder?.id ?: return
+        viewModelScope.launch {
+            try {
+                api.cancel(id, CancelRequest("Dibatalkan dari form pesanan"))
+                _state.value = _state.value.copy(blockingOrder = null)
+                load(null)
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(error = e.cleanApiError())
             }
         }
     }
@@ -264,6 +281,8 @@ fun OrderFormScreen(
     preselectedServiceId: Long?,
     onDone: (Long) -> Unit,
     onBack: () -> Unit,
+    onPayUnpaid: (Long) -> Unit = {},
+    onCancelUnpaid: () -> Unit = {},
     viewModel: OrderFormViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
@@ -305,6 +324,35 @@ fun OrderFormScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 18.dp)
         ) {
+            state.blockingOrder?.let { blocked ->
+                Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                        .background(TKColor.OrangeSoft).padding(14.dp)
+                ) {
+                    Text(
+                        "Transaksi ${blocked.code} belum dibayar",
+                        color = TKColor.White,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "Bayar atau batalkan dulu sebelum membuat pesanan baru.",
+                        color = TKColor.CreamText,
+                        fontSize = 12.sp
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TKPrimaryButton("Bayar sekarang", onClick = { onPayUnpaid(blocked.id) })
+                        TKSecondaryButton("Batalkan", onClick = {
+                            viewModel.cancelBlocking()
+                            onCancelUnpaid()
+                        })
+                    }
+                }
+                Spacer(Modifier.height(18.dp))
+            }
+
             // selected service card
             state.selectedService?.let { service ->
                 Row(
@@ -503,44 +551,14 @@ fun OrderFormScreen(
                 }
                 Spacer(Modifier.height(10.dp))
             }
-            if (state.customTime == null && state.isLoadingSlots) {
-                LinearProgressIndicator(color = TKColor.AccentText, modifier = Modifier.fillMaxWidth())
-            } else if (state.customTime == null) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    state.slots.forEach { slot ->
-                        val selected = slot.id == state.selectedSlotId
-                        val enabled = slot.available
-                        Text(
-                            slot.label,
-                            color = when {
-                                selected -> TKColor.Orange
-                                !enabled -> TKColor.Mist.copy(alpha = 0.5f)
-                                else -> TKColor.Ink
-                            },
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(22.dp))
-                                .background(
-                                    when {
-                                        selected -> TKColor.Card
-                                        !enabled -> TKColor.InkSoft.copy(alpha = 0.4f)
-                                        else -> TKColor.Card
-                                    }
-                                )
-                                .border(
-                                    if (selected) 2.dp else 1.dp,
-                                    if (selected) TKColor.Orange else TKColor.InkLine,
-                                    RoundedCornerShape(22.dp)
-                                )
-                                .clickable(enabled = enabled) { viewModel.selectSlot(slot.id) }
-                                .padding(horizontal = 18.dp, vertical = 10.dp)
-                        )
-                    }
-                    if (state.showSlotError) {
-                        Text("Pilih atau tentukan waktu", color = TKColor.Red, fontSize = 12.sp, modifier = Modifier.align(Alignment.CenterVertically))
-                    }
-                }
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "Jam kunjungan diisi manual dengan memutar jam dan menit.",
+                color = TKColor.Mist,
+                fontSize = 12.sp
+            )
+            if (state.showSlotError) {
+                Text("Pilih jam kunjungan", color = TKColor.Red, fontSize = 12.sp)
             }
             Spacer(Modifier.height(10.dp))
             var showTimePicker by remember { mutableStateOf(false) }
@@ -614,7 +632,7 @@ fun OrderFormScreen(
                 TKPrimaryButton(
                     "Lanjut ke pembayaran",
                     onClick = { viewModel.submit(onDone) },
-                    enabled = state.canSubmit
+                    enabled = state.canSubmit && state.blockingOrder == null
                 )
             }
             Spacer(Modifier.height(24.dp))

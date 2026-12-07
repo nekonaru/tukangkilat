@@ -106,7 +106,7 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
             call.respond(mapOf(
                 "status" to "ok",
                 "mode" to if (config.h2InMemory) "embedded" else "lan",
-                "version" to "8.3.10",
+                "version" to "8.4.0",
                 "migrations" to "24"
             ))
         }
@@ -304,7 +304,7 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
                     call.requireRole(Role.KONSUMEN)
                     val peer = call.parameters["technicianId"]!!.toLong()
                     val req = call.receive<SendDirectMessageRequest>()
-                    call.respond(NegotiationService.sendMessage(call.authUser().id, peer, req.body, true))
+                    call.respond(NegotiationService.sendMessage(call.authUser().id, peer, req.body, true, req.photoUrl))
                 }
                 get("/proposals") {
                     call.requireRole(Role.KONSUMEN)
@@ -368,6 +368,12 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
                         DispatchService.dispatchRound()
                     }
                     call.respond(response)
+                }
+                post("/orders/{id}/pay/confirm-demo") {
+                    call.requireRole(Role.KONSUMEN)
+                    val orderId = call.parameters["id"]!!.toLong()
+                    call.respond(OrderService.confirmDemoPayment(orderId, call.authUser().id))
+                    DispatchService.dispatchRound()
                 }
                 post("/orders/{id}/cancel") {
                     call.requireRole(Role.KONSUMEN)
@@ -836,7 +842,7 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
                 call.requireRole(Role.TUKANG)
                 val peer = call.parameters["consumerId"]!!.toLong()
                 val req = call.receive<SendDirectMessageRequest>()
-                call.respond(NegotiationService.sendMessage(call.authUser().id, peer, req.body, false))
+                call.respond(NegotiationService.sendMessage(call.authUser().id, peer, req.body, false, req.photoUrl))
             }
             get("/proposals") {
                 call.requireRole(Role.TUKANG)
