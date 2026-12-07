@@ -60,7 +60,8 @@ object LocalBackend {
         21 to "V21__communication.sql",
         22 to "V22__ledger.sql",
         23 to "V23__control_devices.sql",
-        24 to "V24__quality_indexes.sql"
+        24 to "V24__quality_indexes.sql",
+        25 to "V25__escrow_photo.sql"
     )
 
     private var server: EmbeddedServer<*, *>? = null

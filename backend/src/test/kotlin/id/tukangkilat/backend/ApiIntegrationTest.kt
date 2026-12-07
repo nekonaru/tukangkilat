@@ -50,6 +50,17 @@ class ApiIntegrationTest {
         Db.migrate(config)
         Db.connect(config)
         Seed.seedIfEmpty(config)
+        transaction {
+            OrdersTable.update({
+                OrdersTable.status inList listOf(
+                    OrderStatus.MENUNGGU_PEMBAYARAN.name,
+                    OrderStatus.PEMBAYARAN_GAGAL.name
+                )
+            }) {
+                it[status] = OrderStatus.DIBATALKAN.name
+                it[paymentStatus] = PaymentStatus.KEMBALI.name
+            }
+        }
         application { module(config) }
     }
 
@@ -68,6 +79,29 @@ class ApiIntegrationTest {
 
     private fun HttpRequestBuilder.bearer(token: String) {
         header(HttpHeaders.Authorization, "Bearer $token")
+    }
+
+    private suspend fun HttpClient.cancelUnpaidOrders(token: String) {
+        val orders = okGet("/consumer/orders", token).bodyAsText()
+            .let { json.decodeFromString<List<OrderSummaryDto>>(it) }
+        orders.filter {
+            it.status == OrderStatus.MENUNGGU_PEMBAYARAN || it.status == OrderStatus.PEMBAYARAN_GAGAL
+        }.forEach { order ->
+            post("/consumer/orders/${order.id}/cancel") {
+                bearer(token)
+                contentType(ContentType.Application.Json)
+                setBody(json.encodeToString(CancelRequest.serializer(), CancelRequest("Dibatalkan untuk test berikutnya")))
+            }
+        }
+    }
+
+    private suspend fun HttpClient.signConsumer(orderId: Long, token: String) {
+        val res = post("/orders/$orderId/signature") {
+            bearer(token)
+            contentType(ContentType.Application.Json)
+            setBody("""{"dataUrl":"data:image/png;base64,AAAA","role":"KONSUMEN"}""")
+        }
+        assertEquals(HttpStatusCode.OK, res.status, "signature failed: ${res.bodyAsText()}")
     }
 
     private suspend fun HttpClient.okGet(path: String, token: String): HttpResponse {
@@ -310,10 +344,16 @@ class ApiIntegrationTest {
         assertEquals("Stopkontak sudah diganti dan diuji", detail.finishNote)
         assertTrue(detail.photos.any { it.kind == PhotoKind.BUKTI })
 
+        client.signConsumer(order.id, rina)
         val confirmRes = client.post("/consumer/orders/${order.id}/confirm") { bearer(rina) }
         assertEquals(HttpStatusCode.OK, confirmRes.status)
         val confirmed = json.decodeFromString(OrderDto.serializer(), confirmRes.bodyAsText())
         assertEquals(OrderStatus.SELESAI, confirmed.status)
+        assertEquals("DILEPAS", confirmed.payoutStatus)
+        val released = json.decodeFromString<OrderDto>(client.okGet("/consumer/orders/${order.id}", rina).bodyAsText())
+        assertEquals("DILEPAS", released.payoutStatus)
+        val walletAfter = json.decodeFromString<EarningsDto>(client.okGet("/technician/earnings", budi).bodyAsText())
+        assertTrue(walletAfter.balance > 0)
 
         // rating updates technician aggregates
         val rateRes = client.post("/consumer/orders/${order.id}/rating") {
@@ -615,6 +655,7 @@ class ApiIntegrationTest {
             setBody("""{"note":"Selesai diuji","photoUrls":["$photoUrl"],"cashReceived":true}""")
         }
         assertEquals(HttpStatusCode.OK, finishRes.status, finishRes.bodyAsText())
+        client.signConsumer(order.id, rina)
         client.post("/consumer/orders/${order.id}/confirm") { bearer(rina) }
         client.post("/consumer/orders/${order.id}/rating") {
             bearer(rina); contentType(ContentType.Application.Json)
@@ -654,6 +695,7 @@ class ApiIntegrationTest {
         }
 
         val code1 = create()
+        client.cancelUnpaidOrders(rina)
         val code2 = create()
         assertNotEquals(code1, code2)
         assertTrue(code1.startsWith("TK-"))
@@ -868,6 +910,7 @@ class ApiIntegrationTest {
             setBody("""{"note":"Selesai","photoUrls":["$photoUrl"]}""")
         }
         assertEquals(HttpStatusCode.OK, finished.status, finished.bodyAsText())
+        client.signConsumer(order.id, rina)
         val confirmed = client.post("/consumer/orders/${order.id}/confirm") { bearer(rina) }
         assertEquals(HttpStatusCode.OK, confirmed.status, confirmed.bodyAsText())
 
@@ -1392,6 +1435,7 @@ class ApiIntegrationTest {
         val service = client.okGet("/consumer/services", consumer).bodyAsText()
             .let { json.decodeFromString<List<ServiceDto>>(it).first() }
         val orderId = client.createTestOrder(consumer, serviceId, addressId, slotId)
+        client.cancelUnpaidOrders(consumer)
 
         val discounted = client.post("/consumer/orders") {
             bearer(consumer)
@@ -2106,7 +2150,7 @@ class ApiIntegrationTest {
             contentType(ContentType.Application.Json)
             setBody("{\"serviceId\":${service.id},\"discountPercent\":20,\"quota\":2,\"hours\":24}")
         }
-        assertEquals(HttpStatusCode.Created, sale.status)
+        assertEquals(HttpStatusCode.Created, sale.status, sale.bodyAsText())
         val saleId = json.decodeFromString<FlashSaleDto>(sale.bodyAsText()).id
 
         val rule = client.put("/admin/market/commission-rules/RULE60") {
@@ -2148,9 +2192,13 @@ class ApiIntegrationTest {
         assertEquals(HttpStatusCode.OK, paid.status, paid.bodyAsText())
         val ledger = client.okGet("/admin/market/ledger", admin).bodyAsText()
             .let { json.decodeFromString<List<LedgerEntryDto>>(it) }
-        val entries = ledger.filter { it.reference == "ORDER:${order.id}" }
-        assertTrue(entries.any { it.account == "PENDAPATAN" })
-        assertEquals(entries.sumOf { it.debit }, entries.sumOf { it.credit })
+        val entries = ledger.filter { it.reference == "ESCROW_MASUK:ORDER:${order.id}" }
+        assertTrue(entries.any { it.account == "ESCROW" })
+        assertEquals(order.total, entries.filter { it.account == "ESCROW" }.sumOf { it.debit })
+        val paidOrder = json.decodeFromString<OrderDto>(
+            client.okGet("/consumer/orders/${order.id}", consumer).bodyAsText()
+        )
+        assertEquals("DITAHAN", paidOrder.payoutStatus)
     }
 
 
@@ -2244,7 +2292,7 @@ class ApiIntegrationTest {
         }
         val info = client.get("/server-info")
         assertEquals(HttpStatusCode.OK, info.status)
-        assertTrue(info.bodyAsText().contains("8.3.10"))
+        assertTrue(info.bodyAsText().contains("8.4.0"))
     }
 
 
@@ -2296,7 +2344,15 @@ class ApiIntegrationTest {
         setupApp()
         val consumer = client.loginToken("rina", "rina12345")
         val admin = client.loginToken("admin", "admin12345")
-        val recon = client.okGet("/consumer/ledger/reconcile", consumer).bodyAsText()
+        val freshUser = "recon" + System.nanoTime().toString().takeLast(6)
+        client.post("/auth/register") {
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(RegisterRequest.serializer(), RegisterRequest(
+                freshUser, freshUser, freshUser + "123", "081290000000"
+            )))
+        }
+        val freshToken = client.loginToken(freshUser, freshUser + "123")
+        val recon = client.okGet("/consumer/ledger/reconcile", freshToken).bodyAsText()
             .let { json.decodeFromString<ReconciliationDto>(it) }
         assertTrue(recon.consistent)
 
@@ -2390,6 +2446,8 @@ class ApiIntegrationTest {
                 java.time.LocalDate.now().plusDays(3).toString(), slotId, severity = "RINGAN"
             )))
         }
+        val lightJson = lightRes.bodyAsText()
+        client.cancelUnpaidOrders(consumer)
         val heavyRes = client.post("/consumer/orders") {
             bearer(consumer)
             contentType(ContentType.Application.Json)
@@ -2398,7 +2456,7 @@ class ApiIntegrationTest {
                 java.time.LocalDate.now().plusDays(3).toString(), slotId, severity = "BERAT"
             )))
         }
-        val light = json.decodeFromString<OrderDto>(lightRes.bodyAsText())
+        val light = json.decodeFromString<OrderDto>(lightJson)
         val heavy = json.decodeFromString<OrderDto>(heavyRes.bodyAsText())
         assertTrue(heavy.serviceFee > light.serviceFee)
         assertEquals((service.basePrice * 1.6).toLong(), heavy.serviceFee)
@@ -2455,5 +2513,97 @@ class ApiIntegrationTest {
                 setBody(json.encodeToString(ChangePasswordRequest.serializer(), ChangePasswordRequest("rina123456", "rina12345")))
             }
         }
+    }
+
+    @Test
+    fun `unpaid order blocks a new order until cancelled`() = testApplication {
+        setupApp()
+        val consumer = client.loginToken("rina", "rina12345")
+        client.cancelUnpaidOrders(consumer)
+        val serviceId = client.okGet("/consumer/services", consumer).bodyAsText()
+            .let { json.decodeFromString<List<ServiceDto>>(it).first().id }
+        val addressId = client.okGet("/consumer/addresses", consumer).bodyAsText()
+            .let { json.decodeFromString<List<AddressDto>>(it).first().id }
+        val slotId = client.okGet("/consumer/slots?date=${java.time.LocalDate.now().plusDays(3)}", consumer).bodyAsText()
+            .let { json.decodeFromString<List<SlotDto>>(it).first().id }
+
+        val first = client.post("/consumer/orders") {
+            bearer(consumer)
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(CreateOrderRequest.serializer(), CreateOrderRequest(
+                serviceId, "Yang belum dibayar", addressId,
+                java.time.LocalDate.now().plusDays(3).toString(), slotId
+            )))
+        }
+        assertEquals(HttpStatusCode.Created, first.status, first.bodyAsText())
+        val second = client.post("/consumer/orders") {
+            bearer(consumer)
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(CreateOrderRequest.serializer(), CreateOrderRequest(
+                serviceId, "Yang diblokir", addressId,
+                java.time.LocalDate.now().plusDays(3).toString(), slotId
+            )))
+        }
+        assertEquals(HttpStatusCode.Conflict, second.status)
+        assertTrue(second.bodyAsText().contains("belum dibayar"))
+
+        client.cancelUnpaidOrders(consumer)
+        val third = client.post("/consumer/orders") {
+            bearer(consumer)
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(CreateOrderRequest.serializer(), CreateOrderRequest(
+                serviceId, "Setelah dibatalkan", addressId,
+                java.time.LocalDate.now().plusDays(3).toString(), slotId
+            )))
+        }
+        assertEquals(HttpStatusCode.Created, third.status, third.bodyAsText())
+    }
+
+    @Test
+    fun `demo confirmation moves order to search and holds escrow`() = testApplication {
+        setupApp()
+        val consumer = client.loginToken("rina", "rina12345")
+        client.cancelUnpaidOrders(consumer)
+        val serviceId = client.okGet("/consumer/services", consumer).bodyAsText()
+            .let { json.decodeFromString<List<ServiceDto>>(it).first().id }
+        val addressId = client.okGet("/consumer/addresses", consumer).bodyAsText()
+            .let { json.decodeFromString<List<AddressDto>>(it).first().id }
+        val slotId = client.okGet("/consumer/slots?date=${java.time.LocalDate.now().plusDays(3)}", consumer).bodyAsText()
+            .let { json.decodeFromString<List<SlotDto>>(it).first().id }
+        val orderId = client.createTestOrder(consumer, serviceId, addressId, slotId)
+        val pay = client.post("/consumer/orders/$orderId/pay") {
+            bearer(consumer)
+            contentType(ContentType.Application.Json)
+            setBody("""{"method":"TRANSFER"}""")
+        }
+        assertEquals(HttpStatusCode.OK, pay.status, pay.bodyAsText())
+        val confirmed = client.post("/consumer/orders/$orderId/pay/confirm-demo") { bearer(consumer) }
+        assertEquals(HttpStatusCode.OK, confirmed.status, confirmed.bodyAsText())
+        val order = json.decodeFromString<OrderDto>(confirmed.bodyAsText())
+        assertEquals(OrderStatus.MENCARI_TEKNISI, order.status)
+        assertEquals(PaymentStatus.LUNAS, order.paymentStatus)
+        assertEquals("DITAHAN", order.payoutStatus)
+        val again = client.post("/consumer/orders/$orderId/pay/confirm-demo") { bearer(consumer) }
+        assertEquals(HttpStatusCode.Conflict, again.status)
+    }
+
+    @Test
+    fun `photo message keeps its attachment`() = testApplication {
+        setupApp()
+        val consumer = client.loginToken("rina", "rina12345")
+        val technicianId = transaction {
+            UsersTable.selectAll().where { UsersTable.username eq "budi" }.single()[UsersTable.id]
+        }
+        val photoUrl = "/photos/foto-chat"
+        val sent = client.post("/consumer/technicians/$technicianId/messages") {
+            bearer(consumer)
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(SendDirectMessageRequest.serializer(),
+                SendDirectMessageRequest("Lihat foto ini", photoUrl)))
+        }
+        assertEquals(HttpStatusCode.OK, sent.status, sent.bodyAsText())
+        val messages = client.okGet("/consumer/technicians/$technicianId/messages", consumer).bodyAsText()
+            .let { json.decodeFromString<List<DirectMessageDto>>(it) }
+        assertTrue(messages.any { it.photoUrl == photoUrl && it.body.contains("Lihat foto") })
     }
 }

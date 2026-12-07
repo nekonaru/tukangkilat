@@ -71,7 +71,7 @@ object MarketplaceService {
             it[isActive] = true
             it[createdAt] = now
         } get FlashSalesTable.id
-        flashSales().first { it.id == id }
+        FlashSaleDto(id, serviceId, discountPercent, quota, now.plusHours(hours.toLong()).toString())
     }
 
     // ---------- Group buys ----------

@@ -301,7 +301,9 @@ fun TukangKilatApp(
                 OrderFormScreen(
                     preselectedServiceId = serviceId,
                     onDone = { orderId -> navController.navigate(Routes.payment(orderId)) },
-                    onBack = { navController.navigateUp() }
+                    onBack = { navController.navigateUp() },
+                    onPayUnpaid = { orderId -> navController.navigate(Routes.payment(orderId)) },
+                    onCancelUnpaid = { navController.navigate(Routes.C_HOME) { popUpTo(Routes.C_HOME) { inclusive = true } } }
                 )
             }
             composable(Routes.C_ORDERS) {

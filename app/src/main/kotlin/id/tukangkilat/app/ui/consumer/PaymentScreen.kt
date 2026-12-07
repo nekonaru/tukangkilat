@@ -80,7 +80,8 @@ data class PaymentUiState(
     val payment: PayResponse? = null,
     val payFailed: Boolean = false,
     val snackbar: String? = null,
-    val secondsLeft: Long = 0
+    val secondsLeft: Long = 0,
+    val isConfirming: Boolean = false
 )
 
 @HiltViewModel
@@ -218,6 +219,20 @@ class PaymentViewModel @Inject constructor(
         }
     }
 
+    /** Simulated transfer confirmation. The server holds the money in escrow. */
+    fun confirmDemo(orderId: Long, onPaid: () -> Unit) {
+        if (_state.value.isConfirming) return
+        viewModelScope.launch {
+            _state.value = _state.value.copy(isConfirming = true, error = null)
+            try {
+                orderRepository.confirmDemoPayment(orderId)
+                startPoll(orderId, onPaid)
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(isConfirming = false, error = e.cleanApiError())
+            }
+        }
+    }
+
     /** Try again with the same method (order is PEMBAYARAN_GAGAL, goes back to MENUNGGU_PEMBAYARAN). */
     fun tryAgain(orderId: Long, onPaid: () -> Unit) {
         _state.value = _state.value.copy(payFailed = false, snackbar = null)
@@ -269,7 +284,10 @@ fun PaymentScreen(
         state.payment != null -> PaymentPendingContent(
             state = state,
             onPaid = onPaid,
-            onBack = onBack
+            onBack = onBack,
+            onConfirm = { viewModel.confirmDemo(orderId, onPaid) },
+            onCancel = onCancel,
+            isConfirming = state.isConfirming
         )
         else -> PaymentSelectContent(
             state = state,
@@ -478,7 +496,14 @@ private fun MethodCard(
 }
 
 @Composable
-private fun PaymentPendingContent(state: PaymentUiState, onPaid: () -> Unit, onBack: () -> Unit) {
+private fun PaymentPendingContent(
+    state: PaymentUiState,
+    onPaid: () -> Unit,
+    onBack: () -> Unit,
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit,
+    isConfirming: Boolean
+) {
     val payment = state.payment!!
     val mm = state.secondsLeft / 60
     val ss = state.secondsLeft % 60
@@ -593,6 +618,13 @@ private fun PaymentPendingContent(state: PaymentUiState, onPaid: () -> Unit, onB
                 fontSize = 12.sp,
                 textAlign = TextAlign.Center
             )
+            TKPrimaryButton(
+                if (isConfirming) "Memproses konfirmasi..." else "Saya sudah transfer, konfirmasi demo",
+                onClick = onConfirm,
+                enabled = !isConfirming
+            )
+            Spacer(Modifier.height(10.dp))
+            TKSecondaryButton("Batalkan pesanan", onClick = onCancel)
             Spacer(Modifier.height(24.dp))
         }
     }

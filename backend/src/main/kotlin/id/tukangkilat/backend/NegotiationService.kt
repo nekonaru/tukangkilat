@@ -30,14 +30,22 @@ object NegotiationService {
                 senderName = sender,
                 body = body,
                 createdAt = row[DirectMessagesTable.createdAt].toString(),
-                pinned = row[DirectMessagesTable.pinned]
+                pinned = row[DirectMessagesTable.pinned],
+                photoUrl = row[DirectMessagesTable.photoUrl]
             )
         }
     }
 
-    suspend fun sendMessage(userId: Long, peerId: Long, body: String, consumerSide: Boolean): DirectMessageDto {
+    suspend fun sendMessage(
+        userId: Long,
+        peerId: Long,
+        body: String,
+        consumerSide: Boolean,
+        photoUrl: String? = null
+    ): DirectMessageDto {
         val text = body.trim()
-        if (text.isBlank()) throw BadRequestException("Pesan tidak boleh kosong")
+        val photo = photoUrl?.trim()?.takeIf { it.isNotBlank() }?.take(512)
+        if (text.isBlank() && photo == null) throw BadRequestException("Pesan atau foto wajib diisi")
         if (text.length > 2000) throw BadRequestException("Pesan maksimal 2000 karakter")
         val pair = if (consumerSide) userId to peerId else peerId to userId
         val encoded = ChatCryptoService.encrypt(pair.first, pair.second, text)
@@ -47,6 +55,7 @@ object NegotiationService {
                 it[technicianId] = pair.second
                 it[senderId] = userId
                 it[DirectMessagesTable.body] = encoded
+                it[DirectMessagesTable.photoUrl] = photo
                 it[cipher] = "XOR1"
                 it[delivered] = true
                 it[createdAt] = OffsetDateTime.now()

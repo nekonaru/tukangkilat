@@ -149,11 +149,15 @@ data class DirectMessageDto(
     val senderName: String,
     val body: String,
     val createdAt: String,
-    val pinned: Boolean = false
+    val pinned: Boolean = false,
+    val photoUrl: String? = null
 )
 
 @Serializable
-data class SendDirectMessageRequest(val body: String)
+data class SendDirectMessageRequest(
+    val body: String,
+    val photoUrl: String? = null
+)
 
 @Serializable
 data class ProposalDto(
@@ -236,7 +240,8 @@ data class OrderDto(
     val eta: EtaDto? = null,
     val photos: List<OrderPhotoDto> = emptyList(),
     val events: List<OrderEventDto> = emptyList(),
-    val createdAt: String
+    val createdAt: String,
+    val payoutStatus: String = "DITAHAN"
 )
 
 @Serializable
@@ -249,7 +254,8 @@ data class OrderSummaryDto(
     val slotLabel: String,
     val total: Long,
     val paymentStatus: PaymentStatus,
-    val createdAt: String
+    val createdAt: String,
+    val payoutStatus: String = "DITAHAN"
 )
 
 @Serializable

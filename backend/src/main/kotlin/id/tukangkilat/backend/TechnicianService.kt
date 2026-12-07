@@ -350,7 +350,9 @@ object TechnicianService {
             .where { WithdrawalsTable.technicianId eq userId }
             .sumOf { it[WithdrawalsTable.amount] }
         if (req.amount > earned - withdrawn) throw ConflictException("Saldo tidak cukup")
-        LedgerWiringService.recordWithdrawal(userId, req.amount, "TARIK:$userId:${System.currentTimeMillis()}")
+        val withdrawRef = "TARIK:$userId:${System.currentTimeMillis()}"
+        LedgerWiringService.recordWithdrawal(userId, req.amount, withdrawRef)
+        CoreWiringService.wallet(userId, -req.amount, "TARIK", withdrawRef)
         val id = WithdrawalsTable.insert {
             it[technicianId] = userId
             it[amount] = req.amount

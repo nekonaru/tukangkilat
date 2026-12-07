@@ -127,7 +127,8 @@ object OrderQueries {
             eta = loadEta(row),
             photos = loadPhotos(row[OrdersTable.id]),
             events = loadEvents(row[OrdersTable.id]),
-            createdAt = row[OrdersTable.createdAt].toString()
+            createdAt = row[OrdersTable.createdAt].toString(),
+            payoutStatus = row[OrdersTable.payoutStatus]
         )
     }
 
@@ -142,7 +143,8 @@ object OrderQueries {
             slotLabel = loadSlotLabel(row[OrdersTable.slotId]),
             total = row[OrdersTable.total],
             paymentStatus = PaymentStatus.valueOf(row[OrdersTable.paymentStatus]),
-            createdAt = row[OrdersTable.createdAt].toString()
+            createdAt = row[OrdersTable.createdAt].toString(),
+            payoutStatus = row[OrdersTable.payoutStatus]
         )
     }
 }

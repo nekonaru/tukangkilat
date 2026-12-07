@@ -465,6 +465,6 @@ private fun methodLabel(order: OrderDto): String = when {
 private fun ReceiptRow(label: String, value: String) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
         Text(label, color = TKColor.CreamText, fontSize = 13.sp, modifier = Modifier.weight(1f))
-        Text(value, color = TKColor.Ink, fontSize = 13.sp)
+        Text(value, color = TKColor.GreenDeep, fontSize = 13.sp, fontWeight = FontWeight.Bold)
     }
 }

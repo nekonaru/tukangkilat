@@ -148,6 +148,16 @@ object OrderService {
     // ---------- Create order ----------
 
     fun createOrder(consumerId: Long, req: CreateOrderRequest): OrderDto = transaction {
+        val unpaid = OrdersTable.selectAll().where {
+            (OrdersTable.consumerId eq consumerId) and
+                (OrdersTable.status inList listOf(
+                    OrderStatus.MENUNGGU_PEMBAYARAN.name,
+                    OrderStatus.PEMBAYARAN_GAGAL.name
+                ))
+        }.orderBy(OrdersTable.createdAt to SortOrder.DESC).firstOrNull()
+        if (unpaid != null) {
+            throw ConflictException("Ada transaksi ${unpaid[OrdersTable.code]} belum dibayar. Bayar atau batalkan dulu")
+        }
         if (req.description.isBlank()) throw BadRequestException("Ceritakan masalahnya wajib diisi")
         val scheduledDate = try {
             LocalDate.parse(req.scheduledDate)
@@ -425,6 +435,29 @@ object OrderService {
         return response
     }
 
+    /** Demo confirmation: the consumer declares the simulated transfer complete. */
+    suspend fun confirmDemoPayment(orderId: Long, consumerId: Long): OrderDto {
+        val ok = transaction {
+            val row = OrderQueries.loadOrderRow(orderId)
+            if (row[OrdersTable.consumerId] != consumerId) throw ForbiddenException("Anda tidak punya akses ke pesanan ini")
+            if (OrderStatus.valueOf(row[OrdersTable.status]) != OrderStatus.MENUNGGU_PEMBAYARAN) {
+                throw ConflictException("Pesanan tidak menunggu pembayaran")
+            }
+            val payment = PaymentsTable.selectAll().where {
+                (PaymentsTable.orderId eq orderId) and (PaymentsTable.status eq PaymentStatus.MENUNGGU.name)
+            }.orderBy(PaymentsTable.id to SortOrder.DESC).firstOrNull()
+                ?: throw ConflictException("Tidak ada pembayaran menunggu untuk pesanan ini")
+            val expiry = payment[PaymentsTable.expiresAt]
+            if (expiry != null && expiry.isBefore(OffsetDateTime.now())) {
+                throw ConflictException("Waktu pembayaran sudah habis")
+            }
+            markPaymentSuccessTx(orderId, consumerId, OrderStateMachine.Actor.KONSUMEN)
+        }
+        if (!ok) throw ConflictException("Pembayaran tidak bisa dikonfirmasi")
+        notifyOrderParties(orderId)
+        return getOrder(orderId, AuthUser(consumerId, Role.KONSUMEN, "", ""))
+    }
+
     /** Mark a pending payment as successful; order goes to MENCARI_TEKNISI. */
     suspend fun markPaymentSuccess(orderId: Long, actorId: Long?, actor: OrderStateMachine.Actor): Boolean {
         val ok = markPaymentSuccessTx(orderId, actorId, actor)
@@ -520,7 +553,10 @@ object OrderService {
                 paymentIds.forEach { pid ->
                     PaymentsTable.update({ PaymentsTable.id eq pid }) { it[PaymentsTable.status] = PaymentStatus.KEMBALI.name }
                 }
-                OrdersTable.update({ OrdersTable.id eq orderId }) { it[OrdersTable.paymentStatus] = PaymentStatus.KEMBALI.name }
+                OrdersTable.update({ OrdersTable.id eq orderId }) {
+                    it[OrdersTable.paymentStatus] = PaymentStatus.KEMBALI.name
+                    it[payoutStatus] = "DIKEMBALIKAN"
+                }
             }
             expireOffersForOrder(orderId)
             transitionInTx(orderId, OrderStatus.DIBATALKAN, null, OrderStateMachine.Actor.SYSTEM)
@@ -549,7 +585,10 @@ object OrderService {
                 for (pid in paymentIds) {
                     PaymentsTable.update({ PaymentsTable.id eq pid }) { it[PaymentsTable.status] = PaymentStatus.KEMBALI.name }
                 }
-                OrdersTable.update({ OrdersTable.id eq orderId }) { it[OrdersTable.paymentStatus] = PaymentStatus.KEMBALI.name }
+                OrdersTable.update({ OrdersTable.id eq orderId }) {
+                    it[OrdersTable.paymentStatus] = PaymentStatus.KEMBALI.name
+                    it[payoutStatus] = "DIKEMBALIKAN"
+                }
             }
             expireOffersForOrder(orderId)
             transitionInTx(orderId, OrderStatus.DIBATALKAN, consumerId, OrderStateMachine.Actor.KONSUMEN)
@@ -612,7 +651,13 @@ object OrderService {
         val result = transaction {
             val row = OrderQueries.loadOrderRow(orderId)
             if (row[OrdersTable.consumerId] != consumerId) throw ForbiddenException("Anda tidak punya akses ke pesanan ini")
+            if (!SignaturesTable.selectAll().where {
+                (SignaturesTable.orderId eq orderId) and (SignaturesTable.role eq "KONSUMEN")
+            }.any()) {
+                throw BadRequestException("Tanda tangan validasi pekerjaan wajib diisi")
+            }
             transitionInTx(orderId, OrderStatus.SELESAI, consumerId, OrderStateMachine.Actor.KONSUMEN)
+            CoreWiringService.releaseEscrow(orderId)
             OrderQueries.toOrderDto(OrderQueries.loadOrderRow(orderId))
         }
         notifyOrderParties(orderId)
@@ -703,7 +748,10 @@ object OrderService {
         var count = 0
         for (orderId in stale) {
             try {
-                transaction { transitionInTx(orderId, OrderStatus.SELESAI, null, OrderStateMachine.Actor.SYSTEM) }
+                transaction {
+                    transitionInTx(orderId, OrderStatus.SELESAI, null, OrderStateMachine.Actor.SYSTEM)
+                    CoreWiringService.releaseEscrow(orderId)
+                }
                 count++
             } catch (e: IllegalTransitionException) {
                 // someone else transitioned it meanwhile; fine
