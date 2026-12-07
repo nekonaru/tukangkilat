@@ -256,6 +256,7 @@ fun AccountScreen(
                 }
                 item {
                     SectionRow(Icons.Filled.AccountBalanceWallet, "Dompet & langganan", onClick = onWallet)
+                    SectionRow(Icons.Filled.Lock, "Pusat kepercayaan", onClick = onTrust)
                     SectionLabel("Akun")
                     SectionRow(Icons.Filled.Lock, "Ubah password") { showPasswordDialog = true }
                     SectionRow(Icons.Filled.Place, "Kelola alamat (${state.addresses.size})") { showAddressDialog = true }

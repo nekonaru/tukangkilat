@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.5.0] - 2026-12-08
+
+### Added
+
+- **Demo account guide.** The login screen lists every demo account with a one-tap fill and the demo app lock PIN.
+- **Message removal.** A chat photo can be deleted by its sender and a whole conversation can be cleared.
+
+### Changed
+
+- **Trust center is back in the account menu**, with a shortcut to the demo PIN.
+
 ## [8.4.0] - 2026-12-07
 
 ### Added
@@ -711,6 +722,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Demo data**: seeded services (Perbaikan Listrik, Pipa Bocor, Servis AC), slots (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, demo accounts for admin, consumer, and two technicians.
 - **Verification**: backend integration tests covering auth, RBAC, full order lifecycle, payment simulator, cancellation rules, and access isolation; shared module state machine tests; Android debug build in CI; gitleaks secret scan.
 
+[8.5.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.5.0
 [8.4.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.4.0
 [8.3.10]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.3.10
 [8.3.9]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.3.9

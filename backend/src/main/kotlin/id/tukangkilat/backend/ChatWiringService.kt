@@ -19,8 +19,9 @@ object ChatWiringService {
 
     fun export(userId: Long, peerId: Long): String = transaction {
         val rows = DirectMessagesTable.selectAll().where {
-            ((DirectMessagesTable.consumerId eq userId) and (DirectMessagesTable.technicianId eq peerId)) or
-                ((DirectMessagesTable.consumerId eq peerId) and (DirectMessagesTable.technicianId eq userId))
+            (((DirectMessagesTable.consumerId eq userId) and (DirectMessagesTable.technicianId eq peerId)) or
+                ((DirectMessagesTable.consumerId eq peerId) and (DirectMessagesTable.technicianId eq userId))) and
+                (DirectMessagesTable.deleted eq false)
         }.orderBy(DirectMessagesTable.createdAt to SortOrder.ASC).toList()
         buildString {
             append("Riwayat percakapan Tukang Kilat\n")

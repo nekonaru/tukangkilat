@@ -314,6 +314,19 @@ object TrustService {
         }
     }
 
+    /** Seeds the documented demo PIN without enabling the lock. */
+    fun seedDemoPin(userId: Long, pin: String) = transaction {
+        if (AppLocksTable.selectAll().where { AppLocksTable.userId eq userId }.any()) return@transaction
+        AppLocksTable.insert {
+            it[AppLocksTable.userId] = userId
+            it[pinHash] = hashPin(userId, pin)
+            it[enabled] = false
+            it[failedCount] = 0
+            it[lockedUntil] = null
+            it[updatedAt] = OffsetDateTime.now()
+        }
+    }
+
     fun twoFactor(userId: Long): TwoFactorDto = transaction {
         val row = TwoFactorsTable.selectAll().where { TwoFactorsTable.userId eq userId }.singleOrNull()
         if (row == null) TwoFactorDto(false, "", null)

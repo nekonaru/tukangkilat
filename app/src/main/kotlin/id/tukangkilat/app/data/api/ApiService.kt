@@ -490,6 +490,18 @@ interface ApiService {
     @DELETE("/technician/auto-schedule/{id}")
     suspend fun deleteAutoSchedule(@Path("id") id: Long)
 
+    @DELETE("/consumer/direct-messages/{messageId}")
+    suspend fun deleteConsumerMessage(@Path("messageId") messageId: Long)
+
+    @DELETE("/consumer/direct-messages/{peerId}/chat")
+    suspend fun clearConsumerChat(@Path("peerId") peerId: Long)
+
+    @DELETE("/technician/direct-messages/{messageId}")
+    suspend fun deleteTechnicianMessage(@Path("messageId") messageId: Long)
+
+    @DELETE("/technician/direct-messages/{peerId}/chat")
+    suspend fun clearTechnicianChat(@Path("peerId") peerId: Long)
+
     @POST("/technician/direct-messages/{messageId}/pin")
     suspend fun pinTechnicianMessage(@Path("messageId") messageId: Long, @Body req: Map<String, Boolean>): Map<String, String>
 

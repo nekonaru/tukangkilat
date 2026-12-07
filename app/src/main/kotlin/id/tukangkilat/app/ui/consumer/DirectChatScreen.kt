@@ -16,6 +16,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.clickable
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.MediaType.Companion.toMediaType
 import androidx.compose.ui.Alignment
@@ -150,6 +152,30 @@ class DirectChatViewModel @Inject constructor(
 
     fun setSide(value: Boolean) { technicianSideValue = value }
 
+    fun deleteMessage(peerId: Long, technicianSide: Boolean, messageId: Long) {
+        viewModelScope.launch {
+            try {
+                if (technicianSide) api.deleteTechnicianMessage(messageId)
+                else api.deleteConsumerMessage(messageId)
+                load(peerId, technicianSide)
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(error = e.cleanApiError())
+            }
+        }
+    }
+
+    fun clearChat(peerId: Long, technicianSide: Boolean) {
+        viewModelScope.launch {
+            try {
+                if (technicianSide) api.clearTechnicianChat(peerId)
+                else api.clearConsumerChat(peerId)
+                load(peerId, technicianSide)
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(error = e.cleanApiError())
+            }
+        }
+    }
+
     fun send(peerId: Long, technicianSide: Boolean) {
         val body = _state.value.draft.trim()
         if (body.isBlank()) return
@@ -281,6 +307,8 @@ fun DirectChatScreen(
 ) {
     val state by viewModel.state.collectAsState()
     var showProposal by remember { mutableStateOf(false) }
+    var deleteTarget by remember { mutableStateOf<DirectMessageDto?>(null) }
+    var showClearConfirm by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val chatContext = LocalContext.current
     val photoLauncher = rememberLauncherForActivityResult(
@@ -350,6 +378,12 @@ fun DirectChatScreen(
                                 modifier = Modifier
                                     .size(180.dp)
                                     .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                                    .clickable(enabled = mine) { deleteTarget = message }
+                            )
+                            Text(
+                                if (mine) "Ketuk foto untuk menghapus" else "Foto",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 11.sp
                             )
                         }
                         TextButton(onClick = { viewModel.togglePin(message.id, message.pinned) }) {
@@ -373,6 +407,7 @@ fun DirectChatScreen(
                             } catch (_: Exception) {}
                         }
                     }) { Text("Ekspor") }
+                    TextButton(onClick = { showClearConfirm = true }) { Text("Bersihkan chat") }
                     if (technicianSide && state.templates.isNotEmpty()) {
                         var showTemplates by remember { mutableStateOf(false) }
                         TextButton(onClick = { showTemplates = true }) { Text("Template") }
@@ -419,6 +454,36 @@ fun DirectChatScreen(
                 }
             }
         }
+    }
+
+    deleteTarget?.let { target ->
+        AlertDialog(
+            onDismissRequest = { deleteTarget = null },
+            title = { Text("Hapus foto?") },
+            text = { Text("Foto dan pesan ini akan dihapus dari percakapan.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.deleteMessage(peerId, technicianSide, target.id)
+                    deleteTarget = null
+                }) { Text("Hapus") }
+            },
+            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Batal") } }
+        )
+    }
+
+    if (showClearConfirm) {
+        AlertDialog(
+            onDismissRequest = { showClearConfirm = false },
+            title = { Text("Bersihkan chat?") },
+            text = { Text("Semua pesan dengan pengguna ini akan dihapus.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.clearChat(peerId, technicianSide)
+                    showClearConfirm = false
+                }) { Text("Bersihkan") }
+            },
+            dismissButton = { TextButton(onClick = { showClearConfirm = false }) { Text("Batal") } }
+        )
     }
 
     if (showProposal) {

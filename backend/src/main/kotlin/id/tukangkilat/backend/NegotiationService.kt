@@ -16,12 +16,15 @@ object NegotiationService {
         }.orderBy(DirectMessagesTable.createdAt to SortOrder.ASC).limit(200).map { row ->
             val sender = UsersTable.selectAll().where { UsersTable.id eq row[DirectMessagesTable.senderId] }
                 .singleOrNull()?.get(UsersTable.fullName) ?: "Pengguna"
-            val body = if (row[DirectMessagesTable.cipher] == "XOR1")
-                ChatCryptoService.decrypt(
+            val removed = row[DirectMessagesTable.deleted]
+            val body = when {
+                removed -> "Pesan dihapus"
+                row[DirectMessagesTable.cipher] == "XOR1" -> ChatCryptoService.decrypt(
                     row[DirectMessagesTable.consumerId], row[DirectMessagesTable.technicianId],
                     row[DirectMessagesTable.body]
                 )
-            else row[DirectMessagesTable.body]
+                else -> row[DirectMessagesTable.body]
+            }
             DirectMessageDto(
                 id = row[DirectMessagesTable.id],
                 consumerId = row[DirectMessagesTable.consumerId],
@@ -31,7 +34,8 @@ object NegotiationService {
                 body = body,
                 createdAt = row[DirectMessagesTable.createdAt].toString(),
                 pinned = row[DirectMessagesTable.pinned],
-                photoUrl = row[DirectMessagesTable.photoUrl]
+                photoUrl = if (removed) null else row[DirectMessagesTable.photoUrl],
+                deleted = removed
             )
         }
     }
@@ -64,6 +68,31 @@ object NegotiationService {
         val eventType = if (ChatCryptoService.isQuiet(peerId)) WsEventType.CHAT_SILENT else WsEventType.CHAT_MESSAGE
         WsHub.sendTo(peerId, WsEvent(eventType, null))
         return listMessages(userId, peerId).first { it.id == created }
+    }
+
+    /** Soft-deletes a message; only its sender may remove it. */
+    fun deleteMessage(userId: Long, messageId: Long) = transaction {
+        val row = DirectMessagesTable.selectAll()
+            .where { DirectMessagesTable.id eq messageId }.singleOrNull()
+            ?: throw NotFoundException("Pesan tidak ditemukan")
+        if (row[DirectMessagesTable.senderId] != userId) {
+            throw ForbiddenException("Hanya pengirim yang bisa menghapus pesan")
+        }
+        DirectMessagesTable.update({ DirectMessagesTable.id eq messageId }) {
+            it[deleted] = true
+            it[body] = ""
+            it[photoUrl] = null
+        }
+    }
+
+    /** Removes the whole conversation between two users. */
+    fun clearChat(userId: Long, peerId: Long) = transaction {
+        DirectMessagesTable.deleteWhere {
+            with(SqlExpressionBuilder) {
+                ((DirectMessagesTable.consumerId eq userId) and (DirectMessagesTable.technicianId eq peerId)) or
+                    ((DirectMessagesTable.consumerId eq peerId) and (DirectMessagesTable.technicianId eq userId))
+            }
+        }
     }
 
     fun recentPeers(userId: Long, consumerSide: Boolean): List<Long> = transaction {

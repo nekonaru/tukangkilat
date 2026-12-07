@@ -13,6 +13,7 @@ object DirectMessagesTable : Table("direct_messages") {
     val pinned = bool("pinned")
     val cipher = varchar("cipher", 16)
     val photoUrl = varchar("photo_url", 512).nullable()
+    val deleted = bool("deleted").default(false)
     val delivered = bool("delivered")
     val readAt = safeTimestampWithTimeZone("read_at").nullable()
     val createdAt = safeTimestampWithTimeZone("created_at")

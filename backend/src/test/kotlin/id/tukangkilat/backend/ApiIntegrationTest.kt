@@ -2292,7 +2292,7 @@ class ApiIntegrationTest {
         }
         val info = client.get("/server-info")
         assertEquals(HttpStatusCode.OK, info.status)
-        assertTrue(info.bodyAsText().contains("8.4.0"))
+        assertTrue(info.bodyAsText().contains("8.5.0"))
     }
 
 
@@ -2605,5 +2605,70 @@ class ApiIntegrationTest {
         val messages = client.okGet("/consumer/technicians/$technicianId/messages", consumer).bodyAsText()
             .let { json.decodeFromString<List<DirectMessageDto>>(it) }
         assertTrue(messages.any { it.photoUrl == photoUrl && it.body.contains("Lihat foto") })
+    }
+
+    @Test
+    fun `direct message delete enforces sender and clear chat works`() = testApplication {
+        setupApp()
+        val consumer = client.loginToken("rina", "rina12345")
+        val peerName = "chatpeer" + System.nanoTime().toString().takeLast(6)
+        val register = client.post("/auth/register") {
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(RegisterRequest.serializer(), RegisterRequest(
+                peerName, peerName, peerName + "123", "081290000001"
+            )))
+        }
+        assertEquals(HttpStatusCode.Created, register.status, register.bodyAsText())
+        val peer = json.decodeFromString<LoginResponse>(register.bodyAsText())
+        val peerToken = peer.accessToken
+        val peerId = peer.user.id
+
+        val sent = client.post("/consumer/technicians/$peerId/messages") {
+            bearer(consumer)
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(SendDirectMessageRequest.serializer(),
+                SendDirectMessageRequest("Halo peer", "/photos/contoh")))
+        }
+        assertEquals(HttpStatusCode.OK, sent.status, sent.bodyAsText())
+        val messageId = json.decodeFromString<DirectMessageDto>(sent.bodyAsText()).id
+
+        val forbidden = client.delete("/consumer/direct-messages/$messageId") { bearer(peerToken) }
+        assertEquals(HttpStatusCode.Forbidden, forbidden.status)
+
+        val deleted = client.delete("/consumer/direct-messages/$messageId") { bearer(consumer) }
+        assertEquals(HttpStatusCode.NoContent, deleted.status)
+        val afterDelete = client.okGet("/consumer/technicians/$peerId/messages", consumer).bodyAsText()
+            .let { json.decodeFromString<List<DirectMessageDto>>(it) }
+            .first { it.id == messageId }
+        assertTrue(afterDelete.deleted)
+        assertEquals("Pesan dihapus", afterDelete.body)
+        assertNull(afterDelete.photoUrl)
+
+        val exported = client.okGet("/consumer/direct-messages/$peerId/export", consumer).bodyAsText()
+        assertTrue(!exported.contains("Halo peer"))
+
+        client.post("/consumer/technicians/$peerId/messages") {
+            bearer(consumer)
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(SendDirectMessageRequest.serializer(), SendDirectMessageRequest("Pesan kedua")))
+        }
+        val cleared = client.delete("/consumer/direct-messages/$peerId/chat") { bearer(consumer) }
+        assertEquals(HttpStatusCode.NoContent, cleared.status)
+        val empty = client.okGet("/consumer/technicians/$peerId/messages", consumer).bodyAsText()
+            .let { json.decodeFromString<List<DirectMessageDto>>(it) }
+        assertTrue(empty.isEmpty())
+    }
+
+    @Test
+    fun `demo app lock pin verifies`() = testApplication {
+        setupApp()
+        val consumer = client.loginToken("rina", "rina12345")
+        val ok = client.post("/consumer/trust/app-lock/verify") {
+            bearer(consumer)
+            contentType(ContentType.Application.Json)
+            setBody("""{"pin":"1234"}""")
+        }
+        assertEquals(HttpStatusCode.OK, ok.status, ok.bodyAsText())
+        assertTrue(ok.bodyAsText().contains("true"))
     }
 }
