@@ -24,7 +24,7 @@ object OrderReminder {
         val requestCode = (orderId xor (orderId shr 32)).toInt()
         val pending = PendingIntent.getBroadcast(context, requestCode, intent, flags)
         val canScheduleExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()
-        if (canScheduleExact && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        if (canScheduleExact) {
             manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pending)
         } else {
             // Inexact alarms need no special access and still deliver the reminder.
@@ -45,11 +45,9 @@ class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val title = intent.getStringExtra("title") ?: "Pengingat pesanan"
         val manager = context.getSystemService(NotificationManager::class.java)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            manager.createNotificationChannel(
-                NotificationChannel(CHANNEL, "Pengingat pesanan", NotificationManager.IMPORTANCE_HIGH)
-            )
-        }
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL, "Pengingat pesanan", NotificationManager.IMPORTANCE_HIGH)
+        )
         val open = PendingIntent.getActivity(
             context,
             intent.getLongExtra("orderId", 0L).toInt(),

@@ -318,15 +318,17 @@ object OrderService {
     }
 
     fun listMyOrders(consumerId: Long): List<OrderSummaryDto> = transaction {
+        val serviceNames = ServicesTable.selectAll().associate { it[ServicesTable.id] to it[ServicesTable.name] }
         OrdersTable.selectAll().where { OrdersTable.consumerId eq consumerId }
             .orderBy(OrdersTable.createdAt to SortOrder.DESC)
-            .map { OrderQueries.toOrderSummary(it) }
+            .map { OrderQueries.toOrderSummary(it, serviceNames) }
     }
 
     fun listOrdersForTechnician(technicianId: Long): List<OrderSummaryDto> = transaction {
+        val serviceNames = ServicesTable.selectAll().associate { it[ServicesTable.id] to it[ServicesTable.name] }
         OrdersTable.selectAll().where { OrdersTable.technicianId eq technicianId }
             .orderBy(OrdersTable.updatedAt to SortOrder.DESC)
-            .map { OrderQueries.toOrderSummary(it) }
+            .map { OrderQueries.toOrderSummary(it, serviceNames) }
     }
 
     fun getOrder(orderId: Long, user: AuthUser): OrderDto = transaction {

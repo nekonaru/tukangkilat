@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -66,8 +67,8 @@ fun NotificationsScreen(
     onOpenOrder: (Long) -> Unit,
     viewModel: NotificationsViewModel = hiltViewModel()
 ) {
-    val allItems by viewModel.repository.notifications.collectAsState()
-    val announcements by viewModel.announcements.collectAsState()
+    val allItems by viewModel.repository.notifications.collectAsStateWithLifecycle()
+    val announcements by viewModel.announcements.collectAsStateWithLifecycle()
     var unreadOnly by remember { mutableStateOf(false) }
     val items = if (unreadOnly) allItems.filter { !it.read } else allItems
 

@@ -1,6 +1,7 @@
 package id.tukangkilat.app.ui.consumer
 
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -50,7 +51,7 @@ fun ReceiptScreen(
     viewModel: ReceiptViewModel = hiltViewModel()
 ) {
     SecureScreen()
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(orderId) { viewModel.load(orderId) }
 
     when {

@@ -176,8 +176,8 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
 @Composable
 fun ScreenHeader(
     title: String,
-    onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
     trailing: @Composable (RowScope.() -> Unit)? = null
 ) {
     Surface(modifier = modifier, color = MaterialTheme.colorScheme.surface) {
@@ -266,8 +266,8 @@ fun TextFieldDark(
 /** Two-tone brand wordmark: "Tukang" in the given base color, "Kilat" in amber. */
 @Composable
 fun TKWordmark(
-    baseColor: Color = MaterialTheme.colorScheme.onSurface,
     modifier: Modifier = Modifier,
+    baseColor: Color = MaterialTheme.colorScheme.onSurface,
     fontSize: TextUnit = 20.sp
 ) {
     Text(

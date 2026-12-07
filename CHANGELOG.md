@@ -4,6 +4,20 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.7.0] - 2026-12-08
+
+### Diubah
+
+- **UI lebih ringan.** Layar berhenti mengumpulkan state saat aplikasi di latar belakang, dan format angka memakai locale eksplisit.
+- **Build lebih cepat.** Configuration cache Gradle diaktifkan.
+- **Daftar pesanan lebih murah.** Nama layanan dimuat sekali per daftar, bukan satu query per pesanan.
+
+### Diperbaiki
+
+- **Nol error lint.** Pemeriksaan izin, DSL deep link publik, aturan backup, guard API, dan kode mati diperbaiki.
+- **Penanganan keyboard.** Layar form menyesuaikan ukuran saat keyboard muncul.
+- **Form pesanan.** Pemuatan slot sisa dihapus dan jam yang sudah lewat ditolak.
+
 ## [8.6.0] - 2026-12-08
 
 ### Ditambahkan
@@ -734,6 +748,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan p
 - **Data demo**: layanan (Perbaikan Listrik, Pipa Bocor, Servis AC), slot (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, akun demo untuk admin, konsumen, dan dua teknisi.
 - **Verifikasi**: tes integrasi backend mencakup autentikasi, RBAC, siklus pesanan lengkap, simulator pembayaran, aturan pembatalan, dan isolasi akses; tes unit state machine; build debug Android di CI; scan rahasia gitleaks.
 
+[8.7.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.7.0
 [8.6.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.6.0
 [8.5.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.5.0
 [8.4.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.4.0

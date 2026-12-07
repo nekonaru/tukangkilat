@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -191,7 +192,7 @@ class WorkbenchViewModel @Inject constructor(private val api: ApiService) : View
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WorkbenchScreen(onBack: () -> Unit, viewModel: WorkbenchViewModel = hiltViewModel()) {
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(5)) { uris ->
@@ -259,7 +260,7 @@ fun WorkbenchScreen(onBack: () -> Unit, viewModel: WorkbenchViewModel = hiltView
                 }
                 2 -> Column(Modifier.fillMaxSize().padding(TKSpacing.Sm), verticalArrangement = Arrangement.spacedBy(TKSpacing.Xs)) {
                     state.stats?.let { stats ->
-                        TKCard { Text("Rating ${String.format("%.1f", stats.ratingAvg)}", fontWeight = FontWeight.Bold) }
+                        TKCard { Text("Rating ${String.format(java.util.Locale.ROOT, "%.1f", stats.ratingAvg)}", fontWeight = FontWeight.Bold) }
                         TKCard { Text("Pekerjaan selesai: ${stats.jobsCount}") }
                         TKCard { Text("Tawaran: ${stats.acceptedOffers} dari ${stats.totalOffers} diterima (${stats.acceptRate}%)") }
                     } ?: Text("Belum ada data performa.")

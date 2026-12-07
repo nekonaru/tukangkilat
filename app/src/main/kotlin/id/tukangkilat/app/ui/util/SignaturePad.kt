@@ -65,7 +65,7 @@ fun SignaturePad(onSaved: (String) -> Unit) {
             }) { Text("Hapus") }
             TextButton(onClick = {
                 val finished = paths + listOf(current.toList())
-                val bitmap = Bitmap.createBitmap(400, 160, Bitmap.Config.ARGB_8888)
+                val bitmap = androidx.core.graphics.createBitmap(400, 160)
                 bitmap.eraseColor(Color.WHITE)
                 val canvas = android.graphics.Canvas(bitmap)
                 val paint = android.graphics.Paint().apply {

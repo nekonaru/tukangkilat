@@ -17,12 +17,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.core.net.toUri
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -84,6 +86,12 @@ class TechJobViewModel @Inject constructor(
     fun sendLocationNow(context: android.content.Context) {
         viewModelScope.launch {
             try {
+                if (androidx.core.content.ContextCompat.checkSelfPermission(
+                        context, android.Manifest.permission.ACCESS_FINE_LOCATION
+                    ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                ) {
+                    return@launch
+                }
                 val client = LocationServices.getFusedLocationProviderClient(context)
                 val location = client.lastLocation.await()
                 if (location != null) {
@@ -120,7 +128,7 @@ fun TechJobScreen(
     onBack: () -> Unit,
     viewModel: TechJobViewModel = hiltViewModel()
 ) {
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -223,7 +231,7 @@ fun TechJobScreen(
                         Spacer(Modifier.height(10.dp))
                         OutlinedButton(
                             onClick = {
-                                val uri = Uri.parse("geo:${order.addressLat},${order.addressLng}?q=${order.addressLat},${order.addressLng}(${Uri.encode(order.addressFull)})")
+                                val uri = "geo:${order.addressLat},${order.addressLng}?q=${order.addressLat},${order.addressLng}(${Uri.encode(order.addressFull)})".toUri()
                                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
                             },
                             modifier = Modifier.fillMaxWidth().height(46.dp),

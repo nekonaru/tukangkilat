@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import id.tukangkilat.app.data.local.UiPreferencesManager
 import id.tukangkilat.app.ui.TukangKilatApp
@@ -22,7 +23,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val themeMode by uiPreferences.themeMode.collectAsState(initial = ThemeMode.System)
+            val themeMode by uiPreferences.themeMode.collectAsStateWithLifecycle(initialValue = ThemeMode.System)
             TukangKilatTheme(themeMode = themeMode) {
                 TukangKilatApp()
             }

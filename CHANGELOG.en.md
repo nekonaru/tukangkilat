@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.7.0] - 2026-12-08
+
+### Changed
+
+- **Lighter UI.** Screens stop collecting state while the app is in the background, and number formatting uses an explicit locale.
+- **Faster builds.** Gradle configuration cache is enabled.
+- **Cheaper order lists.** Service names are loaded once per list instead of one query per order.
+
+### Fixed
+
+- **Zero lint errors.** Permission checks, public deep-link DSL, backup rules, API guards and dead code are fixed.
+- **Keyboard handling.** Form screens resize with the keyboard.
+- **Order form.** Leftover slot loading is removed and a past time is rejected.
+
 ## [8.6.0] - 2026-12-08
 
 ### Added
@@ -734,6 +748,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Demo data**: seeded services (Perbaikan Listrik, Pipa Bocor, Servis AC), slots (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, demo accounts for admin, consumer, and two technicians.
 - **Verification**: backend integration tests covering auth, RBAC, full order lifecycle, payment simulator, cancellation rules, and access isolation; shared module state machine tests; Android debug build in CI; gitleaks secret scan.
 
+[8.7.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.7.0
 [8.6.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.6.0
 [8.5.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.5.0
 [8.4.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.4.0
