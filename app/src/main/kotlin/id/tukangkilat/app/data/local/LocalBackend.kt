@@ -64,7 +64,8 @@ object LocalBackend {
         24 to "V24__quality_indexes.sql",
         25 to "V25__escrow_photo.sql",
         26 to "V26__direct_message_delete.sql",
-        27 to "V27__message_photo.sql"
+        27 to "V27__message_photo.sql",
+        28 to "V28__hot_query_indexes.sql"
     )
 
     private var server: EmbeddedServer<*, *>? = null

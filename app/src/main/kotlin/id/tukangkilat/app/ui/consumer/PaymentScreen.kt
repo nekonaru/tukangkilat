@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Wallet
 import androidx.compose.material.icons.filled.LocalAtm
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,6 +71,7 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 import javax.inject.Inject
 
+@Immutable
 data class PaymentUiState(
     val isLoading: Boolean = true,
     val error: String? = null,
