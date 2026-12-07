@@ -543,7 +543,7 @@ fun OrderFormScreen(
                 ) {
                     Text("Jadwal kamu sudah diatur", color = TKColor.Mist, fontSize = 12.sp)
                     Text(
-                        "${state.date} pukul ${state.customTime}",
+                        scheduleSummary(state.date, state.customTime!!),
                         color = TKColor.White,
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp
@@ -563,19 +563,14 @@ fun OrderFormScreen(
             Spacer(Modifier.height(10.dp))
             var showTimePicker by remember { mutableStateOf(false) }
             if (showTimePicker) {
-                val timeState = rememberTimePickerState()
-                TimePickerDialog(
-                    title = { Text("Pilih jam kunjungan") },
-                    onDismissRequest = { showTimePicker = false },
-                    confirmButton = {
-                        TextButton(onClick = {
-                            viewModel.onCustomTime(
-                                "%02d:%02d".format(timeState.hour, timeState.minute)
-                            )
-                            showTimePicker = false
-                        }) { Text("Pakai jam ini") }
+                TimeWheelDialog(
+                    initial = state.customTime,
+                    onDismiss = { showTimePicker = false },
+                    onConfirm = {
+                        viewModel.onCustomTime(it)
+                        showTimePicker = false
                     }
-                ) { TimePicker(state = timeState) }
+                )
             }
             TextButton(onClick = { showTimePicker = true }) {
                 Text(
@@ -741,6 +736,82 @@ private fun AddressPickerDialog(
                     }
                 }
             }
+        )
+    }
+}
+
+/** e.g. "Senin, 08 Desember 2026 pukul 14.35 WIB". */
+internal fun scheduleSummary(date: String, time: String): String {
+    val label = runCatching {
+        java.time.LocalDate.parse(date).format(
+            java.time.format.DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", Locale.forLanguageTag("id"))
+        )
+    }.getOrDefault(date)
+    return "$label pukul ${time.replace(":", ".")} WIB"
+}
+
+@Composable
+private fun TimeWheelDialog(initial: String?, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
+    val parts = initial?.split(":")?.mapNotNull { it.toIntOrNull() }
+    val now = java.time.LocalTime.now()
+    var hour by remember { androidx.compose.runtime.mutableIntStateOf(parts?.getOrNull(0) ?: now.hour) }
+    var minute by remember { androidx.compose.runtime.mutableIntStateOf(parts?.getOrNull(1) ?: now.minute) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Pilih jam kunjungan") },
+        text = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    WheelColumn((0..23).map { "%02d".format(it) }, hour) { hour = it }
+                    Text(
+                        ":",
+                        color = TKColor.Ink,
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.align(Alignment.CenterVertically)
+                    )
+                    WheelColumn((0..59).map { "%02d".format(it) }, minute) { minute = it }
+                }
+                Spacer(Modifier.height(8.dp))
+                Text("Jam kunjungan: %02d:%02d WIB".format(hour, minute), color = TKColor.Ink, fontWeight = FontWeight.Bold)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm("%02d:%02d".format(hour, minute)) }) { Text("Pakai jam ini") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Batal") } }
+    )
+}
+
+@Composable
+private fun WheelColumn(items: List<String>, selected: Int, onSelected: (Int) -> Unit) {
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = selected)
+    val fling = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(listState)
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.firstVisibleItemIndex }.collect { onSelected(it) }
+    }
+    Box(modifier = Modifier.height(132.dp).width(64.dp)) {
+        androidx.compose.foundation.lazy.LazyColumn(
+            state = listState,
+            flingBehavior = fling,
+            contentPadding = PaddingValues(vertical = 44.dp),
+            modifier = Modifier.fillMaxSize()
+        ) {
+            items(count = items.size) { index ->
+                val active = index == listState.firstVisibleItemIndex
+                Box(Modifier.fillMaxWidth().height(44.dp), contentAlignment = Alignment.Center) {
+                    Text(
+                        items[index],
+                        color = if (active) TKColor.Orange else TKColor.Mist,
+                        fontWeight = if (active) FontWeight.ExtraBold else FontWeight.Medium,
+                        fontSize = if (active) 22.sp else 16.sp
+                    )
+                }
+            }
+        }
+        Box(
+            Modifier.align(Alignment.Center).fillMaxWidth().height(44.dp)
+                .border(1.dp, TKColor.Orange, RoundedCornerShape(10.dp))
         )
     }
 }

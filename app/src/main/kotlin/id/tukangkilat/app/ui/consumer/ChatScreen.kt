@@ -30,6 +30,11 @@ import id.tukangkilat.app.ui.theme.TKColor
 import id.tukangkilat.app.ui.util.cleanApiError
 import id.tukangkilat.shared.MessageDto
 import id.tukangkilat.shared.WsEventType
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material.icons.filled.AddAPhoto
+import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.MediaType.Companion.toMediaType
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -53,7 +58,8 @@ data class ChatUiState(
 class ChatViewModel @Inject constructor(
     private val orderRepository: OrderRepository,
     private val wsManager: WsManager,
-    private val sessionManager: id.tukangkilat.app.data.local.SessionManager
+    private val sessionManager: id.tukangkilat.app.data.local.SessionManager,
+    private val api: id.tukangkilat.app.data.api.ApiService
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ChatUiState())
@@ -99,6 +105,31 @@ class ChatViewModel @Inject constructor(
 
     fun onDraft(value: String) { _state.value = _state.value.copy(draft = value) }
 
+    fun sendPhoto(context: android.content.Context, uri: android.net.Uri, orderId: Long, technicianSide: Boolean) {
+        viewModelScope.launch {
+            try {
+                val bytes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                        ?: throw IllegalStateException("Foto tidak bisa dibaca")
+                }
+                if (bytes.size > 5 * 1024 * 1024) throw IllegalStateException("Ukuran foto maksimal 5 MB")
+                val mime = context.contentResolver.getType(uri) ?: "image/jpeg"
+                val ext = if (mime.contains("png")) "png" else "jpg"
+                val part = okhttp3.MultipartBody.Part.createFormData(
+                    "file",
+                    "chat.$ext",
+                    bytes.toRequestBody(mime.toMediaType())
+                )
+                val url = api.uploadPhoto(part)["url"] ?: throw IllegalStateException("Unggahan foto gagal")
+                if (technicianSide) orderRepository.technicianSendMessage(orderId, "Foto", url)
+                else orderRepository.sendMessage(orderId, "Foto", url)
+                refresh(orderId, technicianSide)
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(error = e.cleanApiError())
+            }
+        }
+    }
+
     fun send(orderId: Long, technicianSide: Boolean) {
         val body = _state.value.draft.trim()
         if (body.isBlank()) return
@@ -124,6 +155,10 @@ fun ChatScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val listState = rememberLazyListState()
+    val chatContext = LocalContext.current
+    val photoLauncher = rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()
+    ) { uri -> if (uri != null) viewModel.sendPhoto(chatContext, uri, orderId, technicianSide) }
 
     LaunchedEffect(orderId) { viewModel.load(orderId, technicianSide) }
     val lastMessageId = state.messages.lastOrNull()?.id
@@ -199,6 +234,18 @@ fun ChatScreen(
             )
             Spacer(Modifier.width(TKSpacing.Xs))
             IconButton(
+                onClick = {
+                    photoLauncher.launch(
+                        androidx.activity.result.PickVisualMediaRequest(
+                            androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly
+                        )
+                    )
+                },
+                modifier = Modifier.size(TKSpacing.MinTouch)
+            ) {
+                Icon(Icons.Filled.AddAPhoto, "Kirim foto", tint = TKColor.Orange)
+            }
+            IconButton(
                 onClick = { viewModel.send(orderId, technicianSide) },
                 modifier = Modifier
                     .size(TKSpacing.MinTouch)
@@ -226,6 +273,18 @@ private fun ChatBubble(message: MessageDto, mine: Boolean) {
             if (!mine) {
                 Text(message.senderName, color = TKColor.CreamText, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(2.dp))
+            }
+            message.photoUrl?.let { path ->
+                val context = LocalContext.current
+                coil.compose.AsyncImage(
+                    model = coil.request.ImageRequest.Builder(context)
+                        .data(id.tukangkilat.app.BuildConfig.BASE_URL + path)
+                        .crossfade(true)
+                        .build(),
+                    contentDescription = "Foto dari chat",
+                    modifier = Modifier.size(180.dp).clip(RoundedCornerShape(10.dp))
+                )
+                Spacer(Modifier.height(4.dp))
             }
             Text(message.body, color = if (mine) TKColor.White else TKColor.Ink, fontSize = 14.sp)
             Spacer(Modifier.height(4.dp))

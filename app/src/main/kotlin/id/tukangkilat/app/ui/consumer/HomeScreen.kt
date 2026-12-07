@@ -99,6 +99,17 @@ class HomeViewModel @Inject constructor(
 
     fun onQuery(value: String) { _state.value = _state.value.copy(query = value) }
 
+    fun cancelUnpaid(orderId: Long) {
+        viewModelScope.launch {
+            try {
+                orderRepository.cancel(orderId, "Dibatalkan dari beranda")
+                refresh()
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(error = e.cleanApiError())
+            }
+        }
+    }
+
     fun refresh() {
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true, error = null)
@@ -305,7 +316,15 @@ fun HomeScreen(
                 state.activeOrder?.let { order ->
                     item {
                         SectionLabel("Pesanan aktif")
-                        ActiveOrderCard(order = order, onClick = { onActiveOrder(order.id, order.status) })
+                        ActiveOrderCard(
+                            order = order,
+                            onClick = { onActiveOrder(order.id, order.status) },
+                            onCancel = if (order.status == OrderStatus.MENUNGGU_PEMBAYARAN ||
+                                order.status == OrderStatus.PEMBAYARAN_GAGAL
+                            ) {
+                                { viewModel.cancelUnpaid(order.id) }
+                            } else null
+                        )
                         Spacer(Modifier.height(18.dp))
                     }
                 }
@@ -348,7 +367,7 @@ private fun ServiceCard(service: ServiceDto, onClick: () -> Unit) {
 }
 
 @Composable
-private fun ActiveOrderCard(order: OrderSummaryDto, onClick: () -> Unit) {
+private fun ActiveOrderCard(order: OrderSummaryDto, onClick: () -> Unit, onCancel: (() -> Unit)? = null) {
     val pressSource = remember { MutableInteractionSource() }
     Column(
         modifier = Modifier
@@ -367,5 +386,14 @@ private fun ActiveOrderCard(order: OrderSummaryDto, onClick: () -> Unit) {
         Text(order.serviceName, color = TKColor.CreamText, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
         Spacer(Modifier.height(4.dp))
         Text("${order.scheduledDate} · ${order.slotLabel}", color = TKColor.CreamText, fontSize = 13.sp)
+        if (onCancel != null) {
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onClick) {
+                    Text("Bayar sekarang", color = TKColor.Orange, fontWeight = FontWeight.Bold)
+                }
+                TextButton(onClick = onCancel) { Text("Batalkan", color = TKColor.Red) }
+            }
+        }
     }
 }

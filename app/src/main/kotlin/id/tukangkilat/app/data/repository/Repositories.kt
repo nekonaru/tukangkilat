@@ -118,9 +118,11 @@ class OrderRepository @Inject constructor(
     suspend fun report(id: Long, req: ReportOrderRequest) = api.report(id, req)
     suspend fun rate(id: Long, req: RatingRequest) = api.rate(id, req)
     suspend fun messages(id: Long) = api.messages(id)
-    suspend fun sendMessage(id: Long, body: String) = api.sendMessage(id, SendMessageRequest(body))
+    suspend fun sendMessage(id: Long, body: String, photoUrl: String? = null) =
+        api.sendMessage(id, SendMessageRequest(body, photoUrl))
     suspend fun technicianMessages(id: Long) = api.technicianMessages(id)
-    suspend fun technicianSendMessage(id: Long, body: String) = api.technicianSendMessage(id, SendMessageRequest(body))
+    suspend fun technicianSendMessage(id: Long, body: String, photoUrl: String? = null) =
+        api.technicianSendMessage(id, SendMessageRequest(body, photoUrl))
 }
 
 @Singleton

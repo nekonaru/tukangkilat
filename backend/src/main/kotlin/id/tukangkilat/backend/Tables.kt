@@ -1170,6 +1170,7 @@ object MessagesTable : Table("messages") {
     val orderId = long("order_id").references(OrdersTable.id)
     val senderId = long("sender_id").references(UsersTable.id)
     val body = text("body")
+    val photoUrl = varchar("photo_url", 512).nullable()
     val createdAt = safeTimestampWithTimeZone("created_at")
     override val primaryKey = PrimaryKey(id)
 }

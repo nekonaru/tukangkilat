@@ -344,6 +344,8 @@ class ApiIntegrationTest {
         assertEquals("Stopkontak sudah diganti dan diuji", detail.finishNote)
         assertTrue(detail.photos.any { it.kind == PhotoKind.BUKTI })
 
+        val unsigned = client.post("/consumer/orders/${order.id}/confirm") { bearer(rina) }
+        assertEquals(HttpStatusCode.BadRequest, unsigned.status)
         client.signConsumer(order.id, rina)
         val confirmRes = client.post("/consumer/orders/${order.id}/confirm") { bearer(rina) }
         assertEquals(HttpStatusCode.OK, confirmRes.status)
@@ -354,6 +356,18 @@ class ApiIntegrationTest {
         assertEquals("DILEPAS", released.payoutStatus)
         val walletAfter = json.decodeFromString<EarningsDto>(client.okGet("/technician/earnings", budi).bodyAsText())
         assertTrue(walletAfter.balance > 0)
+        val budiId = transaction {
+            UsersTable.selectAll().where { UsersTable.username eq "budi" }.single()[UsersTable.id]
+        }
+        val payoutCount = transaction {
+            WalletTransactionsTable.selectAll().where {
+                (WalletTransactionsTable.userId eq budiId) and
+                    (WalletTransactionsTable.reference eq "ESCROW_LEPAS:ORDER:${order.id}")
+            }.count()
+        }
+        assertEquals(1L, payoutCount)
+        val reconfirm = client.post("/consumer/orders/${order.id}/confirm") { bearer(rina) }
+        assertEquals(HttpStatusCode.Conflict, reconfirm.status)
 
         // rating updates technician aggregates
         val rateRes = client.post("/consumer/orders/${order.id}/rating") {
@@ -2292,7 +2306,7 @@ class ApiIntegrationTest {
         }
         val info = client.get("/server-info")
         assertEquals(HttpStatusCode.OK, info.status)
-        assertTrue(info.bodyAsText().contains("8.5.0"))
+        assertTrue(info.bodyAsText().contains("8.6.0"))
     }
 
 
@@ -2605,6 +2619,26 @@ class ApiIntegrationTest {
         val messages = client.okGet("/consumer/technicians/$technicianId/messages", consumer).bodyAsText()
             .let { json.decodeFromString<List<DirectMessageDto>>(it) }
         assertTrue(messages.any { it.photoUrl == photoUrl && it.body.contains("Lihat foto") })
+
+        client.cancelUnpaidOrders(consumer)
+        val serviceId = client.okGet("/consumer/services", consumer).bodyAsText()
+            .let { json.decodeFromString<List<ServiceDto>>(it).first().id }
+        val addressId = client.okGet("/consumer/addresses", consumer).bodyAsText()
+            .let { json.decodeFromString<List<AddressDto>>(it).first().id }
+        val slotId = client.okGet("/consumer/slots?date=${java.time.LocalDate.now().plusDays(3)}", consumer).bodyAsText()
+            .let { json.decodeFromString<List<SlotDto>>(it).first().id }
+        val orderId = client.createTestOrder(consumer, serviceId, addressId, slotId)
+        val orderMessage = client.post("/consumer/orders/$orderId/messages") {
+            bearer(consumer)
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(SendMessageRequest.serializer(),
+                SendMessageRequest("Foto pekerjaan", photoUrl)))
+        }
+        assertEquals(HttpStatusCode.Created, orderMessage.status, orderMessage.bodyAsText())
+        val orderMessages = client.okGet("/consumer/orders/$orderId/messages", consumer).bodyAsText()
+            .let { json.decodeFromString<List<MessageDto>>(it) }
+        assertTrue(orderMessages.any { it.photoUrl == photoUrl })
+        client.cancelUnpaidOrders(consumer)
     }
 
     @Test
