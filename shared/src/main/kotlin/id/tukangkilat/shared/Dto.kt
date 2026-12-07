@@ -416,12 +416,14 @@ data class MessageDto(
     val senderId: Long,
     val senderName: String,
     val body: String,
-    val createdAt: String
+    val createdAt: String,
+    val photoUrl: String? = null
 )
 
 @Serializable
 data class SendMessageRequest(
-    val body: String
+    val body: String,
+    val photoUrl: String? = null
 )
 
 // ---------- Admin ----------

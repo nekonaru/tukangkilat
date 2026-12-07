@@ -106,7 +106,7 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
             call.respond(mapOf(
                 "status" to "ok",
                 "mode" to if (config.h2InMemory) "embedded" else "lan",
-                "version" to "8.5.0",
+                "version" to "8.6.0",
                 "migrations" to "24"
             ))
         }
@@ -1535,14 +1535,16 @@ private suspend fun listMessages(orderId: Long, user: AuthUser): List<MessageDto
                 senderId = it[MessagesTable.senderId],
                 senderName = senders[it[MessagesTable.senderId]] ?: "",
                 body = it[MessagesTable.body],
-                createdAt = it[MessagesTable.createdAt].toString()
+                createdAt = it[MessagesTable.createdAt].toString(),
+                photoUrl = it[MessagesTable.photoUrl]
             )
         }
 }
 
 private suspend fun sendMessage(orderId: Long, user: AuthUser, req: SendMessageRequest): MessageDto {
     val body = req.body.trim()
-    if (body.isBlank()) throw BadRequestException("Pesan tidak boleh kosong")
+    val photo = req.photoUrl?.trim()?.takeIf { it.isNotBlank() }?.take(512)
+    if (body.isBlank() && photo == null) throw BadRequestException("Pesan tidak boleh kosong")
     if (body.length > 2000) throw BadRequestException("Pesan maksimal 2000 karakter")
     val message = transaction {
         val row = OrderQueries.loadOrderRow(orderId)
@@ -1551,6 +1553,7 @@ private suspend fun sendMessage(orderId: Long, user: AuthUser, req: SendMessageR
             it[MessagesTable.orderId] = orderId
             it[senderId] = user.id
             it[MessagesTable.body] = body
+            it[MessagesTable.photoUrl] = photo
             it[createdAt] = java.time.OffsetDateTime.now()
         } get MessagesTable.id
         id to row
@@ -1569,7 +1572,8 @@ private suspend fun sendMessage(orderId: Long, user: AuthUser, req: SendMessageR
         senderId = user.id,
         senderName = fullName,
         body = body,
-        createdAt = java.time.OffsetDateTime.now().toString()
+        createdAt = java.time.OffsetDateTime.now().toString(),
+        photoUrl = photo
     )
     if (otherParty != null) {
         WsHub.sendTo(otherParty, WsEvent(WsEventType.CHAT_MESSAGE, orderId))

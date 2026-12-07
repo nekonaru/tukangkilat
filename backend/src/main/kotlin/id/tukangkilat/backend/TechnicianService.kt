@@ -295,7 +295,6 @@ object TechnicianService {
             (OrdersTable.technicianId eq userId) and (OrdersTable.status eq OrderStatus.SELESAI.name)
         }.orderBy(OrdersTable.updatedAt to SortOrder.DESC).toList()
 
-        var balance = 0L
         var totalEarned = 0L
         val entries = rows.map { row ->
             val serviceFee = row[OrdersTable.serviceFee]
@@ -303,7 +302,6 @@ object TechnicianService {
             val rate = row[OrdersTable.commissionRate]
             val commission = serviceFee * rate / 100
             val net = serviceFee - commission + visitFee
-            balance += net
             totalEarned += net
             EarningEntryDto(
                 orderId = row[OrdersTable.id],
@@ -316,11 +314,11 @@ object TechnicianService {
                 finishedAt = row[OrdersTable.updatedAt].toString()
             )
         }
-        val withdrawn = WithdrawalsTable.selectAll()
-            .where { WithdrawalsTable.technicianId eq userId }
-            .sumOf { it[WithdrawalsTable.amount] }
+        val walletBalance = WalletsTable.selectAll()
+            .where { WalletsTable.userId eq userId }
+            .singleOrNull()?.get(WalletsTable.balance) ?: 0L
         EarningsDto(
-            balance = balance - withdrawn,
+            balance = walletBalance,
             totalEarned = totalEarned,
             commissionRate = CoreWiringService.effectiveCommissionPercent(
                 OrdersTable.selectAll().where { OrdersTable.technicianId eq userId }
@@ -340,16 +338,10 @@ object TechnicianService {
         UsersTable.selectAll().where { UsersTable.id eq userId }
             .forUpdate(ForUpdateOption.ForUpdate).singleOrNull()
             ?: throw BadRequestException("Teknisi tidak ditemukan")
-        val earned = OrdersTable.selectAll().where {
-            (OrdersTable.technicianId eq userId) and (OrdersTable.status eq OrderStatus.SELESAI.name)
-        }.sumOf {
-            val commission = it[OrdersTable.serviceFee] * it[OrdersTable.commissionRate] / 100
-            it[OrdersTable.serviceFee] - commission + it[OrdersTable.visitFee]
-        }
-        val withdrawn = WithdrawalsTable.selectAll()
-            .where { WithdrawalsTable.technicianId eq userId }
-            .sumOf { it[WithdrawalsTable.amount] }
-        if (req.amount > earned - withdrawn) throw ConflictException("Saldo tidak cukup")
+        val walletBalance = WalletsTable.selectAll()
+            .where { WalletsTable.userId eq userId }
+            .singleOrNull()?.get(WalletsTable.balance) ?: 0L
+        if (req.amount > walletBalance) throw ConflictException("Saldo tidak cukup")
         val withdrawRef = "TARIK:$userId:${System.currentTimeMillis()}"
         LedgerWiringService.recordWithdrawal(userId, req.amount, withdrawRef)
         CoreWiringService.wallet(userId, -req.amount, "TARIK", withdrawRef)
