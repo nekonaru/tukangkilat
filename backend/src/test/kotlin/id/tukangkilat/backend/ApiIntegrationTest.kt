@@ -2306,7 +2306,7 @@ class ApiIntegrationTest {
         }
         val info = client.get("/server-info")
         assertEquals(HttpStatusCode.OK, info.status)
-        assertTrue(info.bodyAsText().contains("8.11.0"))
+        assertTrue(info.bodyAsText().contains("8.12.0"))
     }
 
 
@@ -2704,5 +2704,40 @@ class ApiIntegrationTest {
         }
         assertEquals(HttpStatusCode.OK, ok.status, ok.bodyAsText())
         assertTrue(ok.bodyAsText().contains("true"))
+    }
+
+    @Test
+    fun `pending payment is restored and pay is idempotent`() = testApplication {
+        setupApp()
+        val consumer = client.loginToken("rina", "rina12345")
+        client.cancelUnpaidOrders(consumer)
+        val serviceId = client.okGet("/consumer/services", consumer).bodyAsText()
+            .let { json.decodeFromString<List<ServiceDto>>(it).first().id }
+        val addressId = client.okGet("/consumer/addresses", consumer).bodyAsText()
+            .let { json.decodeFromString<List<AddressDto>>(it).first().id }
+        val slotId = client.okGet("/consumer/slots?date=${java.time.LocalDate.now().plusDays(3)}", consumer).bodyAsText()
+            .let { json.decodeFromString<List<SlotDto>>(it).first().id }
+        val orderId = client.createTestOrder(consumer, serviceId, addressId, slotId)
+
+        suspend fun pay(): PayResponse {
+            val res = client.post("/consumer/orders/$orderId/pay") {
+                bearer(consumer)
+                contentType(ContentType.Application.Json)
+                setBody("""{"method":"TRANSFER"}""")
+            }
+            assertEquals(HttpStatusCode.OK, res.status, res.bodyAsText())
+            return json.decodeFromString<PayResponse>(res.bodyAsText())
+        }
+
+        val first = pay()
+        val second = pay()
+        assertEquals(first.paymentId, second.paymentId)
+        assertEquals(first.referenceNo, second.referenceNo)
+
+        val pending = client.okGet("/consumer/orders/$orderId/payment", consumer).bodyAsText()
+            .let { json.decodeFromString<PendingPaymentDto>(it) }
+        assertTrue(pending.exists)
+        assertEquals(first.referenceNo, pending.payment?.referenceNo)
+        assertEquals(first.expiresAt?.take(19), pending.payment?.expiresAt?.take(19))
     }
 }

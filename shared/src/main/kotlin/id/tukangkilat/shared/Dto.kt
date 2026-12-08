@@ -267,6 +267,12 @@ data class PayRequest(
 )
 
 @Serializable
+data class PendingPaymentDto(
+    val exists: Boolean = false,
+    val payment: PayResponse? = null
+)
+
+@Serializable
 data class PayResponse(
     val orderId: Long,
     val paymentId: Long,

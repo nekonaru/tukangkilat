@@ -356,11 +356,31 @@ object OrderService {
             if (status != OrderStatus.MENUNGGU_PEMBAYARAN) {
                 throw ConflictException("Pesanan tidak menunggu pembayaran")
             }
-            val hasPending = PaymentsTable.selectAll().where {
-                (PaymentsTable.orderId eq orderId) and (PaymentsTable.status eq PaymentStatus.MENUNGGU.name)
-            }.any()
-            if (hasPending) throw ConflictException("Pembayaran untuk pesanan ini sudah dibuat")
             val now = OffsetDateTime.now()
+            val pending = PaymentsTable.selectAll().where {
+                (PaymentsTable.orderId eq orderId) and (PaymentsTable.status eq PaymentStatus.MENUNGGU.name)
+            }.orderBy(PaymentsTable.id to SortOrder.DESC).firstOrNull()
+            if (pending != null) {
+                val expiry = pending[PaymentsTable.expiresAt]
+                if (expiry != null && expiry.isBefore(now)) {
+                    // Expired attempt: void it and let a fresh one be created.
+                    PaymentsTable.update({ PaymentsTable.id eq pending[PaymentsTable.id] }) {
+                        it[PaymentsTable.status] = PaymentStatus.GAGAL.name
+                    }
+                } else {
+                    val method = runCatching { PaymentMethod.valueOf(pending[PaymentsTable.method]) }
+                        .getOrDefault(PaymentMethod.TRANSFER)
+                    return@transaction PayResponse(
+                        orderId,
+                        pending[PaymentsTable.id],
+                        method,
+                        pending[PaymentsTable.amount],
+                        pending[PaymentsTable.referenceNo],
+                        PaymentStatus.MENUNGGU,
+                        expiry?.toString()
+                    )
+                }
+            }
 
             // apply a promo code entered on the payment screen, if any
             var effectiveTotal = row[OrdersTable.total]
@@ -435,6 +455,30 @@ object OrderService {
     }
         notifyOrderParties(orderId)
         return response
+    }
+
+    /** Restores an in-progress payment when the screen is opened again. */
+    fun pendingPayment(orderId: Long, consumerId: Long): PendingPaymentDto = transaction {
+        val row = OrderQueries.loadOrderRow(orderId)
+        if (row[OrdersTable.consumerId] != consumerId) throw ForbiddenException("Anda tidak punya akses ke pesanan ini")
+        val payment = PaymentsTable.selectAll().where {
+            (PaymentsTable.orderId eq orderId) and (PaymentsTable.status eq PaymentStatus.MENUNGGU.name)
+        }.orderBy(PaymentsTable.id to SortOrder.DESC).firstOrNull()
+            ?: return@transaction PendingPaymentDto()
+        val method = runCatching { PaymentMethod.valueOf(payment[PaymentsTable.method]) }
+            .getOrDefault(PaymentMethod.TRANSFER)
+        PendingPaymentDto(
+            exists = true,
+            payment = PayResponse(
+                orderId,
+                payment[PaymentsTable.id],
+                method,
+                payment[PaymentsTable.amount],
+                payment[PaymentsTable.referenceNo],
+                PaymentStatus.MENUNGGU,
+                payment[PaymentsTable.expiresAt]?.toString()
+            )
+        )
     }
 
     /** Demo confirmation: the consumer declares the simulated transfer complete. */

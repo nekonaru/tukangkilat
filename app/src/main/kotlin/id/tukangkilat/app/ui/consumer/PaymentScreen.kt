@@ -63,6 +63,8 @@ import id.tukangkilat.shared.PaymentProviders
 import id.tukangkilat.shared.PaymentStatus
 import id.tukangkilat.shared.PayResponse
 import id.tukangkilat.shared.WsEventType
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -99,8 +101,11 @@ class PaymentViewModel @Inject constructor(
     private var pollJob: kotlinx.coroutines.Job? = null
 
     private var wsJob: kotlinx.coroutines.Job? = null
+    @Volatile private var pollActive = true
 
-    fun load(orderId: Long) {
+    fun setPollActive(value: Boolean) { pollActive = value }
+
+    fun load(orderId: Long, onPaid: (() -> Unit)? = null) {
         wsJob?.cancel()
         viewModelScope.launch {
             try {
@@ -109,6 +114,17 @@ class PaymentViewModel @Inject constructor(
                 when (order.status) {
                     OrderStatus.PEMBAYARAN_GAGAL -> _state.value = _state.value.copy(payFailed = true)
                     else -> Unit
+                }
+                if (order.paymentStatus == PaymentStatus.MENUNGGU && _state.value.payment == null) {
+                    val restored = runCatching { orderRepository.pendingPayment(orderId) }.getOrNull()
+                    val payment = restored?.payment
+                    if (restored?.exists == true && payment != null) {
+                        _state.value = _state.value.copy(
+                            payment = payment,
+                            secondsLeft = secondsUntil(payment.expiresAt)
+                        )
+                        if (onPaid != null) startPoll(orderId, onPaid)
+                    }
                 }
             } catch (e: Exception) {
                 _state.value = _state.value.copy(isLoading = false, error = e.cleanApiError())
@@ -197,6 +213,7 @@ class PaymentViewModel @Inject constructor(
             } else System.currentTimeMillis() + 30 * 60_000L
             while (System.currentTimeMillis() < deadline) {
                 delay(4_000)
+                if (!pollActive) continue
                 _state.value = _state.value.copy(
                     secondsLeft = ((deadline - System.currentTimeMillis()) / 1000).coerceAtLeast(0)
                 )
@@ -229,6 +246,7 @@ class PaymentViewModel @Inject constructor(
             _state.value = _state.value.copy(isConfirming = true, error = null)
             try {
                 orderRepository.confirmDemoPayment(orderId)
+                _state.value = _state.value.copy(isConfirming = false)
                 startPoll(orderId, onPaid)
             } catch (e: Exception) {
                 _state.value = _state.value.copy(isConfirming = false, error = e.cleanApiError())
@@ -273,11 +291,13 @@ fun PaymentScreen(
     SecureScreen()
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(orderId) { viewModel.load(orderId) }
+    LaunchedEffect(orderId) { viewModel.load(orderId, onPaid) }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.setPollActive(true) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.setPollActive(false) }
 
     when {
         state.isLoading -> LoadingView()
-        state.error != null && state.order == null -> ErrorView(message = state.error!!, onRetry = { viewModel.load(orderId) })
+        state.error != null && state.order == null -> ErrorView(message = state.error!!, onRetry = { viewModel.load(orderId, onPaid) })
         state.payFailed -> PaymentFailedContent(
             state = state,
             onTryAgain = { viewModel.tryAgain(orderId, onPaid) },

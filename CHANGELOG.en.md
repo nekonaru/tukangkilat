@@ -4,6 +4,21 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.12.0] - 2026-12-09
+
+### Added
+
+- **Pending payment restore.** Reopening the payment screen continues the transfer, QR and countdown.
+
+### Changed
+
+- **Background polling.** Chat, payment and searching polling pause while the app is in the background.
+
+### Fixed
+
+- **Idempotent payment.** Tapping pay twice returns the same payment, and an expired attempt is replaced.
+- **Home active order.** Cached orders use the same priority as fresh ones.
+
 ## [8.11.0] - 2026-12-08
 
 ### Fixed
@@ -788,6 +803,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Demo data**: seeded services (Perbaikan Listrik, Pipa Bocor, Servis AC), slots (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, demo accounts for admin, consumer, and two technicians.
 - **Verification**: backend integration tests covering auth, RBAC, full order lifecycle, payment simulator, cancellation rules, and access isolation; shared module state machine tests; Android debug build in CI; gitleaks secret scan.
 
+[8.12.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.12.0
 [8.11.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.11.0
 [8.10.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.10.0
 [8.9.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.9.0

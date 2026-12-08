@@ -4,6 +4,21 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.12.0] - 2026-12-09
+
+### Ditambahkan
+
+- **Pemulihan pembayaran tertunda.** Membuka lagi layar pembayaran melanjutkan transfer, QR, dan hitung mundur.
+
+### Diubah
+
+- **Polling di latar belakang.** Polling chat, pembayaran, dan pencarian berhenti saat aplikasi di latar belakang.
+
+### Diperbaiki
+
+- **Pembayaran idempoten.** Menekan bayar dua kali mengembalikan pembayaran yang sama, dan percobaan kedaluwarsa diganti.
+- **Pesanan aktif di beranda.** Pesanan cache memakai prioritas yang sama dengan data baru.
+
 ## [8.11.0] - 2026-12-08
 
 ### Diperbaiki
@@ -788,6 +803,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan p
 - **Data demo**: layanan (Perbaikan Listrik, Pipa Bocor, Servis AC), slot (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, akun demo untuk admin, konsumen, dan dua teknisi.
 - **Verifikasi**: tes integrasi backend mencakup autentikasi, RBAC, siklus pesanan lengkap, simulator pembayaran, aturan pembatalan, dan isolasi akses; tes unit state machine; build debug Android di CI; scan rahasia gitleaks.
 
+[8.12.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.12.0
 [8.11.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.11.0
 [8.10.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.10.0
 [8.9.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.9.0
