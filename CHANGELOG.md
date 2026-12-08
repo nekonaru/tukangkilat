@@ -4,6 +4,12 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.13.0] - 2026-12-09
+
+### Diubah
+
+- **Request lebih cepat.** Token sesi yang sudah didekripsi disimpan di memori, jadi setiap request HTTP dan pemuatan gambar tidak lagi melakukan dekripsi Keystore.
+
 ## [8.12.0] - 2026-12-09
 
 ### Ditambahkan
@@ -803,6 +809,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan p
 - **Data demo**: layanan (Perbaikan Listrik, Pipa Bocor, Servis AC), slot (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, akun demo untuk admin, konsumen, dan dua teknisi.
 - **Verifikasi**: tes integrasi backend mencakup autentikasi, RBAC, siklus pesanan lengkap, simulator pembayaran, aturan pembatalan, dan isolasi akses; tes unit state machine; build debug Android di CI; scan rahasia gitleaks.
 
+[8.13.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.13.0
 [8.12.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.12.0
 [8.11.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.11.0
 [8.10.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.10.0

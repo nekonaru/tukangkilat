@@ -16,6 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -99,6 +100,25 @@ class SessionManager @Inject constructor(
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    /** Decrypted tokens stay in memory; Keystore crypto per request was the cost. */
+    private data class CachedTokens(val access: String?, val refresh: String?)
+
+    private val cachedTokens = java.util.concurrent.atomic.AtomicReference<CachedTokens?>(null)
+
+    init {
+        scope.launch {
+            context.sessionDataStore.data.collect { prefs -> cachedTokens.set(decodeTokens(prefs)) }
+        }
+    }
+
+    private fun decodeTokens(prefs: androidx.datastore.preferences.core.Preferences) = CachedTokens(
+        prefs[KEY_ACCESS]?.let { runCatching { TokenCipher.decrypt(it) }.getOrNull() },
+        prefs[KEY_REFRESH]?.let { runCatching { TokenCipher.decrypt(it) }.getOrNull() }
+    )
+
+    private suspend fun tokens(): CachedTokens =
+        cachedTokens.get() ?: decodeTokens(context.sessionDataStore.data.first()).also { cachedTokens.set(it) }
+
     val session: Flow<SessionState> = context.sessionDataStore.data.map { prefs ->
         val rawRefresh = prefs[KEY_REFRESH]?.let { TokenCipher.decrypt(it) }
         if (rawRefresh.isNullOrEmpty()) {
@@ -119,16 +139,15 @@ class SessionManager @Inject constructor(
             prefs[KEY_USER] = json.encodeToString(user)
             prefs[KEY_VERSION] = 1
         }
+        cachedTokens.set(CachedTokens(accessToken, refreshToken))
     }
 
-    suspend fun accessToken(): String? = session.first().accessToken
+    suspend fun accessToken(): String? = tokens().access
 
     /** Read only the encrypted access token; interceptors need no user/role parsing. */
-    suspend fun accessTokenSnapshot(): String? =
-        context.sessionDataStore.data.first()[KEY_ACCESS]?.let { TokenCipher.decrypt(it) }
+    suspend fun accessTokenSnapshot(): String? = tokens().access
 
-    suspend fun refreshToken(): String? =
-        context.sessionDataStore.data.first()[KEY_REFRESH]?.let { TokenCipher.decrypt(it) }
+    suspend fun refreshToken(): String? = tokens().refresh
 
     /** Replace tokens without touching role/user (after a silent refresh). */
     suspend fun updateTokens(accessToken: String, refreshToken: String) {
@@ -136,16 +155,19 @@ class SessionManager @Inject constructor(
             prefs[KEY_ACCESS] = TokenCipher.encrypt(accessToken)
             prefs[KEY_REFRESH] = TokenCipher.encrypt(refreshToken)
         }
+        cachedTokens.set(CachedTokens(accessToken, refreshToken))
     }
 
     suspend fun logout() {
         scope.launch {
             context.sessionDataStore.edit { it.clear() }
         }.join()
+        cachedTokens.set(CachedTokens(null, null))
     }
 
     /** Clear the in-memory DataStore cache as well, used after a database import. */
     suspend fun clear() {
         context.sessionDataStore.edit { it.clear() }
+        cachedTokens.set(CachedTokens(null, null))
     }
 }
