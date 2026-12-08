@@ -118,15 +118,20 @@ class DirectChatViewModel @Inject constructor(
 
     fun setPeer(peerId: Long) { currentPeer = peerId }
 
+    private var typingJob: kotlinx.coroutines.Job? = null
+
     init {
         viewModelScope.launch {
             wsManager.events.collect { event ->
                 if (event.type == WsEventType.CHAT_TYPING || event.type == WsEventType.CHAT_SILENT ||
                     event.type == WsEventType.CHAT_MESSAGE) {
-                    _state.value = _state.value.copy(typing = true)
-                    kotlinx.coroutines.delay(1500)
-                    _state.value = _state.value.copy(typing = false)
-                    if (currentPeer > 0) load(currentPeer, technicianSideValue)
+                    typingJob?.cancel()
+                    typingJob = viewModelScope.launch {
+                        _state.value = _state.value.copy(typing = true)
+                        kotlinx.coroutines.delay(1500)
+                        _state.value = _state.value.copy(typing = false)
+                        if (currentPeer > 0) load(currentPeer, technicianSideValue)
+                    }
                 }
             }
         }
@@ -366,28 +371,35 @@ fun DirectChatScreen(
                         val mine = message.senderId == state.myUserId
                         ChatBubble(
                             text = message.body,
-                            time = message.createdAt.takeLast(8).take(5),
+                            time = chatTime(message.createdAt),
                             mine = mine
                         )
                         if (!message.photoUrl.isNullOrBlank()) {
-                            androidx.compose.foundation.Image(
-                                painter = coil.compose.rememberAsyncImagePainter(
-                                    coil.request.ImageRequest.Builder(LocalContext.current)
-                                        .data(id.tukangkilat.app.BuildConfig.BASE_URL + message.photoUrl)
-                                        .crossfade(true)
-                                        .build()
-                                ),
-                                contentDescription = "Foto dari chat",
-                                modifier = Modifier
-                                    .size(180.dp)
-                                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
-                                    .clickable(enabled = mine) { deleteTarget = message }
-                            )
-                            Text(
-                                if (mine) "Ketuk foto untuk menghapus" else "Foto",
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 11.sp
-                            )
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start
+                            ) {
+                                Column(horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
+                                    androidx.compose.foundation.Image(
+                                        painter = coil.compose.rememberAsyncImagePainter(
+                                            coil.request.ImageRequest.Builder(LocalContext.current)
+                                                .data(id.tukangkilat.app.BuildConfig.BASE_URL + message.photoUrl)
+                                                .crossfade(true)
+                                                .build()
+                                        ),
+                                        contentDescription = "Foto dari chat",
+                                        modifier = Modifier
+                                            .size(180.dp)
+                                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                                            .clickable(enabled = mine) { deleteTarget = message }
+                                    )
+                                    Text(
+                                        if (mine) "Ketuk foto untuk menghapus" else "Foto",
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontSize = 11.sp
+                                    )
+                                }
+                            }
                         }
                         TextButton(onClick = { viewModel.togglePin(message.id, message.pinned) }) {
                             Text(if (message.pinned) "Lepaskan sematan" else "Sematkan")
@@ -535,3 +547,9 @@ fun DirectChatScreen(
         )
     }
 }
+
+/** ISO instant to HH:mm; falls back to the raw prefix when parsing fails. */
+internal fun chatTime(iso: String): String = runCatching {
+    java.time.OffsetDateTime.parse(iso)
+        .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+}.getOrDefault(iso.take(5))
