@@ -182,7 +182,7 @@ fun TechFinishScreen(
                     .verticalScroll(rememberScrollState())
             ) {
                 ScreenHeader("Selesaikan pekerjaan", onBack = onBack)
-                Column(modifier = Modifier.padding(horizontal = 18.dp)) {
+                Column(modifier = Modifier.padding(horizontal = TKSpacing.Screen)) {
                     Text(order.serviceName, color = TKColor.White, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
                     Text(order.code, color = TKColor.Mist, fontSize = 12.sp)
                     Spacer(Modifier.height(TKSpacing.Sm))

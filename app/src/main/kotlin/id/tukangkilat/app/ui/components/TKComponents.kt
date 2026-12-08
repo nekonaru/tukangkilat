@@ -204,7 +204,7 @@ fun ModeTukangChip(modifier: Modifier = Modifier) {
             .background(MaterialTheme.colorScheme.primary)
             .padding(horizontal = TKSpacing.Xs, vertical = 3.dp)
     ) {
-        Text("MODE TUKANG", color = MaterialTheme.colorScheme.onPrimary, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.8.sp)
+        Text("MODE TUKANG", color = MaterialTheme.colorScheme.onPrimary, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.8.sp)
     }
 }
 

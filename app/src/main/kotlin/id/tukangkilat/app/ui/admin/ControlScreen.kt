@@ -260,7 +260,7 @@ fun ControlScreen(onBack: () -> Unit, viewModel: ControlViewModel = hiltViewMode
                     items(state.messageReports, key = { it.id }) { report ->
                         Column(Modifier.padding(vertical = TKSpacing.Xs)) {
                             Text("Laporan #${report.id} · ${report.reporterName} · ${report.status}")
-                            Text("Pesan: ${report.messageBody}", style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                            Text("Pesan: ${report.messageBody}", style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                             Text("Alasan: ${report.reason}", style = MaterialTheme.typography.bodySmall)
                             Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(TKSpacing.Xs)) {
                                 TKButton("Sembunyikan pesan", { viewModel.resolveReport(report.id, true) }, variant = TKButtonVariant.Tonal)

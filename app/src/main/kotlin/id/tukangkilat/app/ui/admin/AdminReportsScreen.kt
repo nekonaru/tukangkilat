@@ -190,7 +190,7 @@ private fun ReportCard(
                 Text(
                     report.status.name.replace('_', ' '),
                     color = if (report.status == IssueStatus.TERBUKA) TKColor.Orange else TKColor.GreenDeep,
-                    fontSize = 10.sp,
+                    fontSize = 11.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -220,14 +220,14 @@ private fun ReportCard(
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(
                     onClick = onClose,
-                    modifier = Modifier.weight(1f).height(44.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     shape = TKShape.Media,
                     border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.InkLine),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.Ink)
                 ) { Text("Tutup", fontWeight = FontWeight.Bold) }
                 Button(
                     onClick = onRevisit,
-                    modifier = Modifier.weight(1.5f).height(44.dp),
+                    modifier = Modifier.weight(1.5f).heightIn(min = 48.dp),
                     shape = TKShape.Media,
                     colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange, contentColor = TKColor.OnAccent)
                 ) { Text("Jadwalkan kunjungan ulang", fontWeight = FontWeight.Bold) }

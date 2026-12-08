@@ -118,7 +118,7 @@ fun ConfirmScreen(
             ) {
                 ScreenHeader("Konfirmasi hasil", onBack = onBack)
                 Column(
-                    modifier = Modifier.padding(horizontal = 18.dp),
+                    modifier = Modifier.padding(horizontal = TKSpacing.Screen),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Spacer(Modifier.height(10.dp))

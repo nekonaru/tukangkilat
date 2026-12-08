@@ -214,14 +214,14 @@ private fun AdminOrderRow(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     onClick = onSimulateFail,
-                    modifier = Modifier.weight(1f).height(40.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     shape = RoundedCornerShape(10.dp),
                     border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.Red),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.Red)
                 ) { Text("Simulasikan gagal", fontSize = 12.sp) }
                 Button(
                     onClick = onSimulateSuccess,
-                    modifier = Modifier.weight(1f).height(40.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange, contentColor = TKColor.OnAccent)
                 ) { Text("Simulasikan berhasil", fontSize = 12.sp) }

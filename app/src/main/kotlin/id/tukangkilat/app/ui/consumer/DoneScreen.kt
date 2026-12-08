@@ -108,7 +108,7 @@ fun DoneScreen(
                     .verticalScroll(rememberScrollState())
             ) {
                 ScreenHeader("Pekerjaan selesai", onBack = onBack)
-                Column(modifier = Modifier.padding(horizontal = 18.dp)) {
+                Column(modifier = Modifier.padding(horizontal = TKSpacing.Screen)) {
                     // success banner
                     Column(
                         modifier = Modifier

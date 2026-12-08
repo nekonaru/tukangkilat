@@ -12,6 +12,7 @@ object TKSpacing {
     val Xxl = 48.dp
     val Xxxl = 64.dp
     val ScreenMargin = 16.dp
+    val Screen = 18.dp
     val MinTouch = 48.dp
 }
 

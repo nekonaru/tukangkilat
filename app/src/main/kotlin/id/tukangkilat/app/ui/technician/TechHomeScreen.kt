@@ -242,7 +242,7 @@ fun TechHomeScreen(
                 ) {
                     // header with Mode Tukang label
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = TKSpacing.Screen, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text("TukangKilat", color = TKColor.White, fontWeight = FontWeight.ExtraBold, fontSize = 19.sp)
@@ -254,7 +254,7 @@ fun TechHomeScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 18.dp)
+                            .padding(horizontal = TKSpacing.Screen)
                             .clip(RoundedCornerShape(14.dp))
                             .background(if (state.profile?.isOnline == true) TKColor.OrangeSoft else TKColor.InkSoft)
                             .padding(14.dp),
@@ -306,7 +306,7 @@ fun TechHomeScreen(
                     }
                     Spacer(Modifier.height(TKSpacing.Sm))
 
-                    LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
+                    LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = TKSpacing.Screen)) {
                         item {
                             SectionLabel("Ringkasan hari ini")
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -396,7 +396,7 @@ private fun ActiveJobCard(order: OrderSummaryDto, onClick: () -> Unit) {
             onClick = onClick,
             colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange, contentColor = TKColor.OnAccent),
             shape = RoundedCornerShape(10.dp),
-            modifier = Modifier.align(Alignment.End).height(40.dp)
+            modifier = Modifier.align(Alignment.End).heightIn(min = 48.dp)
         ) {
             Text("Buka pekerjaan", fontWeight = FontWeight.Bold)
         }

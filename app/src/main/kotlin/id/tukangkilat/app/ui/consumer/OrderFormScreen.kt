@@ -326,7 +326,7 @@ fun OrderFormScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp)
+                .padding(horizontal = TKSpacing.Screen)
         ) {
             state.blockingOrder?.let { blocked ->
                 Column(
@@ -731,7 +731,7 @@ private fun AddressPickerDialog(
                             Spacer(Modifier.width(TKSpacing.Xs))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(address.label, color = TKColor.White, fontWeight = FontWeight.Medium, fontSize = 13.sp)
-                                Text(address.fullAddress, color = TKColor.Mist, fontSize = 12.sp, maxLines = 2)
+                                Text(address.fullAddress, color = TKColor.Mist, fontSize = 12.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                             }
                         }
                     }

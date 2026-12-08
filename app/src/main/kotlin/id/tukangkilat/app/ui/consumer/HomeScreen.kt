@@ -195,7 +195,7 @@ fun HomeScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(TKColor.Ink)
-                    .padding(horizontal = 18.dp)
+                    .padding(horizontal = TKSpacing.Screen)
                     .tkScreenEnter()
             ) {
                 item {

@@ -186,7 +186,7 @@ fun TechJobScreen(
                         }
                     }
 
-                    Column(modifier = Modifier.padding(horizontal = 18.dp)) {
+                    Column(modifier = Modifier.padding(horizontal = TKSpacing.Screen)) {
                         // consumer info
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             AvatarCircle(order.addressLabel.ifBlank { "Konsumen" }, size = 48)
@@ -234,7 +234,7 @@ fun TechJobScreen(
                                 val uri = "geo:${order.addressLat},${order.addressLng}?q=${order.addressLat},${order.addressLng}(${Uri.encode(order.addressFull)})".toUri()
                                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
                             },
-                            modifier = Modifier.fillMaxWidth().height(46.dp),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                             shape = TKShape.Media,
                             border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.InkLine),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.Ink)

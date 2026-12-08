@@ -274,7 +274,7 @@ private fun ChatBubble(message: MessageDto, mine: Boolean) {
                 .padding(10.dp)
         ) {
             if (!mine) {
-                Text(message.senderName, color = TKColor.CreamText, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                Text(message.senderName, color = TKColor.CreamText, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(2.dp))
             }
             message.photoUrl?.let { path ->
@@ -294,7 +294,7 @@ private fun ChatBubble(message: MessageDto, mine: Boolean) {
             Text(
                 formatTime(message.createdAt),
                 color = if (mine) TKColor.White.copy(alpha = 0.8f) else TKColor.CreamText,
-                fontSize = 10.sp
+                fontSize = 11.sp
             )
         }
     }

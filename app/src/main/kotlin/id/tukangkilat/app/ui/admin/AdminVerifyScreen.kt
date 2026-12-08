@@ -206,14 +206,14 @@ private fun VerificationCard(
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedButton(
                 onClick = onReject,
-                modifier = Modifier.weight(1f).height(46.dp),
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 shape = TKShape.Media,
                 border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.Red),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.Red)
             ) { Text("Tolak", fontWeight = FontWeight.Bold) }
             Button(
                 onClick = onApprove,
-                modifier = Modifier.weight(1f).height(46.dp),
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 shape = TKShape.Media,
                 colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange, contentColor = TKColor.OnAccent)
             ) { Text("Setujui", fontWeight = FontWeight.Bold) }

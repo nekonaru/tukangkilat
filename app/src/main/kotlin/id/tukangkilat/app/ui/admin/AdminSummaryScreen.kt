@@ -245,7 +245,7 @@ fun AdminSummaryScreen(
                     .tkScreenEnter()
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = TKSpacing.Screen, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
@@ -257,7 +257,7 @@ fun AdminSummaryScreen(
                     }
                 }
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp),
+                    modifier = Modifier.fillMaxSize().padding(horizontal = TKSpacing.Screen),
                     contentPadding = PaddingValues(vertical = 10.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -295,7 +295,7 @@ fun AdminSummaryScreen(
                                         )
                                     }
                                     Spacer(Modifier.height(4.dp))
-                                    Text(label, color = TKColor.Mist, fontSize = 10.sp)
+                                    Text(label, color = TKColor.Mist, fontSize = 11.sp)
                                 }
                             }
                         }

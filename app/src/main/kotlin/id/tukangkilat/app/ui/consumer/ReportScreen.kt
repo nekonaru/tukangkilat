@@ -168,7 +168,7 @@ fun ReportScreen(
             .verticalScroll(rememberScrollState())
     ) {
         ScreenHeader("Lapor masalah", onBack = onBack)
-        Column(modifier = Modifier.padding(horizontal = 18.dp)) {
+        Column(modifier = Modifier.padding(horizontal = TKSpacing.Screen)) {
             state.order?.let { order ->
                 Text("Kami bantu sampai beres", color = TKColor.White, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
                 Spacer(Modifier.height(6.dp))
