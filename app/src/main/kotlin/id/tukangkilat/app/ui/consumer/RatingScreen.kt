@@ -224,7 +224,7 @@ private fun RatingForm(
     ) {
         ScreenHeader("Penilaian", onBack = onBack)
         Column(
-            modifier = Modifier.padding(horizontal = 18.dp),
+            modifier = Modifier.padding(horizontal = TKSpacing.Screen),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(Modifier.height(TKSpacing.Xs))
@@ -276,7 +276,7 @@ private fun RatingForm(
                             .background(if (selected) TKColor.Orange else TKColor.Card)
                             .border(1.dp, TKColor.Orange, RoundedCornerShape(20.dp))
                             .clickable { onToggleTag(tag) }
-                            .padding(horizontal = 18.dp, vertical = 9.dp)
+                            .padding(horizontal = TKSpacing.Screen, vertical = 9.dp)
                     )
                 }
             }
@@ -348,7 +348,7 @@ internal fun ReceiptContent(order: OrderDto, onBack: () -> Unit, isFavorite: Boo
     ) {
         ScreenHeader("Pesanan selesai", onBack = onBack)
         Column(
-            modifier = Modifier.padding(horizontal = 18.dp),
+            modifier = Modifier.padding(horizontal = TKSpacing.Screen),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Column(
@@ -374,7 +374,7 @@ internal fun ReceiptContent(order: OrderDto, onBack: () -> Unit, isFavorite: Boo
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp
                 )
-                Text(order.addressFull, color = TKColor.CreamText, fontSize = 12.sp, maxLines = 2)
+                Text(order.addressFull, color = TKColor.CreamText, fontSize = 12.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 Spacer(Modifier.height(12.dp))
                 HorizontalDivider(color = TKColor.Mist.copy(alpha = 0.4f))
                 Spacer(Modifier.height(12.dp))

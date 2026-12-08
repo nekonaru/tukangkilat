@@ -542,7 +542,7 @@ private fun AddressDialog(
                                             .clip(RoundedCornerShape(4.dp))
                                             .background(TKColor.Orange)
                                             .padding(horizontal = 6.dp, vertical = 2.dp)
-                                    ) { Text("UTAMA", color = TKColor.White, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold) }
+                                    ) { Text("UTAMA", color = TKColor.White, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold) }
                                 }
                             }
                             Text(address.fullAddress, color = TKColor.Mist, fontSize = 12.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)

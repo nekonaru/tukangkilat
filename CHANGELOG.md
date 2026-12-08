@@ -4,6 +4,18 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.10.0] - 2026-12-08
+
+### Diubah
+
+- **Caption konsisten.** Tidak ada teks di bawah 11sp.
+- **Padding layar seragam.** Satu token `TKSpacing.Screen` menggantikan nilai 18dp yang tersebar.
+- **Tombol nyaman.** Tombol mentah yang kecil kini punya target sentuh 48dp.
+
+### Diperbaiki
+
+- **Teks panjang.** Label yang terpotong diakhiri ellipsis, bukan dipotong begitu saja.
+
 ## [8.9.0] - 2026-12-08
 
 ### Diubah
@@ -766,6 +778,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan p
 - **Data demo**: layanan (Perbaikan Listrik, Pipa Bocor, Servis AC), slot (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, akun demo untuk admin, konsumen, dan dua teknisi.
 - **Verifikasi**: tes integrasi backend mencakup autentikasi, RBAC, siklus pesanan lengkap, simulator pembayaran, aturan pembatalan, dan isolasi akses; tes unit state machine; build debug Android di CI; scan rahasia gitleaks.
 
+[8.10.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.10.0
 [8.9.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.9.0
 [8.8.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.8.0
 [8.7.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.7.0

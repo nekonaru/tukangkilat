@@ -338,7 +338,7 @@ fun OrderCard(
             }
             Spacer(Modifier.height(TKSpacing.Xs))
             Text("$date · $serviceName", style = MaterialTheme.typography.bodyMedium)
-            Text(detail, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 2)
+            Text(detail, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Spacer(Modifier.height(TKSpacing.Xs))
             Text(Format.rupiah(total), style = MaterialTheme.typography.titleSmall, color = scheme.primary)
         }
@@ -463,7 +463,7 @@ fun NotificationItem(title: String, body: String, time: String, unread: Boolean,
         Spacer(Modifier.width(TKSpacing.Sm))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall)
-            Text(body, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 2)
+            Text(body, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Text(time, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
         }
     }

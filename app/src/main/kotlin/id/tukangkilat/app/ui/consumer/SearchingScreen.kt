@@ -201,7 +201,7 @@ fun SearchingScreen(
         ScreenHeader("Pencarian teknisi", onBack = onBack)
 
         Column(
-            modifier = Modifier.padding(horizontal = 18.dp),
+            modifier = Modifier.padding(horizontal = TKSpacing.Screen),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(Modifier.height(14.dp))
@@ -229,7 +229,7 @@ fun SearchingScreen(
                         Spacer(Modifier.width(TKSpacing.Xs))
                         Column {
                             Text(order.serviceName, color = TKColor.Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                            Text(order.description, color = TKColor.CreamText, fontSize = 12.sp, maxLines = 2)
+                            Text(order.description, color = TKColor.CreamText, fontSize = 12.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         }
                     }
                     Spacer(Modifier.height(TKSpacing.Xs))

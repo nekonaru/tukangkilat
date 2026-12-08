@@ -82,7 +82,7 @@ fun TechnicianChatsScreen(onOpenChat: (Long) -> Unit, onBack: () -> Unit, viewMo
                             Column(Modifier.weight(1f)) {
                                 Text("Konsumen #${peer.peerId}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                 if (peer.lastMessage.isNotBlank()) {
-                                    Text(peer.lastMessage, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                                    Text(peer.lastMessage, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                 }
                             }
                             if (peer.unreadCount > 0) {

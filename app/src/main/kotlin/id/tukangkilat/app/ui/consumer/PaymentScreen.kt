@@ -337,7 +337,7 @@ private fun PaymentSelectContent(
                 .verticalScroll(rememberScrollState())
         ) {
             ScreenHeader("Pembayaran", onBack = onBack)
-            Column(modifier = Modifier.padding(horizontal = 18.dp)) {
+            Column(modifier = Modifier.padding(horizontal = TKSpacing.Screen)) {
                 // summary card
                 Column(
                     modifier = Modifier
@@ -348,7 +348,7 @@ private fun PaymentSelectContent(
                 ) {
                     Text(order.serviceName, color = TKColor.White, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
                     Spacer(Modifier.height(4.dp))
-                    Text(order.description, color = TKColor.White.copy(alpha = 0.9f), fontSize = 13.sp, maxLines = 2)
+                    Text(order.description, color = TKColor.White.copy(alpha = 0.9f), fontSize = 13.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     Spacer(Modifier.height(6.dp))
                     Text("${order.scheduledDate} · ${order.slotLabel}", color = TKColor.White.copy(alpha = 0.8f), fontSize = 12.sp)
                 }
@@ -519,7 +519,7 @@ private fun PaymentPendingContent(
     ) {
         ScreenHeader("Pembayaran", onBack = onBack)
         Column(
-            modifier = Modifier.padding(horizontal = 18.dp),
+            modifier = Modifier.padding(horizontal = TKSpacing.Screen),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(Modifier.height(18.dp))
@@ -649,7 +649,7 @@ private fun PaymentFailedContent(
     ) {
         ScreenHeader("Pembayaran", onBack = onBack)
         Column(
-            modifier = Modifier.padding(horizontal = 18.dp),
+            modifier = Modifier.padding(horizontal = TKSpacing.Screen),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(Modifier.height(24.dp))

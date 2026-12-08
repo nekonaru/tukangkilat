@@ -121,7 +121,7 @@ fun TechEarningsScreen(
                         .background(TKColor.Ink)
                 ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = TKSpacing.Screen, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text("Pendapatan", color = TKColor.White, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
@@ -134,7 +134,7 @@ fun TechEarningsScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 18.dp)
+                            .padding(horizontal = TKSpacing.Screen)
                             .clip(RoundedCornerShape(18.dp))
                             .background(TKColor.Orange)
                             .padding(18.dp)
@@ -158,11 +158,11 @@ fun TechEarningsScreen(
                     }
                     Spacer(Modifier.height(TKSpacing.Sm))
 
-                    SectionLabel("Riwayat pendapatan (komisi platform ${(earnings.commissionRate * 100).toInt()}%)", modifier = Modifier.padding(horizontal = 18.dp))
+                    SectionLabel("Riwayat pendapatan (komisi platform ${(earnings.commissionRate * 100).toInt()}%)", modifier = Modifier.padding(horizontal = TKSpacing.Screen))
                     Spacer(Modifier.height(4.dp))
 
                     LazyColumn(
-                        modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp),
+                        modifier = Modifier.fillMaxSize().padding(horizontal = TKSpacing.Screen),
                         contentPadding = PaddingValues(bottom = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {

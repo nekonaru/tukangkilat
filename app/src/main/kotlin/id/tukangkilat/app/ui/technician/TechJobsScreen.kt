@@ -290,7 +290,7 @@ private fun OfferCard(
             }
         }
         Spacer(Modifier.height(TKSpacing.Xs))
-        Text(offer.description, color = TKColor.CreamText, fontSize = 13.sp, maxLines = 3)
+        Text(offer.description, color = TKColor.CreamText, fontSize = 13.sp, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         Spacer(Modifier.height(10.dp))
         OfferRow(Icons.Filled.Place, "%.1f km dari lokasi kamu".format(offer.distanceKm))
         OfferRow(Icons.Filled.Schedule, "${offer.scheduledDate} · ${offer.slotLabel}")

@@ -116,7 +116,7 @@ fun ChatListScreen(
                             fontWeight = FontWeight.Bold
                         )
                         Text(proposal.serviceName, style = MaterialTheme.typography.bodySmall)
-                        Text(proposal.description, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                        Text(proposal.description, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         if (proposal.status == "MENUNGGU") {
                             Row(horizontalArrangement = Arrangement.spacedBy(TKSpacing.Xs)) {
                                 TKButton("Terima", { viewModel.acceptProposal(proposal.id) }, modifier = Modifier.weight(1f))

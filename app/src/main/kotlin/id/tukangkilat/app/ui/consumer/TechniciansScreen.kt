@@ -123,7 +123,7 @@ fun TechniciansScreen(
             .tkScreenEnter()
     ) {
         ScreenHeader("Cari Teknisi", onBack = onBack)
-        TextFieldDark(query, { query = it }, placeholder = "Cari nama atau keahlian", modifier = Modifier.padding(horizontal = 18.dp))
+        TextFieldDark(query, { query = it }, placeholder = "Cari nama atau keahlian", modifier = Modifier.padding(horizontal = TKSpacing.Screen))
         Spacer(Modifier.height(TKSpacing.Xs))
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp),
@@ -160,7 +160,7 @@ fun TechniciansScreen(
                 subtitle = "Coba kata kunci atau filter lain."
             )
             else -> LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp),
+                modifier = Modifier.fillMaxSize().padding(horizontal = TKSpacing.Screen),
                 contentPadding = PaddingValues(bottom = 24.dp)
             ) {
                 items(state.items, key = { it.id }) { item ->

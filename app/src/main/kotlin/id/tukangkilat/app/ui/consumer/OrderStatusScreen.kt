@@ -245,7 +245,7 @@ fun OrderStatusScreen(
                                     Text(
                                         if (order.paymentStatus == PaymentStatus.LUNAS) "Sudah dibayar" else "Belum dibayar",
                                         color = TKColor.White,
-                                        fontSize = 10.sp,
+                                        fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
@@ -347,7 +347,7 @@ fun OrderStatusScreen(
                                                 context.startActivity(Intent(Intent.ACTION_DIAL, "tel:$phone".toUri()))
                                             }
                                         },
-                                        modifier = Modifier.weight(1f).height(46.dp),
+                                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                                         shape = TKShape.Media,
                                         border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.Mist),
                                         colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.Ink)
@@ -359,7 +359,7 @@ fun OrderStatusScreen(
                                     }
                                     OutlinedButton(
                                         onClick = onOpenChat,
-                                        modifier = Modifier.weight(1f).height(46.dp),
+                                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                                         shape = TKShape.Media,
                                         border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.Mist),
                                         colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.Ink)

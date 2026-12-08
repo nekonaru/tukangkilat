@@ -80,7 +80,7 @@ fun NotificationsScreen(
     ) {
         ScreenHeader("Notifikasi", onBack = onBack)
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = TKSpacing.Screen),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             FilterChip(
@@ -103,7 +103,7 @@ fun NotificationsScreen(
             )
         } else {
             LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp),
+                modifier = Modifier.fillMaxSize().padding(horizontal = TKSpacing.Screen),
                 contentPadding = PaddingValues(vertical = 8.dp)
             ) {
                 items(announcements, key = { "a${it.id}" }) { announcement ->

@@ -162,7 +162,7 @@ fun TechAccountScreen(
                         .verticalScroll(rememberScrollState())
                 ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = TKSpacing.Screen, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text("Akun", color = TKColor.White, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
@@ -172,7 +172,7 @@ fun TechAccountScreen(
 
                     // profile header
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = TKSpacing.Screen),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         AvatarCircle(profile.fullName, size = 80)
@@ -311,7 +311,7 @@ private fun ReviewCard(review: id.tukangkilat.shared.ReviewDto) {
             Text(review.comment, color = TKColor.White, fontSize = 13.sp)
         }
         Spacer(Modifier.height(6.dp))
-        Text(review.createdAt.take(10), color = TKColor.Mist, fontSize = 10.sp)
+        Text(review.createdAt.take(10), color = TKColor.Mist, fontSize = 11.sp)
     }
 }
 
