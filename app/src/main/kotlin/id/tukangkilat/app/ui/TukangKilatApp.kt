@@ -139,19 +139,17 @@ fun TukangKilatApp(
     val lockUnlocked by lockViewModel.unlocked.collectAsStateWithLifecycle()
     val lockError by lockViewModel.error.collectAsStateWithLifecycle()
     val lockCheckFailed by lockViewModel.checkFailed.collectAsStateWithLifecycle()
-    var lockChecked by remember { mutableStateOf(false) }
     var pinInput by remember { mutableStateOf("") }
-    val lockUserId = session.fullName
-    LaunchedEffect(lockUserId, session.isLoggedIn, backendReady) {
-        if (session.isLoggedIn && backendReady) {
+    val lockUserId = session.userId
+    // Admin has no app lock; the trust endpoints only accept consumer and technician.
+    val lockApplies = session.isLoggedIn && session.role != null && session.role != Role.ADMIN
+    LaunchedEffect(lockUserId, lockApplies, backendReady) {
+        if (lockApplies && backendReady) {
             lockViewModel.reset()
-            lockChecked = false
             pinInput = ""
             lockViewModel.check()
-            lockChecked = true
         } else {
             lockViewModel.reset()
-            lockChecked = false
         }
     }
 
@@ -532,11 +530,28 @@ fun TukangKilatApp(
             composable(Routes.A_PROMO) { AdminPromoScreen(onBack = { navController.navigateUp() }) }
         }
     }
-    if (session.isLoggedIn && (lockCheckFailed || lockState?.enabled == true) && !lockUnlocked) {
+    if (lockApplies && lockCheckFailed && !lockUnlocked) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = {},
+            confirmButton = {
+                TextButton(onClick = { lockViewModel.check() }) { Text("Coba lagi") }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.logout() }) { Text("Keluar") }
+            },
+            title = { Text("Kunci aplikasi") },
+            text = {
+                Text("Tidak bisa memeriksa kunci aplikasi. Periksa koneksi lalu coba lagi.")
+            }
+        )
+    } else if (lockApplies && lockState?.enabled == true && !lockUnlocked) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = {},
             confirmButton = {
                 TextButton(onClick = { lockViewModel.verify(pinInput) }) { Text("Buka") }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.logout() }) { Text("Keluar") }
             },
             title = { Text("Kunci aplikasi") },
             text = {

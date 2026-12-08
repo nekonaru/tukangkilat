@@ -16,7 +16,8 @@ import javax.inject.Inject
 data class SessionUiState(
     val isLoggedIn: Boolean,
     val role: Role?,
-    val fullName: String?
+    val fullName: String?,
+    val userId: Long? = null
 )
 
 @HiltViewModel
@@ -36,7 +37,7 @@ class AppViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             sessionManager.session.collect { s ->
-                _session.value = SessionUiState(s.isLoggedIn, s.role, s.user?.fullName)
+                _session.value = SessionUiState(s.isLoggedIn, s.role, s.user?.fullName, s.user?.id)
             }
         }
     }
@@ -49,4 +50,7 @@ class AppViewModel @Inject constructor(
 
     fun startWs() = wsManager.start()
     fun stopWs() = wsManager.stop()
+
+    /** Leaves the app from the lock screen when the PIN is unknown. */
+    fun logout() = viewModelScope.launch { sessionManager.logout() }
 }
