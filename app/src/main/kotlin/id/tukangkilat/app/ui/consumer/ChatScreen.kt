@@ -1,5 +1,7 @@
 package id.tukangkilat.app.ui.consumer
 
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import id.tukangkilat.app.ui.theme.TKShape
 import id.tukangkilat.app.ui.theme.TKSpacing
 
@@ -70,6 +72,9 @@ class ChatViewModel @Inject constructor(
 
     private var pollJob: Job? = null
     private var wsJob: Job? = null
+    @Volatile private var pollActive = true
+
+    fun setPollActive(value: Boolean) { pollActive = value }
 
     fun load(orderId: Long, technicianSide: Boolean) {
         pollJob?.cancel()
@@ -91,7 +96,7 @@ class ChatViewModel @Inject constructor(
         pollJob = viewModelScope.launch {
             while (true) {
                 delay(5_000)
-                refresh(orderId, technicianSide)
+                if (pollActive) refresh(orderId, technicianSide)
             }
         }
     }
@@ -164,6 +169,8 @@ fun ChatScreen(
     ) { uri -> if (uri != null) viewModel.sendPhoto(chatContext, uri, orderId, technicianSide) }
 
     LaunchedEffect(orderId) { viewModel.load(orderId, technicianSide) }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.setPollActive(true) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.setPollActive(false) }
     val lastMessageId = state.messages.lastOrNull()?.id
     LaunchedEffect(lastMessageId) {
         if (lastMessageId != null) {

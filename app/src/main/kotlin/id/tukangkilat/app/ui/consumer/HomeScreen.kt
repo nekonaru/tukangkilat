@@ -119,7 +119,11 @@ class HomeViewModel @Inject constructor(
             try {
                 // cache first for instant render
                 val cached = orderRepository.cachedOrders()
-                val cachedActive = cached.firstOrNull { it.status in ACTIVE_ORDER_STATUSES }
+                val cachedActive = cached.firstOrNull {
+                    it.status in ACTIVE_ORDER_STATUSES &&
+                        it.status != OrderStatus.MENUNGGU_PEMBAYARAN &&
+                        it.status != OrderStatus.PEMBAYARAN_GAGAL
+                } ?: cached.firstOrNull { it.status in ACTIVE_ORDER_STATUSES }
                 if (cachedActive != null) {
                     _state.value = _state.value.copy(activeOrder = cachedActive)
                 }

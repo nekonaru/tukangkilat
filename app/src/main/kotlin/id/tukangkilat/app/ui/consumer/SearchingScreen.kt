@@ -103,6 +103,9 @@ class SearchingViewModel @Inject constructor(
     val state: StateFlow<SearchingUiState> = _state.asStateFlow()
     private var pollJob: kotlinx.coroutines.Job? = null
     private var wsJob: kotlinx.coroutines.Job? = null
+    @Volatile private var pollActive = true
+
+    fun setPollActive(value: Boolean) { pollActive = value }
     private val navigated = java.util.concurrent.atomic.AtomicBoolean(false)
     private fun found(onFound: () -> Unit) {
         if (navigated.compareAndSet(false, true)) onFound()
@@ -140,10 +143,11 @@ class SearchingViewModel @Inject constructor(
             }
         }
 
-        // polling fallback, 5 seconds
+        // polling fallback, 5 seconds, paused in the background
         pollJob = viewModelScope.launch {
             while (true) {
                 delay(5_000)
+                if (!pollActive) continue
                 val order = try { orderRepository.detail(orderId) } catch (e: Exception) { continue }
                 if (order.status == OrderStatus.TEKNISI_DITEMUKAN || order.status == OrderStatus.DIBATALKAN) {
                     found(onFound)
@@ -181,6 +185,8 @@ fun SearchingScreen(
     var showReschedule by remember { mutableStateOf(false) }
 
     LaunchedEffect(orderId) { viewModel.load(orderId, onFound) }
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_START) { viewModel.setPollActive(true) }
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) { viewModel.setPollActive(false) }
 
     val order = state.order
     val snackbarHostState = remember { SnackbarHostState() }

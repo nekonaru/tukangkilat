@@ -390,6 +390,9 @@ interface ApiService {
     @POST("/consumer/orders/{id}/pay")
     suspend fun pay(@Path("id") id: Long, @Body req: PayRequest): PayResponse
 
+    @GET("/consumer/orders/{id}/payment")
+    suspend fun pendingPayment(@Path("id") id: Long): PendingPaymentDto
+
     @POST("/consumer/orders/{id}/pay/confirm-demo")
     suspend fun confirmDemoPayment(@Path("id") id: Long): OrderDto
 
