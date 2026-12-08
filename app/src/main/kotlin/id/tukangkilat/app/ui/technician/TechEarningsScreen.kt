@@ -182,7 +182,14 @@ fun TechEarningsScreen(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text("Penarikan saldo", color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                        Text(w.createdAt.take(16), color = TKColor.Mist, fontSize = 11.sp)
+                                        Text(
+        runCatching {
+            java.time.OffsetDateTime.parse(w.createdAt)
+                .format(java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy HH:mm"))
+        }.getOrDefault(w.createdAt.take(16)),
+        color = TKColor.Mist,
+        fontSize = 11.sp
+    )
                                     }
                                     Text("-${Format.rupiah(w.amount)}", color = TKColor.AccentText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                 }

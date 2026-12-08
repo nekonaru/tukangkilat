@@ -141,7 +141,11 @@ class HomeViewModel @Inject constructor(
                     isLoading = false,
                     services = services,
                     primaryAddress = addresses.firstOrNull { it.isPrimary } ?: addresses.firstOrNull(),
-                    activeOrder = orders.firstOrNull { it.status in ACTIVE_ORDER_STATUSES }
+                    activeOrder = orders.firstOrNull {
+                        it.status in ACTIVE_ORDER_STATUSES &&
+                            it.status != OrderStatus.MENUNGGU_PEMBAYARAN &&
+                            it.status != OrderStatus.PEMBAYARAN_GAGAL
+                    } ?: orders.firstOrNull { it.status in ACTIVE_ORDER_STATUSES }
                 )
             } catch (e: Exception) {
                 _state.value = _state.value.copy(isLoading = false, error = e.cleanApiError())

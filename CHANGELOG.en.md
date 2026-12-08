@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.11.0] - 2026-12-08
+
+### Fixed
+
+- **Chat timestamps.** Direct messages show the hour and minute instead of a fragment of the ISO string.
+- **Own photo alignment.** A photo you send aligns to your side of the chat.
+- **Typing indicator.** Incoming events are no longer blocked while the indicator is shown.
+- **Home active order.** A running order is shown before an unpaid one.
+- **Withdrawal time.** Withdrawal history shows a readable date and time.
+
 ## [8.10.0] - 2026-12-08
 
 ### Changed
@@ -778,6 +788,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Demo data**: seeded services (Perbaikan Listrik, Pipa Bocor, Servis AC), slots (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, demo accounts for admin, consumer, and two technicians.
 - **Verification**: backend integration tests covering auth, RBAC, full order lifecycle, payment simulator, cancellation rules, and access isolation; shared module state machine tests; Android debug build in CI; gitleaks secret scan.
 
+[8.11.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.11.0
 [8.10.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.10.0
 [8.9.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.9.0
 [8.8.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.8.0
