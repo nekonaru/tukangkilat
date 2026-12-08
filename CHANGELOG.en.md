@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.9.0] - 2026-12-08
+
+### Changed
+
+- **Demo card removed.** The login screen no longer lists demo accounts.
+- **Password visibility.** Register screens can show or hide the password.
+
+### Fixed
+
+- **Admin app lock.** Admin no longer gets a PIN prompt, a failed lock check offers retry or logout, and the PIN dialog has a logout escape.
+
 ## [8.8.0] - 2026-12-08
 
 ### Changed
@@ -755,6 +766,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Demo data**: seeded services (Perbaikan Listrik, Pipa Bocor, Servis AC), slots (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, demo accounts for admin, consumer, and two technicians.
 - **Verification**: backend integration tests covering auth, RBAC, full order lifecycle, payment simulator, cancellation rules, and access isolation; shared module state machine tests; Android debug build in CI; gitleaks secret scan.
 
+[8.9.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.9.0
 [8.8.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.8.0
 [8.7.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.7.0
 [8.6.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.6.0

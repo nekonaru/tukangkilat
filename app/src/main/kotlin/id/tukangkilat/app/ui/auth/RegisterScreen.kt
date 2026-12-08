@@ -7,6 +7,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -123,19 +125,47 @@ fun RegisterScreen(
             Spacer(Modifier.height(12.dp))
             TextFieldDark(state.address, { v -> viewModel.onChange { copy(address = v) } }, placeholder = "Alamat awal (opsional)")
             Spacer(Modifier.height(12.dp))
-            TextFieldDark(
-                state.password,
-                { v -> viewModel.onChange { copy(password = v) } },
-                placeholder = "Password (min 8 karakter)",
-                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation()
-            )
+            var passwordVisible by remember { mutableStateOf(false) }
+            Box {
+                TextFieldDark(
+                    state.password,
+                    { v -> viewModel.onChange { copy(password = v) } },
+                    placeholder = "Password (min 8 karakter)",
+                    visualTransformation = if (passwordVisible) androidx.compose.ui.text.input.VisualTransformation.None
+                        else androidx.compose.ui.text.input.PasswordVisualTransformation()
+                )
+                IconButton(
+                    onClick = { passwordVisible = !passwordVisible },
+                    modifier = Modifier.align(Alignment.CenterEnd).padding(end = 10.dp)
+                ) {
+                    Icon(
+                        if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                        "Tampilkan password",
+                        tint = TKColor.Ink.copy(alpha = 0.6f)
+                    )
+                }
+            }
             Spacer(Modifier.height(12.dp))
-            TextFieldDark(
-                state.confirmPassword,
-                { v -> viewModel.onChange { copy(confirmPassword = v) } },
-                placeholder = "Ulangi password",
-                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation()
-            )
+            var confirmVisible by remember { mutableStateOf(false) }
+            Box {
+                TextFieldDark(
+                    state.confirmPassword,
+                    { v -> viewModel.onChange { copy(confirmPassword = v) } },
+                    placeholder = "Ulangi password",
+                    visualTransformation = if (confirmVisible) androidx.compose.ui.text.input.VisualTransformation.None
+                        else androidx.compose.ui.text.input.PasswordVisualTransformation()
+                )
+                IconButton(
+                    onClick = { confirmVisible = !confirmVisible },
+                    modifier = Modifier.align(Alignment.CenterEnd).padding(end = 10.dp)
+                ) {
+                    Icon(
+                        if (confirmVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                        "Tampilkan password",
+                        tint = TKColor.Ink.copy(alpha = 0.6f)
+                    )
+                }
+            }
             if (state.error != null) {
                 Spacer(Modifier.height(12.dp))
                 Text(state.error!!, color = TKColor.Red, fontSize = 13.sp, fontWeight = FontWeight.Medium)

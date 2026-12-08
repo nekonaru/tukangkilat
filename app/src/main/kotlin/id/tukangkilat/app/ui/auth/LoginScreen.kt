@@ -113,15 +113,6 @@ class LoginViewModel @Inject constructor(
     }
 }
 
-private data class DemoAccount(val label: String, val username: String, val password: String)
-
-private val DEMO_ACCOUNTS = listOf(
-    DemoAccount("Admin", "admin", "admin12345"),
-    DemoAccount("Konsumen", "rina", "rina12345"),
-    DemoAccount("Teknisi", "budi", "budi12345"),
-    DemoAccount("Teknisi 2", "sari", "sari12345")
-)
-
 @Composable
 fun LoginScreen(
     onLoggedIn: (Role) -> Unit,
@@ -232,49 +223,6 @@ fun LoginScreen(
                 enabled = !state.isLoading,
                 loading = state.isLoading
             )
-
-            Spacer(Modifier.height(18.dp))
-            var showDemo by remember { mutableStateOf(false) }
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(TKColor.Card)
-                    .clickable { showDemo = !showDemo }
-                    .padding(14.dp)
-            ) {
-                Text("Akun demo", color = TKColor.Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-                Text(
-                    if (showDemo) "Ketuk Isi pada akun yang ingin dipakai."
-                    else "Ketuk untuk lihat akun dan PIN demo.",
-                    color = TKColor.Mist,
-                    fontSize = 12.sp
-                )
-                if (showDemo) {
-                    Spacer(Modifier.height(8.dp))
-                    DEMO_ACCOUNTS.forEach { acc ->
-                        Row(
-                            Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(acc.label, color = TKColor.Orange, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                Text("${acc.username} / ${acc.password}", color = TKColor.Ink, fontSize = 13.sp)
-                            }
-                            TKTextButton("Isi", onClick = {
-                                viewModel.onUsername(acc.username)
-                                viewModel.onPassword(acc.password)
-                            })
-                        }
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        "PIN app lock demo: 1234 (aktifkan di Akun > Pusat kepercayaan).",
-                        color = TKColor.Mist,
-                        fontSize = 12.sp
-                    )
-                }
-            }
 
             Spacer(Modifier.height(18.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
