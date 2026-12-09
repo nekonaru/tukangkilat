@@ -475,7 +475,7 @@ fun OrderFormScreen(
                 )
             }
             LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(state.pendingUris) { uri ->
+                items(state.pendingUris, key = { it.toString() }) { uri ->
                     Box(modifier = Modifier.clickable { zoomModel = uri }) {
                         AsyncImage(
                             model = uri,
@@ -484,7 +484,7 @@ fun OrderFormScreen(
                         )
                     }
                 }
-                items(state.photos) { url ->
+                items(state.photos, key = { it }) { url ->
                     Box {
                         AsyncImage(
                             model = url.let { "${id.tukangkilat.app.BuildConfig.BASE_URL}$it" },

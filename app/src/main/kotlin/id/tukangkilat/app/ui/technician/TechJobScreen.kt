@@ -263,7 +263,7 @@ fun TechJobScreen(
                         if (problemPhotos.isNotEmpty()) {
                             SectionLabel("Foto masalah")
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                items(problemPhotos) { photo ->
+                                items(problemPhotos, key = { it.id }) { photo ->
                                     AsyncImage(
                                         model = BuildConfig.BASE_URL + photo.url,
                                         contentDescription = "Foto masalah",

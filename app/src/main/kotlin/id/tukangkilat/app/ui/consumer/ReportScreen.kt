@@ -229,7 +229,7 @@ fun ReportScreen(
             }
             Spacer(Modifier.height(TKSpacing.Xs))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(state.photos) { url ->
+                items(state.photos, key = { it }) { url ->
                     Box {
                         AsyncImage(
                             model = BuildConfig.BASE_URL + url,

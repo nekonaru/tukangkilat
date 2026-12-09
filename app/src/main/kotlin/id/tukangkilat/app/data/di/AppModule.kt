@@ -91,7 +91,7 @@ object AppModule {
             .connectTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
             .readTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
             .build()
-        return ImageLoader.Builder(context).okHttpClient { client }.build()
+        return ImageLoader.Builder(context).okHttpClient { client }.crossfade(true).build()
     }
 
     @Provides
@@ -112,8 +112,8 @@ object AppModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): TukangKilatDatabase =
         Room.databaseBuilder(context, TukangKilatDatabase::class.java, "tukangkilat.db")
-            .addMigrations(MIGRATION_3_4, MIGRATION_4_5)
-            // Version 3 has an explicit path (3 -> 4 -> 5); only older caches are rebuilt.
+            .addMigrations(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+            // Version 3 has an explicit path (3 -> 4 -> 5 -> 6); only older caches are rebuilt.
             .fallbackToDestructiveMigrationFrom(1, 2)
             .build()
 
@@ -128,6 +128,14 @@ object AppModule {
 
     @Provides
     fun provideNotificationDao(db: TukangKilatDatabase): NotificationDao = db.notificationDao()
+}
+
+/** Version 6 adds indexes used by the cache ordering queries. */
+private val MIGRATION_5_6 = object : androidx.room.migration.Migration(5, 6) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_cached_orders_createdAt ON cached_orders (createdAt)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_cached_notifications_createdAt ON cached_notifications (createdAt)")
+    }
 }
 
 /** Version 4 adds the persisted notification history without clearing favorites or orders. */

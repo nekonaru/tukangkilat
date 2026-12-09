@@ -419,7 +419,7 @@ private fun PaymentSelectContent(
                         horizontalArrangement = Arrangement.spacedBy(TKSpacing.Xs),
                         contentPadding = PaddingValues(vertical = TKSpacing.Xs)
                     ) {
-                        items(providers) { provider ->
+                        items(providers, key = { it.code }) { provider ->
                             ChoiceFilterChip(
                                 label = provider.name,
                                 selected = provider.code == state.selectedProvider,
