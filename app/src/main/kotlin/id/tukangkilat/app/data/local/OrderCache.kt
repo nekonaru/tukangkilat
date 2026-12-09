@@ -2,6 +2,7 @@ package id.tukangkilat.app.data.local
 
 import androidx.room.Dao
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
@@ -12,7 +13,7 @@ import id.tukangkilat.shared.OrderSummaryDto
 import id.tukangkilat.shared.PaymentStatus
 
 /** Lightweight cache of the caller's orders so Home and the Orders tab render instantly. */
-@Entity(tableName = "cached_orders")
+@Entity(tableName = "cached_orders", indices = [Index("createdAt")])
 data class CachedOrder(
     @PrimaryKey val id: Long,
     val code: String,
@@ -42,7 +43,7 @@ interface OrderDao {
         CachedOrder::class, CachedService::class, CachedAddress::class,
         FavoriteTechnician::class, CachedNotification::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = false
 )
 abstract class TukangKilatDatabase : RoomDatabase() {

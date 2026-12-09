@@ -2,13 +2,14 @@ package id.tukangkilat.app.data.local
 
 import androidx.room.Dao
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
 
 /** Persisted in-app notifications so the history survives process death. */
-@Entity(tableName = "cached_notifications")
+@Entity(tableName = "cached_notifications", indices = [Index("createdAt")])
 data class CachedNotification(
     @PrimaryKey val id: Long,
     val title: String,

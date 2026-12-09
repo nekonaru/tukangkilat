@@ -148,7 +148,7 @@ fun DoneScreen(
                     SectionLabel("Bukti hasil kerja")
                     Spacer(Modifier.height(4.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(proofPhotos) { photo ->
+                        items(proofPhotos, key = { it.id }) { photo ->
                             val url = BuildConfig.BASE_URL + photo.url
                             AsyncImage(
                                 model = ImageRequest.Builder(context).data(url).crossfade(true).build(),
