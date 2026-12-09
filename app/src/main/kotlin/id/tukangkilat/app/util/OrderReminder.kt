@@ -48,10 +48,16 @@ class ReminderReceiver : BroadcastReceiver() {
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL, "Pengingat pesanan", NotificationManager.IMPORTANCE_HIGH)
         )
+        val orderId = intent.getLongExtra("orderId", 0L)
+        val openIntent = Intent(context, MainActivity::class.java).apply {
+            action = "open_order_$orderId"
+            putExtra("orderId", orderId)
+            addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        }
         val open = PendingIntent.getActivity(
             context,
-            intent.getLongExtra("orderId", 0L).toInt(),
-            Intent(context, MainActivity::class.java),
+            orderId.toInt(),
+            openIntent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val notification = NotificationCompat.Builder(context, CHANNEL)

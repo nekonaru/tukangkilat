@@ -125,7 +125,9 @@ object Routes {
 
 @Composable
 fun TukangKilatApp(
-    viewModel: AppViewModel = hiltViewModel()
+    viewModel: AppViewModel = hiltViewModel(),
+    startOrderId: Long? = null,
+    onStartOrderConsumed: () -> Unit = {}
 ) {
     val session by viewModel.session.collectAsStateWithLifecycle()
     val backendReady by LocalBackend.ready.collectAsStateWithLifecycle()
@@ -134,6 +136,12 @@ fun TukangKilatApp(
     val usesEmbeddedBackend = listOf("127.0.0.1", "localhost", "10.0.2.2")
         .any { serverUrl.contains(it, ignoreCase = true) }
     val navController = rememberNavController()
+    LaunchedEffect(startOrderId, session.isLoggedIn) {
+        if (startOrderId != null && session.isLoggedIn) {
+            navController.navigate(Routes.status(startOrderId))
+            onStartOrderConsumed()
+        }
+    }
     val lockViewModel: id.tukangkilat.app.ui.consumer.AppLockViewModel = hiltViewModel()
     val lockState by lockViewModel.state.collectAsStateWithLifecycle()
     val lockUnlocked by lockViewModel.unlocked.collectAsStateWithLifecycle()
