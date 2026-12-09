@@ -38,6 +38,7 @@ import id.tukangkilat.app.data.repository.OrderRepository
 import id.tukangkilat.app.ui.components.*
 import id.tukangkilat.app.ui.map.MapMarker
 import id.tukangkilat.app.ui.map.OsmMap
+import id.tukangkilat.app.ui.components.rememberAppActive
 import id.tukangkilat.app.ui.theme.TKColor
 import id.tukangkilat.app.ui.util.cleanApiError
 import com.google.android.gms.location.LocationServices
@@ -135,10 +136,11 @@ fun TechJobScreen(
     LaunchedEffect(orderId) { viewModel.load(orderId) }
     // PRD T-07: live tracking uses a 5 second update cadence during DALAM_PERJALANAN.
     val inTransit = state.order?.status == OrderStatus.DALAM_PERJALANAN
+    val appActive = rememberAppActive()
     LaunchedEffect(inTransit) {
         if (inTransit) {
             while (isActive) {
-                viewModel.sendLocationNow(context)
+                if (appActive.value) viewModel.sendLocationNow(context)
                 delay(5_000)
             }
         }

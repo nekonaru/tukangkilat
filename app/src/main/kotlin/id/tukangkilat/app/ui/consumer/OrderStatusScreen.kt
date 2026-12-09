@@ -31,6 +31,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -86,6 +88,9 @@ class OrderStatusViewModel @Inject constructor(
     val state: StateFlow<StatusUiState> = _state.asStateFlow()
     private var pollJob: kotlinx.coroutines.Job? = null
     private var wsJob: kotlinx.coroutines.Job? = null
+    @Volatile private var pollActive = true
+
+    fun setPollActive(value: Boolean) { pollActive = value }
 
     fun load(orderId: Long) {
         pollJob?.cancel()
@@ -112,7 +117,7 @@ class OrderStatusViewModel @Inject constructor(
         pollJob = viewModelScope.launch {
             while (true) {
                 delay(6_000)
-                refreshSilently(orderId)
+                if (pollActive) refreshSilently(orderId)
             }
         }
     }
@@ -201,6 +206,8 @@ fun OrderStatusScreen(
     val context = LocalContext.current
 
     LaunchedEffect(orderId) { viewModel.load(orderId) }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.setPollActive(true) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.setPollActive(false) }
     LaunchedEffect(state.snackbar) {
         state.snackbar?.let {
             snackbarHostState.showSnackbar(it)
