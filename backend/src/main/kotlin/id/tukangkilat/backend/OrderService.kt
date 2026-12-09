@@ -461,6 +461,9 @@ object OrderService {
     fun pendingPayment(orderId: Long, consumerId: Long): PendingPaymentDto = transaction {
         val row = OrderQueries.loadOrderRow(orderId)
         if (row[OrdersTable.consumerId] != consumerId) throw ForbiddenException("Anda tidak punya akses ke pesanan ini")
+        if (OrderStatus.valueOf(row[OrdersTable.status]) != OrderStatus.MENUNGGU_PEMBAYARAN) {
+            return@transaction PendingPaymentDto()
+        }
         val payment = PaymentsTable.selectAll().where {
             (PaymentsTable.orderId eq orderId) and (PaymentsTable.status eq PaymentStatus.MENUNGGU.name)
         }.orderBy(PaymentsTable.id to SortOrder.DESC).firstOrNull()
@@ -603,6 +606,7 @@ object OrderService {
                     it[OrdersTable.paymentStatus] = PaymentStatus.KEMBALI.name
                     it[payoutStatus] = "DIKEMBALIKAN"
                 }
+                CoreWiringService.recordRefund(orderId, row[OrdersTable.total])
             }
             expireOffersForOrder(orderId)
             transitionInTx(orderId, OrderStatus.DIBATALKAN, null, OrderStateMachine.Actor.SYSTEM)
@@ -635,6 +639,7 @@ object OrderService {
                     it[OrdersTable.paymentStatus] = PaymentStatus.KEMBALI.name
                     it[payoutStatus] = "DIKEMBALIKAN"
                 }
+                CoreWiringService.recordRefund(orderId, row[OrdersTable.total])
             }
             expireOffersForOrder(orderId)
             transitionInTx(orderId, OrderStatus.DIBATALKAN, consumerId, OrderStateMachine.Actor.KONSUMEN)

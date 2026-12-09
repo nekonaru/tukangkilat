@@ -165,7 +165,7 @@ object NegotiationService {
             .singleOrNull() ?: throw NotFoundException("Alamat utama konsumen tidak ditemukan")
         val now = OffsetDateTime.now()
         val code = OrderService.generateOrderCodeForNegotiation()
-        OrdersTable.insert {
+        val orderId = OrdersTable.insert {
             it[OrdersTable.code] = code
             it[consumerId] = proposal[ProposalsTable.consumerId]
             it[technicianId] = proposal[ProposalsTable.technicianId]
@@ -180,10 +180,19 @@ object NegotiationService {
             it[discount] = 0L
             it[total] = proposal[ProposalsTable.price]
             it[paymentMethod] = PaymentMethod.TUNAI.name
-            it[paymentStatus] = PaymentStatus.LUNAS.name
+            it[paymentStatus] = PaymentStatus.BELUM_DIBAYAR.name
             it[createdAt] = now
             it[updatedAt] = now
         } get OrdersTable.id
+        PaymentsTable.insert {
+            it[PaymentsTable.orderId] = orderId
+            it[method] = PaymentMethod.TUNAI.name
+            it[amount] = proposal[ProposalsTable.price]
+            it[referenceNo] = null
+            it[status] = PaymentStatus.BELUM_DIBAYAR.name
+            it[createdAt] = now
+        }
+        orderId
     }
 
     private fun toDto(row: ResultRow): ProposalDto {

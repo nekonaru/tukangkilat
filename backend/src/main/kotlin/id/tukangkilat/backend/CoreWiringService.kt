@@ -127,14 +127,22 @@ object CoreWiringService {
         OrdersTable.update({ OrdersTable.id eq orderId }) { it[payoutStatus] = "DILEPAS" }
     }
 
-    /** Refund reverses the ledger and credits the consumer. */
+    /** Refund reverses the ledger, releases escrow and credits the consumer. Idempotent. */
     fun recordRefund(orderId: Long, amount: Long) = transaction {
         val reference = "REFUND:$orderId"
         if (LedgerEntriesTable.selectAll().where { LedgerEntriesTable.reference eq reference }.any()) return@transaction
         val order = OrderQueries.loadOrderRow(orderId)
-        ledger("REFUND", amount, 0, reference)
-        ledger("KAS", 0, amount, reference)
-        wallet(order[OrdersTable.consumerId], amount, "REFUND", reference)
+        val total = amount.coerceIn(0, order[OrdersTable.total])
+        ledger("REFUND", total, 0, reference)
+        ledger("KAS", 0, total, reference)
+        val escrowRef = "ESCROW_MASUK:ORDER:$orderId"
+        if (LedgerEntriesTable.selectAll().where { LedgerEntriesTable.reference eq escrowRef }.any()) {
+            val releaseRef = "REFUND_ESCROW:$orderId"
+            ledger("KEWAJIBAN", total, 0, releaseRef)
+            ledger("ESCROW", 0, total, releaseRef)
+        }
+        wallet(order[OrdersTable.consumerId], total, "REFUND", reference)
+        OrdersTable.update({ OrdersTable.id eq orderId }) { it[payoutStatus] = "DIKEMBALIKAN" }
     }
 
     /** Price-drop notification pushed to the notification center. */

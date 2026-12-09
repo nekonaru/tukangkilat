@@ -264,7 +264,8 @@ class OrderFormViewModel @Inject constructor(
                         scheduledDate = s.date,
                         slotId = -1,
                         customTime = s.customTime,
-                        photoUrls = s.photos
+                        photoUrls = s.photos,
+                        severity = s.severity
                     )
                 )
                 onDone(order.id)

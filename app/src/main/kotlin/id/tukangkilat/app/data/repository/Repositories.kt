@@ -115,6 +115,7 @@ class OrderRepository @Inject constructor(
     suspend fun reschedule(id: Long, date: String, slotId: Long) = api.reschedule(id, RescheduleRequest(date, slotId))
     suspend fun pendingPayment(id: Long) = api.pendingPayment(id)
     suspend fun confirmDemoPayment(id: Long) = api.confirmDemoPayment(id)
+    suspend fun signatures(id: Long) = api.signatures(id)
     suspend fun confirm(id: Long) = api.confirm(id)
     suspend fun report(id: Long, req: ReportOrderRequest) = api.report(id, req)
     suspend fun rate(id: Long, req: RatingRequest) = api.rate(id, req)

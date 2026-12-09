@@ -311,7 +311,9 @@ object EcosystemService {
                 }) { it[status] = PaymentStatus.KEMBALI.name }
                 OrdersTable.update({ OrdersTable.id eq orderId }) {
                     it[paymentStatus] = PaymentStatus.KEMBALI.name
+                    it[payoutStatus] = "DIKEMBALIKAN"
                 }
+                CoreWiringService.recordRefund(orderId, req.amount.coerceAtLeast(0))
             }
             DisputeDto(
                 row[DisputesTable.id], row[DisputesTable.reportId], row[DisputesTable.orderId],
