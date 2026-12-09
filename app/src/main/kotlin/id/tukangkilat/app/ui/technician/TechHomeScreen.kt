@@ -44,6 +44,7 @@ import id.tukangkilat.app.ui.components.AvatarCircle
 import id.tukangkilat.app.ui.components.ErrorView
 import id.tukangkilat.app.ui.components.LoadingView
 import id.tukangkilat.app.ui.components.EmptyView
+import id.tukangkilat.app.ui.components.rememberAppActive
 import id.tukangkilat.app.ui.theme.TKColor
 import id.tukangkilat.app.ui.theme.tukangKilatColors
 import id.tukangkilat.shared.Format
@@ -217,10 +218,11 @@ fun TechHomeScreen(
         state.snackbar?.let { snackbarHostState.showSnackbar(it); viewModel.clearSnackbar() }
     }
     // PRD T-03: while online, refresh the technician's location every 15 seconds.
+    val appActive = rememberAppActive()
     LaunchedEffect(state.profile?.isOnline) {
         if (state.profile?.isOnline == true) {
             while (isActive) {
-                viewModel.sendLocationNow(context)
+                if (appActive.value) viewModel.sendLocationNow(context)
                 delay(15_000)
             }
         }

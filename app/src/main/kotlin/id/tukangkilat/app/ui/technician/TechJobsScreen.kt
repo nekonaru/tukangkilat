@@ -35,6 +35,7 @@ import id.tukangkilat.app.ui.components.AvatarCircle
 import id.tukangkilat.app.ui.components.EmptyView
 import id.tukangkilat.app.ui.components.ModeTukangChip
 import id.tukangkilat.app.ui.components.ScreenHeader
+import id.tukangkilat.app.ui.components.rememberAppActive
 import id.tukangkilat.app.ui.theme.TKColor
 import id.tukangkilat.app.ui.util.cleanApiError
 import id.tukangkilat.shared.Format
@@ -218,10 +219,11 @@ private fun OffersTab(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         items(state.offers, key = { it.id }) { offer ->
+            val appActive = rememberAppActive()
             val nowLocal by produceState(initialValue = System.currentTimeMillis()) {
                 while (true) {
                     delay(1_000)
-                    value = System.currentTimeMillis()
+                    if (appActive.value) value = System.currentTimeMillis()
                 }
             }
             OfferCard(
