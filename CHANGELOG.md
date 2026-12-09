@@ -4,6 +4,14 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.17.0] - 2026-12-09
+
+### Diubah
+
+- **Beban diam lebih rendah.** Koneksi langsung menunggu sinyal tutup, bukan bangun tiap 500 ms.
+- **Daftar beranimasi.** Pesan chat dan kartu pesanan beranimasi saat item muncul atau hilang.
+- **Tarik untuk muat ulang.** Beranda bisa disegarkan dengan gestur tarik.
+
 ## [8.16.0] - 2026-12-09
 
 ### Diubah
@@ -829,6 +837,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan p
 - **Data demo**: layanan (Perbaikan Listrik, Pipa Bocor, Servis AC), slot (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, akun demo untuk admin, konsumen, dan dua teknisi.
 - **Verifikasi**: tes integrasi backend mencakup autentikasi, RBAC, siklus pesanan lengkap, simulator pembayaran, aturan pembatalan, dan isolasi akses; tes unit state machine; build debug Android di CI; scan rahasia gitleaks.
 
+[8.17.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.17.0
 [8.16.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.16.0
 [8.15.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.15.0
 [8.14.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.14.0

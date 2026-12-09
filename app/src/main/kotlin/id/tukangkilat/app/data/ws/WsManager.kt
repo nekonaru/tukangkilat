@@ -71,6 +71,7 @@ class WsManager @Inject constructor(
                     .url("${serverUrl.replace("http", "ws", ignoreCase = true)}/ws")
                     .header("Authorization", "Bearer $token")
                     .build()
+                val closed = kotlinx.coroutines.CompletableDeferred<Unit>()
                 val opened = try {
                     client.newWebSocket(request, object : WebSocketListener() {
                         override fun onOpen(webSocket: WebSocket, response: Response) {
@@ -90,21 +91,20 @@ class WsManager @Inject constructor(
 
                         override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
                             socket = null
+                            closed.complete(Unit)
                         }
 
                         override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                             socket = null
+                            closed.complete(Unit)
                         }
                     }).also { socket = it }
                 } catch (e: Exception) {
                     null
                 }
                 if (opened != null) {
-                    // stay until the socket dies, polling socket reference
-                    while (socket != null) {
-                        delay(500)
-                        if (!running) break
-                    }
+                    // stay until the socket dies or the manager stops
+                    closed.await()
                 }
                 delay(backoffMs)
                 backoffMs = (backoffMs * 2).coerceAtMost(30_000L)

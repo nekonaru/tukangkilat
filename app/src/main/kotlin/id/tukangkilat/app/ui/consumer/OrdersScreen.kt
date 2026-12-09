@@ -161,8 +161,10 @@ fun OrdersScreen(
                 contentPadding = PaddingValues(vertical = 12.dp)
             ) {
                 items(shown, key = { it.id }) { order ->
-                    OrderListCard(order = order, onClick = { onOpen(order.id, order.status) })
-                    Spacer(Modifier.height(10.dp))
+                    Column(Modifier.animateItem()) {
+                        OrderListCard(order = order, onClick = { onOpen(order.id, order.status) })
+                        Spacer(Modifier.height(10.dp))
+                    }
                 }
             }
         }

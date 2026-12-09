@@ -40,9 +40,6 @@ class AppViewModel @Inject constructor(
                 _session.value = SessionUiState(s.isLoggedIn, s.role, s.user?.fullName, s.user?.id)
             }
         }
-    }
-
-    init {
         viewModelScope.launch {
             serverConfig.serverUrl.collect { _serverUrl.value = it }
         }

@@ -199,6 +199,10 @@ fun HomeScreen(
         state.error != null && state.services.isEmpty() ->
             ErrorView(message = state.error!!, onRetry = { viewModel.refresh() })
         else -> {
+            androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+                isRefreshing = state.isLoading,
+                onRefresh = { viewModel.refresh() }
+            ) {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
@@ -340,6 +344,7 @@ fun HomeScreen(
                     }
                 }
                 item { Spacer(Modifier.height(24.dp)) }
+            }
             }
         }
     }
