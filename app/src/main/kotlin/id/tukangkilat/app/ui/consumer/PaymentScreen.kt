@@ -53,6 +53,7 @@ import id.tukangkilat.app.data.ws.WsManager
 import id.tukangkilat.app.ui.components.*
 import id.tukangkilat.app.ui.theme.TKColor
 import id.tukangkilat.app.ui.util.cleanApiError
+import id.tukangkilat.app.ui.util.prettyDateId
 import id.tukangkilat.app.ui.util.PaymentQr
 import id.tukangkilat.app.ui.util.QrisPayload
 import id.tukangkilat.shared.Format
@@ -370,7 +371,7 @@ private fun PaymentSelectContent(
                     Spacer(Modifier.height(4.dp))
                     Text(order.description, color = TKColor.White.copy(alpha = 0.9f), fontSize = 13.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     Spacer(Modifier.height(6.dp))
-                    Text("${order.scheduledDate} · ${order.slotLabel}", color = TKColor.White.copy(alpha = 0.8f), fontSize = 12.sp)
+                    Text("${prettyDateId(order.scheduledDate)} · ${order.slotLabel}", color = TKColor.White.copy(alpha = 0.8f), fontSize = 12.sp)
                 }
                 Spacer(Modifier.height(TKSpacing.Sm))
 

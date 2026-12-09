@@ -4,6 +4,16 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.20.0] - 2026-12-10
+
+### Diubah
+
+- **Tanggal konsisten.** Pembayaran dan struk menampilkan `dd MMM yyyy`, bukan tanggal ISO mentah.
+
+### Diperbaiki
+
+- **Judul struk jujur.** Struk yang muncul tepat setelah pembayaran menulis "Pembayaran berhasil"; hanya pesanan yang sudah selesai yang menulis "Pesanan selesai".
+
 ## [8.19.0] - 2026-12-09
 
 ### Diperbaiki
@@ -855,6 +865,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan p
 - **Data demo**: layanan (Perbaikan Listrik, Pipa Bocor, Servis AC), slot (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, akun demo untuk admin, konsumen, dan dua teknisi.
 - **Verifikasi**: tes integrasi backend mencakup autentikasi, RBAC, siklus pesanan lengkap, simulator pembayaran, aturan pembatalan, dan isolasi akses; tes unit state machine; build debug Android di CI; scan rahasia gitleaks.
 
+[8.20.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.20.0
 [8.19.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.19.0
 [8.18.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.18.0
 [8.17.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.17.0

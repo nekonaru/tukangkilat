@@ -42,6 +42,7 @@ import id.tukangkilat.app.data.repository.OrderRepository
 import id.tukangkilat.app.ui.components.*
 import id.tukangkilat.app.ui.theme.TKColor
 import id.tukangkilat.app.ui.util.cleanApiError
+import id.tukangkilat.app.ui.util.prettyDateId
 import id.tukangkilat.shared.Format
 import id.tukangkilat.shared.OrderDto
 import id.tukangkilat.shared.OrderStatus
@@ -346,7 +347,8 @@ internal fun ReceiptContent(order: OrderDto, onBack: () -> Unit, isFavorite: Boo
             .background(TKColor.Ink)
             .verticalScroll(rememberScrollState())
     ) {
-        ScreenHeader("Pesanan selesai", onBack = onBack)
+        val finished = order.status == OrderStatus.SELESAI
+        ScreenHeader(if (finished) "Pesanan selesai" else "Pembayaran berhasil", onBack = onBack)
         Column(
             modifier = Modifier.padding(horizontal = TKSpacing.Screen),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -360,10 +362,15 @@ internal fun ReceiptContent(order: OrderDto, onBack: () -> Unit, isFavorite: Boo
             ) {
                 Icon(Icons.Filled.CheckCircle, "Pilih", tint = TKColor.Green, modifier = Modifier.size(36.dp))
                 Spacer(Modifier.height(TKSpacing.Xs))
-                Text("Pesanan selesai", color = TKColor.GreenDeep, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                Text(
+                    if (finished) "Pesanan selesai" else "Pembayaran berhasil",
+                    color = TKColor.GreenDeep,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 17.sp
+                )
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    "Struk ${order.code} · ${order.scheduledDate}",
+                    "Struk ${order.code} · ${prettyDateId(order.scheduledDate)}",
                     color = TKColor.CreamText,
                     fontSize = 12.sp
                 )
