@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.17.0] - 2026-12-09
+
+### Changed
+
+- **Lower idle cost.** The live connection waits for its close signal instead of waking every 500 ms.
+- **Animated lists.** Chat messages and order cards animate when items appear or disappear.
+- **Pull to refresh.** The home screen can be refreshed with a pull gesture.
+
 ## [8.16.0] - 2026-12-09
 
 ### Changed
@@ -829,6 +837,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Demo data**: seeded services (Perbaikan Listrik, Pipa Bocor, Servis AC), slots (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, demo accounts for admin, consumer, and two technicians.
 - **Verification**: backend integration tests covering auth, RBAC, full order lifecycle, payment simulator, cancellation rules, and access isolation; shared module state machine tests; Android debug build in CI; gitleaks secret scan.
 
+[8.17.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.17.0
 [8.16.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.16.0
 [8.15.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.15.0
 [8.14.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.14.0

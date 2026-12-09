@@ -202,7 +202,7 @@ fun ChatScreen(
             ) {
                 items(state.messages, key = { it.id }) { message ->
                     val mine = message.senderId == state.myUserId
-                    ChatBubble(message = message, mine = mine)
+                    Box(Modifier.animateItem()) { ChatBubble(message = message, mine = mine) }
                 }
                 if (state.messages.isEmpty()) {
                     item {
