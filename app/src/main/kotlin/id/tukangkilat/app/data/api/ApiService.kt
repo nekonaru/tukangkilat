@@ -417,6 +417,9 @@ interface ApiService {
     @POST("/consumer/orders/{id}/messages")
     suspend fun sendMessage(@Path("id") id: Long, @Body req: SendMessageRequest): MessageDto
 
+    @GET("/orders/{id}/signatures")
+    suspend fun signatures(@Path("id") id: Long): List<SignatureDto>
+
     @POST("/orders/{id}/signature")
     suspend fun saveSignature(@Path("id") id: Long, @Body req: SignatureRequest): SignatureDto
 

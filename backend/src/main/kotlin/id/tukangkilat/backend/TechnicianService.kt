@@ -116,7 +116,8 @@ object TechnicianService {
         val lat = profile?.get(TechnicianProfilesTable.lastLat)
         val lng = profile?.get(TechnicianProfilesTable.lastLng)
         val distance = if (lat != null && lng != null) Geo.haversineKm(lat, lng, addressLat, addressLng) else 0.0
-        val payout = Pricing.technicianPayout(row[OrdersTable.serviceFee], row[OrdersTable.visitFee])
+        val commission = row[OrdersTable.serviceFee] * row[OrdersTable.commissionRate] / 100
+        val payout = row[OrdersTable.serviceFee] - commission + row[OrdersTable.visitFee]
         return OfferDto(
             id = row[JobOffersTable.id],
             orderId = orderId,

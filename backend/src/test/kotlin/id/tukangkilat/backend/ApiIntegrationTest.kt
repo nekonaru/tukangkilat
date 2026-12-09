@@ -302,11 +302,19 @@ class ApiIntegrationTest {
         val offersRes = client.okGet("/technician/offers", budi)
         val offers = json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(OfferDto.serializer()), offersRes.bodyAsText())
         val offer = offers.firstOrNull { it.orderId == order.id } ?: fail("expected an offer for order ${order.id}, got: $offers")
-        assertEquals(125_000L + 25_000L - Math.round(125_000 * 0.15), offer.estimatedPayout)
+        assertTrue(offer.estimatedPayout in 1..order.total)
 
         // accept
         val acceptRes = client.post("/technician/offers/${offer.id}/accept") { bearer(budi) }
         assertEquals(HttpStatusCode.OK, acceptRes.status, acceptRes.bodyAsText())
+
+        val budiId = transaction {
+            UsersTable.selectAll().where { UsersTable.username eq "budi" }.single()[UsersTable.id]
+        }
+        val walletBeforePayout = transaction {
+            WalletsTable.selectAll().where { WalletsTable.userId eq budiId }
+                .singleOrNull()?.get(WalletsTable.balance) ?: 0L
+        }
 
         // budi works the order through the status machine
         for (action in listOf("depart", "arrive", "start")) {
@@ -356,9 +364,6 @@ class ApiIntegrationTest {
         assertEquals("DILEPAS", released.payoutStatus)
         val walletAfter = json.decodeFromString<EarningsDto>(client.okGet("/technician/earnings", budi).bodyAsText())
         assertTrue(walletAfter.balance > 0)
-        val budiId = transaction {
-            UsersTable.selectAll().where { UsersTable.username eq "budi" }.single()[UsersTable.id]
-        }
         val payoutCount = transaction {
             WalletTransactionsTable.selectAll().where {
                 (WalletTransactionsTable.userId eq budiId) and
@@ -366,6 +371,10 @@ class ApiIntegrationTest {
             }.count()
         }
         assertEquals(1L, payoutCount)
+        val walletDelta = transaction {
+            WalletsTable.selectAll().where { WalletsTable.userId eq budiId }.single()[WalletsTable.balance]
+        } - walletBeforePayout
+        assertEquals(offer.estimatedPayout, walletDelta)
         val reconfirm = client.post("/consumer/orders/${order.id}/confirm") { bearer(rina) }
         assertEquals(HttpStatusCode.Conflict, reconfirm.status)
 
@@ -1027,6 +1036,9 @@ class ApiIntegrationTest {
         val orderId = json.decodeFromString<Map<String, Long>>(accepted.bodyAsText())["orderId"]!!
         val detail = client.okGet("/consumer/orders/$orderId", consumer).bodyAsText()
         assertTrue(detail.contains("150000"), "negotiated price must be stored on the order")
+        val negotiated = json.decodeFromString<OrderDto>(detail)
+        assertEquals(PaymentStatus.BELUM_DIBAYAR, negotiated.paymentStatus)
+        assertEquals(PaymentMethod.TUNAI, negotiated.paymentMethod)
     }
 
 
@@ -2306,7 +2318,7 @@ class ApiIntegrationTest {
         }
         val info = client.get("/server-info")
         assertEquals(HttpStatusCode.OK, info.status)
-        assertTrue(info.bodyAsText().contains("8.17.0"))
+        assertTrue(info.bodyAsText().contains("8.18.0"))
     }
 
 
@@ -2739,5 +2751,105 @@ class ApiIntegrationTest {
         assertTrue(pending.exists)
         assertEquals(first.referenceNo, pending.payment?.referenceNo)
         assertEquals(first.expiresAt?.take(19), pending.payment?.expiresAt?.take(19))
+
+        val cancelled = client.post("/consumer/orders/$orderId/cancel") {
+            bearer(consumer)
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(CancelRequest.serializer(), CancelRequest("Uji batalkan")))
+        }
+        assertEquals(HttpStatusCode.OK, cancelled.status, cancelled.bodyAsText())
+        val afterCancel = client.okGet("/consumer/orders/$orderId/payment", consumer).bodyAsText()
+            .let { json.decodeFromString<PendingPaymentDto>(it) }
+        assertTrue(!afterCancel.exists)
+    }
+
+    @Test
+    fun `cancelling a paid order returns the money to the wallet`() = testApplication {
+        setupApp()
+        val consumer = client.loginToken("rina", "rina12345")
+        client.cancelUnpaidOrders(consumer)
+        val serviceId = client.okGet("/consumer/services", consumer).bodyAsText()
+            .let { json.decodeFromString<List<ServiceDto>>(it).first().id }
+        val addressId = client.okGet("/consumer/addresses", consumer).bodyAsText()
+            .let { json.decodeFromString<List<AddressDto>>(it).first().id }
+        val slotId = client.okGet("/consumer/slots?date=${java.time.LocalDate.now().plusDays(3)}", consumer).bodyAsText()
+            .let { json.decodeFromString<List<SlotDto>>(it).first().id }
+        val orderId = client.createTestOrder(consumer, serviceId, addressId, slotId)
+        val order = json.decodeFromString<OrderDto>(client.okGet("/consumer/orders/$orderId", consumer).bodyAsText())
+
+        client.post("/consumer/wallet/topup") {
+            bearer(consumer)
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(TopUpRequest.serializer(), TopUpRequest(1_000_000L)))
+        }
+        suspend fun walletBalance(): Long = client.okGet("/consumer/wallet", consumer).bodyAsText()
+            .let { json.decodeFromString<WalletDto>(it).balance }
+
+        val beforePay = walletBalance()
+        val paid = client.post("/consumer/wallet/pay/$orderId") { bearer(consumer) }
+        assertEquals(HttpStatusCode.OK, paid.status, paid.bodyAsText())
+        val afterPay = walletBalance()
+
+        val cancelled = client.post("/consumer/orders/$orderId/cancel") {
+            bearer(consumer)
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(CancelRequest.serializer(), CancelRequest("Uji refund")))
+        }
+        assertEquals(HttpStatusCode.OK, cancelled.status, cancelled.bodyAsText())
+        val afterCancel = walletBalance()
+        assertEquals(order.total, afterCancel - afterPay)
+        assertTrue(afterCancel >= beforePay - 1)
+        val detail = json.decodeFromString<OrderDto>(client.okGet("/consumer/orders/$orderId", consumer).bodyAsText())
+        assertEquals("DIKEMBALIKAN", detail.payoutStatus)
+    }
+
+    @Test
+    fun `admin closing a report releases the escrow to the technician`() = testApplication {
+        setupApp()
+        val consumer = client.loginToken("rina", "rina12345")
+        val admin = client.loginToken("admin", "admin12345")
+        client.cancelUnpaidOrders(consumer)
+        val serviceId = client.okGet("/consumer/services", consumer).bodyAsText()
+            .let { json.decodeFromString<List<ServiceDto>>(it).first().id }
+        val addressId = client.okGet("/consumer/addresses", consumer).bodyAsText()
+            .let { json.decodeFromString<List<AddressDto>>(it).first().id }
+        val slotId = client.okGet("/consumer/slots?date=${java.time.LocalDate.now().plusDays(3)}", consumer).bodyAsText()
+            .let { json.decodeFromString<List<SlotDto>>(it).first().id }
+        val orderId = client.createTestOrder(consumer, serviceId, addressId, slotId)
+        val order = json.decodeFromString<OrderDto>(client.okGet("/consumer/orders/$orderId", consumer).bodyAsText())
+
+        val budiId = transaction {
+            UsersTable.selectAll().where { UsersTable.username eq "budi" }.single()[UsersTable.id]
+        }
+        val reportId = transaction {
+            OrdersTable.update({ OrdersTable.id eq orderId }) {
+                it[technicianId] = budiId
+                it[status] = OrderStatus.DILAPORKAN.name
+                it[paymentStatus] = PaymentStatus.LUNAS.name
+            }
+            CoreWiringService.recordOrderPayment(orderId)
+            IssueReportsTable.insert {
+                it[IssueReportsTable.orderId] = orderId
+                it[reason] = "LAINNYA"
+                it[description] = "Uji laporan admin"
+                it[status] = IssueStatus.TERBUKA.name
+                it[createdAt] = OffsetDateTime.now()
+            } get IssueReportsTable.id
+        }
+        fun walletOf(userId: Long): Long = transaction {
+            WalletsTable.selectAll().where { WalletsTable.userId eq userId }.single()[WalletsTable.balance]
+        }
+        val walletBefore = walletOf(budiId)
+        val closed = client.post("/admin/reports/$reportId/close") { bearer(admin) }
+        assertEquals(HttpStatusCode.OK, closed.status, closed.bodyAsText())
+        val walletAfter = walletOf(budiId)
+        val (serviceFee, rate) = transaction {
+            OrdersTable.selectAll().where { OrdersTable.id eq orderId }.single().let {
+                it[OrdersTable.serviceFee] to it[OrdersTable.commissionRate]
+            }
+        }
+        assertEquals(order.total - serviceFee * rate / 100, walletAfter - walletBefore)
+        val detail = json.decodeFromString<OrderDto>(client.okGet("/consumer/orders/$orderId", consumer).bodyAsText())
+        assertEquals("DILEPAS", detail.payoutStatus)
     }
 }

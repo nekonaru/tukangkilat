@@ -127,6 +127,7 @@ object AdminService {
         val order = OrderQueries.loadOrderRow(orderId)
         if (OrderStatus.valueOf(order[OrdersTable.status]) == OrderStatus.DILAPORKAN) {
             OrderService.transitionInTx(orderId, OrderStatus.SELESAI, null, OrderStateMachine.Actor.ADMIN)
+            CoreWiringService.releaseEscrow(orderId)
         }
         Unit
     }

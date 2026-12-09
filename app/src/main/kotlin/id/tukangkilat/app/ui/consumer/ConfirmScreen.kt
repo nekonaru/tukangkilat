@@ -62,7 +62,10 @@ class ConfirmViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val order = orderRepository.detail(orderId)
-                _state.value = ConfirmUiState(isLoading = false, order = order)
+                val signed = runCatching { orderRepository.signatures(orderId) }
+                    .getOrDefault(emptyList())
+                    .any { it.role == "KONSUMEN" }
+                _state.value = ConfirmUiState(isLoading = false, order = order, signatureSaved = signed)
             } catch (e: Exception) {
                 _state.value = ConfirmUiState(isLoading = false, error = e.cleanApiError())
             }
