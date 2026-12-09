@@ -127,7 +127,9 @@ object Routes {
 fun TukangKilatApp(
     viewModel: AppViewModel = hiltViewModel(),
     startOrderId: Long? = null,
-    onStartOrderConsumed: () -> Unit = {}
+    onStartOrderConsumed: () -> Unit = {},
+    startViewIntent: android.content.Intent? = null,
+    onStartViewIntentConsumed: () -> Unit = {}
 ) {
     val session by viewModel.session.collectAsStateWithLifecycle()
     val backendReady by LocalBackend.ready.collectAsStateWithLifecycle()
@@ -140,6 +142,13 @@ fun TukangKilatApp(
         if (startOrderId != null && session.isLoggedIn) {
             navController.navigate(Routes.status(startOrderId))
             onStartOrderConsumed()
+        }
+    }
+    LaunchedEffect(startViewIntent, session.isLoggedIn) {
+        val intent = startViewIntent
+        if (intent != null && session.isLoggedIn) {
+            navController.handleDeepLink(intent)
+            onStartViewIntentConsumed()
         }
     }
     val lockViewModel: id.tukangkilat.app.ui.consumer.AppLockViewModel = hiltViewModel()
