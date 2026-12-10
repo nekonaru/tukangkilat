@@ -136,7 +136,8 @@ object TechnicianService {
 
     suspend fun acceptOffer(userId: Long, offerId: Long): OrderDto {
         val orderId = transaction {
-            val offer = JobOffersTable.selectAll().where { JobOffersTable.id eq offerId }.singleOrNull()
+            val offer = JobOffersTable.selectAll().forUpdate(ForUpdateOption.ForUpdate)
+                .where { JobOffersTable.id eq offerId }.singleOrNull()
                 ?: throw NotFoundException("Tawaran tidak ditemukan")
             if (offer[JobOffersTable.technicianId] != userId) throw ForbiddenException("Tawaran ini bukan untuk Anda")
             if (offer[JobOffersTable.status] != OfferStatus.MENUNGGU.name) {
@@ -178,7 +179,8 @@ object TechnicianService {
 
     suspend fun rejectOffer(userId: Long, offerId: Long, req: RejectOfferRequest) {
         val orderId = transaction {
-            val offer = JobOffersTable.selectAll().where { JobOffersTable.id eq offerId }.singleOrNull()
+            val offer = JobOffersTable.selectAll().forUpdate(ForUpdateOption.ForUpdate)
+                .where { JobOffersTable.id eq offerId }.singleOrNull()
                 ?: throw NotFoundException("Tawaran tidak ditemukan")
             if (offer[JobOffersTable.technicianId] != userId) throw ForbiddenException("Tawaran ini bukan untuk Anda")
             if (offer[JobOffersTable.status] != OfferStatus.MENUNGGU.name) {

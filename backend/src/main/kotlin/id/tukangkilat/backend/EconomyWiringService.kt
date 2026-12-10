@@ -3,6 +3,7 @@ package id.tukangkilat.backend
 import id.tukangkilat.shared.*
 import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.transactions.transaction
+import org.jetbrains.exposed.sql.vendors.ForUpdateOption
 import java.time.OffsetDateTime
 
 /** v6.1: makes existing wallet, tip, referral and payout features operational. */
@@ -51,7 +52,8 @@ object EconomyWiringService {
             .where { (ReferralsTable.invitedUserId eq inviter) and (ReferralsTable.level eq 1) }
             .singleOrNull() ?: return@transaction 0
         val reward = basePoints / 2
-        val loyalty = LoyaltyTable.selectAll().where { LoyaltyTable.userId eq parent[ReferralsTable.consumerId] }.singleOrNull()
+        val loyalty = LoyaltyTable.selectAll().forUpdate(ForUpdateOption.ForUpdate)
+            .where { LoyaltyTable.userId eq parent[ReferralsTable.consumerId] }.singleOrNull()
         if (loyalty != null) {
             LoyaltyTable.update({ LoyaltyTable.userId eq parent[ReferralsTable.consumerId] }) {
                 it[points] = loyalty[LoyaltyTable.points] + reward

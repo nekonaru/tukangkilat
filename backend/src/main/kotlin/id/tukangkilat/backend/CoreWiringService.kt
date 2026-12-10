@@ -2,7 +2,9 @@ package id.tukangkilat.backend
 
 import id.tukangkilat.shared.*
 import org.jetbrains.exposed.sql.*
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.neq
 import org.jetbrains.exposed.sql.transactions.transaction
+import org.jetbrains.exposed.sql.vendors.ForUpdateOption
 import java.time.LocalDate
 import java.time.OffsetDateTime
 
@@ -77,10 +79,20 @@ object CoreWiringService {
         } get LedgerEntriesTable.id
     }
 
-    /** Wallet movement tied to a ledger entry. */
+    /** Locks the order row so escrow release and refund serialize against each other. Caller tx only. */
+    internal fun lockOrderRow(orderId: Long): ResultRow =
+        OrdersTable.selectAll().forUpdate(ForUpdateOption.ForUpdate)
+            .where { OrdersTable.id eq orderId }.singleOrNull()
+            ?: throw NotFoundException("Pesanan tidak ditemukan")
+
+    internal fun hasLedgerReference(reference: String): Boolean =
+        LedgerEntriesTable.selectAll().where { LedgerEntriesTable.reference eq reference }.any()
+
+    /** Wallet movement tied to a ledger entry. Locks the wallet row so concurrent moves cannot lose updates. */
     fun wallet(userId: Long, amount: Long, type: String, reference: String, ledgerRef: Long? = null) = transaction {
         EcosystemService.ensureWallet(userId)
-        val row = WalletsTable.selectAll().where { WalletsTable.userId eq userId }.single()
+        val row = WalletsTable.selectAll().forUpdate(ForUpdateOption.ForUpdate)
+            .where { WalletsTable.userId eq userId }.single()
         WalletsTable.update({ WalletsTable.userId eq userId }) {
             it[balance] = (row[WalletsTable.balance] + amount).coerceAtLeast(0)
             it[updatedAt] = OffsetDateTime.now()
@@ -98,23 +110,43 @@ object CoreWiringService {
     /** Money is received but held until the consumer validates the finished job. Idempotent. */
     fun recordOrderPayment(orderId: Long) = transaction {
         val reference = "ESCROW_MASUK:ORDER:$orderId"
-        if (LedgerEntriesTable.selectAll().where { LedgerEntriesTable.reference eq reference }.any()) return@transaction
-        val order = OrderQueries.loadOrderRow(orderId)
+        val order = lockOrderRow(orderId)
+        if (hasLedgerReference(reference)) return@transaction
+        if (order[OrdersTable.payoutStatus] != "DITAHAN") return@transaction
         val total = order[OrdersTable.total]
         ledger("ESCROW", total, 0, reference)
         ledger("KEWAJIBAN", 0, total, reference)
         OrdersTable.update({ OrdersTable.id eq orderId }) { it[payoutStatus] = "DITAHAN" }
     }
 
-    /** Releases held money to the technician wallet. Idempotent by order reference. */
+    /**
+     * Releases held money to the technician wallet. Idempotent and race-safe: the order row is
+     * locked, then payout_status is claimed with a compare-and-set from DITAHAN, so a concurrent
+     * release or refund cannot pay out twice. A refunded escrow is never released.
+     */
     fun releaseEscrow(orderId: Long) = transaction {
+        val order = lockOrderRow(orderId)
+        if (order[OrdersTable.payoutStatus] != "DITAHAN") return@transaction
+        val refunded = hasLedgerReference("REFUND:$orderId") || hasLedgerReference("REFUND_ESCROW:$orderId")
+        if (refunded) {
+            OrdersTable.update({
+                (OrdersTable.id eq orderId) and (OrdersTable.payoutStatus eq "DITAHAN")
+            }) { it[payoutStatus] = "DIKEMBALIKAN" }
+            return@transaction
+        }
         val reference = "ESCROW_LEPAS:ORDER:$orderId"
-        if (LedgerEntriesTable.selectAll().where { LedgerEntriesTable.reference eq reference }.any()) return@transaction
-        val order = OrderQueries.loadOrderRow(orderId)
+        if (hasLedgerReference(reference)) {
+            OrdersTable.update({
+                (OrdersTable.id eq orderId) and (OrdersTable.payoutStatus eq "DITAHAN")
+            }) { it[payoutStatus] = "DILEPAS" }
+            return@transaction
+        }
+        val claimed = OrdersTable.update({
+            (OrdersTable.id eq orderId) and (OrdersTable.payoutStatus eq "DITAHAN")
+        }) { it[payoutStatus] = "DILEPAS" }
+        if (claimed == 0) return@transaction
         val total = order[OrdersTable.total]
-        val held = LedgerEntriesTable.selectAll().where {
-            LedgerEntriesTable.reference eq "ESCROW_MASUK:ORDER:$orderId"
-        }.any()
+        val held = hasLedgerReference("ESCROW_MASUK:ORDER:$orderId")
         val technicianId = order[OrdersTable.technicianId]
         if (held && technicianId != null) {
             val commission = order[OrdersTable.serviceFee] * order[OrdersTable.commissionRate] / 100
@@ -124,25 +156,36 @@ object CoreWiringService {
             ledger("PENDAPATAN", 0, payout, reference)
             wallet(technicianId, payout, "PAYOUT_TUKANG", reference, null)
         }
-        OrdersTable.update({ OrdersTable.id eq orderId }) { it[payoutStatus] = "DILEPAS" }
     }
 
-    /** Refund reverses the ledger, releases escrow and credits the consumer. Idempotent. */
+    /**
+     * Refund reverses the ledger, releases escrow and credits the consumer. Idempotent.
+     * Refuses to run once the escrow has been released to the technician; the payout_status
+     * claim (not DILEPAS) plus the order row lock close the release-versus-refund race.
+     */
     fun recordRefund(orderId: Long, amount: Long) = transaction {
+        val order = lockOrderRow(orderId)
         val reference = "REFUND:$orderId"
-        if (LedgerEntriesTable.selectAll().where { LedgerEntriesTable.reference eq reference }.any()) return@transaction
-        val order = OrderQueries.loadOrderRow(orderId)
+        if (hasLedgerReference(reference)) return@transaction
+        if (order[OrdersTable.payoutStatus] == "DILEPAS" ||
+            hasLedgerReference("ESCROW_LEPAS:ORDER:$orderId")
+        ) {
+            throw ConflictException("Escrow sudah dilepas ke teknisi, refund tidak bisa diproses")
+        }
+        val claimed = OrdersTable.update({
+            (OrdersTable.id eq orderId) and (OrdersTable.payoutStatus neq "DILEPAS")
+        }) { it[payoutStatus] = "DIKEMBALIKAN" }
+        if (claimed == 0) throw ConflictException("Escrow sudah dilepas ke teknisi, refund tidak bisa diproses")
         val total = amount.coerceIn(0, order[OrdersTable.total])
         ledger("REFUND", total, 0, reference)
         ledger("KAS", 0, total, reference)
         val escrowRef = "ESCROW_MASUK:ORDER:$orderId"
-        if (LedgerEntriesTable.selectAll().where { LedgerEntriesTable.reference eq escrowRef }.any()) {
+        if (hasLedgerReference(escrowRef)) {
             val releaseRef = "REFUND_ESCROW:$orderId"
             ledger("KEWAJIBAN", total, 0, releaseRef)
             ledger("ESCROW", 0, total, releaseRef)
         }
         wallet(order[OrdersTable.consumerId], total, "REFUND", reference)
-        OrdersTable.update({ OrdersTable.id eq orderId }) { it[payoutStatus] = "DIKEMBALIKAN" }
     }
 
     /** Price-drop notification pushed to the notification center. */
@@ -196,6 +239,17 @@ object CoreWiringService {
                     slotId = slot
                 ))
                 val paid = runCatching { CommerceService.payWithWallet(consumerId, order.id) }.isSuccess
+                if (!paid) {
+                    // An unpaid renewal order would block every new order from this consumer.
+                    // Cancel it so the subscription simply pauses until the next cycle.
+                    runCatching {
+                        transaction {
+                            OrderService.transitionInTx(
+                                order.id, OrderStatus.DIBATALKAN, consumerId, OrderStateMachine.Actor.KONSUMEN
+                            )
+                        }
+                    }
+                }
                 transaction {
                     SubscriptionsTable.update({ SubscriptionsTable.id eq id }) {
                         it[nextDate] = LocalDate.now().plusDays(row[SubscriptionsTable.intervalDays].toLong())

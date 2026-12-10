@@ -3,6 +3,7 @@ package id.tukangkilat.backend
 import id.tukangkilat.shared.*
 import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.transactions.transaction
+import org.jetbrains.exposed.sql.vendors.ForUpdateOption
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.OffsetDateTime
@@ -343,7 +344,7 @@ object CommerceService {
     )
 
     fun redeemReferral(userId: Long, code: String): ReferralDto = transaction {
-        val referral = ReferralsTable.selectAll().where {
+        val referral = ReferralsTable.selectAll().forUpdate(ForUpdateOption.ForUpdate).where {
             (ReferralsTable.code eq code.trim().uppercase()) and (ReferralsTable.consumerId neq userId)
         }.singleOrNull() ?: throw BadRequestException("Kode referral tidak valid")
         if (referral[ReferralsTable.invitedUserId] != null) throw ConflictException("Kode referral sudah dipakai")
@@ -358,7 +359,8 @@ object CommerceService {
             it[status] = "BERHASIL"
         }
         listOf(inviter, userId).forEach { id ->
-            val row = LoyaltyTable.selectAll().where { LoyaltyTable.userId eq id }.singleOrNull()
+            val row = LoyaltyTable.selectAll().forUpdate(ForUpdateOption.ForUpdate)
+                .where { LoyaltyTable.userId eq id }.singleOrNull()
             if (row == null) {
                 LoyaltyTable.insert {
                     it[LoyaltyTable.userId] = id
@@ -471,11 +473,16 @@ object CommerceService {
     }
 
     fun payWithWallet(userId: Long, orderId: Long): WalletPaymentResultDto = transaction {
-        val order = OrderQueries.loadOrderRow(orderId)
+        // Lock order first, then wallet (same order as the escrow paths) so concurrent wallet
+        // payments for one order or one balance cannot double-spend.
+        val order = CoreWiringService.lockOrderRow(orderId)
         if (order[OrdersTable.consumerId] != userId) throw ForbiddenException("Bukan pesanan Anda")
         if (OrderStatus.valueOf(order[OrdersTable.status]) != OrderStatus.MENUNGGU_PEMBAYARAN) {
             throw ConflictException("Pesanan tidak menunggu pembayaran")
         }
+        val walletRow = WalletsTable.selectAll().forUpdate(ForUpdateOption.ForUpdate)
+            .where { WalletsTable.userId eq userId }.singleOrNull()
+            ?: throw BadRequestException("Dompet belum tersedia")
         val settings = walletSettings(userId)
         val total = order[OrdersTable.total]
         val todayStart = LocalDate.now(jakarta).atStartOfDay().atZone(jakarta).toOffsetDateTime()
@@ -485,8 +492,6 @@ object CommerceService {
                 (WalletTransactionsTable.createdAt greaterEq todayStart)
         }.sumOf { kotlin.math.abs(it[WalletTransactionsTable.amount]) }
         if (spentToday + total > settings.dailyLimit) throw BadRequestException("Melebihi batas harian dompet")
-        val walletRow = WalletsTable.selectAll().where { WalletsTable.userId eq userId }.singleOrNull()
-            ?: throw BadRequestException("Dompet belum tersedia")
         var balance = walletRow[WalletsTable.balance]
         if (balance < total) throw BadRequestException("Saldo dompet tidak cukup")
         balance -= total

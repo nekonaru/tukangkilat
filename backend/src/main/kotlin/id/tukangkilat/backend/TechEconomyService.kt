@@ -3,6 +3,7 @@ package id.tukangkilat.backend
 import id.tukangkilat.shared.*
 import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.transactions.transaction
+import org.jetbrains.exposed.sql.vendors.ForUpdateOption
 import java.time.LocalDate
 import java.time.OffsetDateTime
 
@@ -146,7 +147,7 @@ object TechEconomyService {
     }
 
     fun completeCourse(technicianId: Long, code: String): EnrollmentDto = transaction {
-        val row = EnrollmentsTable.selectAll().where {
+        val row = EnrollmentsTable.selectAll().forUpdate(ForUpdateOption.ForUpdate).where {
             (EnrollmentsTable.technicianId eq technicianId) and (EnrollmentsTable.courseCode eq code)
         }.singleOrNull() ?: throw NotFoundException("Pendaftaran tidak ditemukan")
         if (!row[EnrollmentsTable.completed]) {
@@ -156,7 +157,8 @@ object TechEconomyService {
                 it[completed] = true
                 it[updatedAt] = OffsetDateTime.now()
             }
-            val loyalty = LoyaltyTable.selectAll().where { LoyaltyTable.userId eq technicianId }.singleOrNull()
+            val loyalty = LoyaltyTable.selectAll().forUpdate(ForUpdateOption.ForUpdate)
+                .where { LoyaltyTable.userId eq technicianId }.singleOrNull()
             if (loyalty == null) {
                 LoyaltyTable.insert {
                     it[LoyaltyTable.userId] = technicianId
@@ -196,7 +198,8 @@ object TechEconomyService {
             (GearItemsTable.id eq id) and (GearItemsTable.technicianId eq technicianId)
         }.singleOrNull() ?: throw NotFoundException("Alat tidak ditemukan")
         if (item[GearItemsTable.owned]) throw ConflictException("Alat sudah dimiliki")
-        val loyalty = LoyaltyTable.selectAll().where { LoyaltyTable.userId eq technicianId }
+        val loyalty = LoyaltyTable.selectAll().forUpdate(ForUpdateOption.ForUpdate)
+            .where { LoyaltyTable.userId eq technicianId }
             .singleOrNull() ?: throw BadRequestException("Poin tidak cukup")
         if (loyalty[LoyaltyTable.points] < item[GearItemsTable.pricePoints]) throw BadRequestException("Poin tidak cukup")
         LoyaltyTable.update({ LoyaltyTable.userId eq technicianId }) {

@@ -8,10 +8,17 @@ import io.ktor.client.statement.*
 import io.ktor.http.*
 import io.ktor.server.testing.*
 import io.ktor.server.application.*
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.Json
 import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.transactions.transaction
 import java.time.OffsetDateTime
+import java.util.concurrent.Callable
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlin.test.*
 
 @kotlinx.serialization.Serializable
@@ -2318,7 +2325,7 @@ class ApiIntegrationTest {
         }
         val info = client.get("/server-info")
         assertEquals(HttpStatusCode.OK, info.status)
-        assertTrue(info.bodyAsText().contains("8.20.0"))
+        assertTrue(info.bodyAsText().contains("8.21.0"))
     }
 
 
@@ -2851,5 +2858,280 @@ class ApiIntegrationTest {
         assertEquals(order.total - serviceFee * rate / 100, walletAfter - walletBefore)
         val detail = json.decodeFromString<OrderDto>(client.okGet("/consumer/orders/$orderId", consumer).bodyAsText())
         assertEquals("DILEPAS", detail.payoutStatus)
+    }
+
+    @Test
+    fun `escrow cannot be released after refund and refund cannot follow release`() = testApplication {
+        setupApp()
+        val consumer = client.loginToken("rina", "rina12345")
+        client.cancelUnpaidOrders(consumer)
+        val serviceId = client.okGet("/consumer/services", consumer).bodyAsText()
+            .let { json.decodeFromString<List<ServiceDto>>(it).first().id }
+        val addressId = client.okGet("/consumer/addresses", consumer).bodyAsText()
+            .let { json.decodeFromString<List<AddressDto>>(it).first().id }
+        val slotId = client.okGet("/consumer/slots?date=${java.time.LocalDate.now().plusDays(3)}", consumer).bodyAsText()
+            .let { json.decodeFromString<List<SlotDto>>(it).first().id }
+        val budiId = transaction {
+            UsersTable.selectAll().where { UsersTable.username eq "budi" }.single()[UsersTable.id]
+        }
+        val rinaId = transaction {
+            UsersTable.selectAll().where { UsersTable.username eq "rina" }.single()[UsersTable.id]
+        }
+        fun walletOf(userId: Long): Long = transaction {
+            EcosystemService.ensureWallet(userId)
+            WalletsTable.selectAll().where { WalletsTable.userId eq userId }.single()[WalletsTable.balance]
+        }
+        fun setupReported(orderId: Long) {
+            transaction {
+                OrdersTable.update({ OrdersTable.id eq orderId }) {
+                    it[technicianId] = budiId
+                    it[status] = OrderStatus.DILAPORKAN.name
+                    it[paymentStatus] = PaymentStatus.LUNAS.name
+                }
+                CoreWiringService.recordOrderPayment(orderId)
+            }
+        }
+        fun payoutOf(orderId: Long): String = transaction {
+            OrdersTable.selectAll().where { OrdersTable.id eq orderId }.single()[OrdersTable.payoutStatus]
+        }
+        fun totalOf(orderId: Long): Long = transaction {
+            OrdersTable.selectAll().where { OrdersTable.id eq orderId }.single()[OrdersTable.total]
+        }
+
+        // Refund first: the escrow must never be released afterwards.
+        val firstOrder = client.createTestOrder(consumer, serviceId, addressId, slotId)
+        setupReported(firstOrder)
+        CoreWiringService.recordRefund(firstOrder, totalOf(firstOrder))
+        assertEquals("DIKEMBALIKAN", payoutOf(firstOrder))
+        val budiBeforeLateRelease = walletOf(budiId)
+        CoreWiringService.releaseEscrow(firstOrder)
+        assertEquals(budiBeforeLateRelease, walletOf(budiId))
+        assertEquals("DIKEMBALIKAN", payoutOf(firstOrder))
+
+        // Release first: a later refund must be rejected and move no money.
+        val secondOrder = client.createTestOrder(consumer, serviceId, addressId, slotId)
+        setupReported(secondOrder)
+        CoreWiringService.releaseEscrow(secondOrder)
+        assertEquals("DILEPAS", payoutOf(secondOrder))
+        val rinaBeforeLateRefund = walletOf(rinaId)
+        assertFailsWith<ConflictException> {
+            CoreWiringService.recordRefund(secondOrder, totalOf(secondOrder))
+        }
+        assertEquals(rinaBeforeLateRefund, walletOf(rinaId))
+    }
+
+    @Test
+    fun `concurrent escrow release pays the technician exactly once`() = testApplication {
+        setupApp()
+        val consumer = client.loginToken("rina", "rina12345")
+        client.cancelUnpaidOrders(consumer)
+        val serviceId = client.okGet("/consumer/services", consumer).bodyAsText()
+            .let { json.decodeFromString<List<ServiceDto>>(it).first().id }
+        val addressId = client.okGet("/consumer/addresses", consumer).bodyAsText()
+            .let { json.decodeFromString<List<AddressDto>>(it).first().id }
+        val slotId = client.okGet("/consumer/slots?date=${java.time.LocalDate.now().plusDays(3)}", consumer).bodyAsText()
+            .let { json.decodeFromString<List<SlotDto>>(it).first().id }
+        val orderId = client.createTestOrder(consumer, serviceId, addressId, slotId)
+        val budiId = transaction {
+            UsersTable.selectAll().where { UsersTable.username eq "budi" }.single()[UsersTable.id]
+        }
+        transaction {
+            OrdersTable.update({ OrdersTable.id eq orderId }) {
+                it[technicianId] = budiId
+                it[status] = OrderStatus.DILAPORKAN.name
+                it[paymentStatus] = PaymentStatus.LUNAS.name
+            }
+            CoreWiringService.recordOrderPayment(orderId)
+        }
+        val walletBefore = transaction {
+            WalletsTable.selectAll().where { WalletsTable.userId eq budiId }
+                .singleOrNull()?.get(WalletsTable.balance) ?: 0L
+        }
+        val (total, serviceFee, rate) = transaction {
+            OrdersTable.selectAll().where { OrdersTable.id eq orderId }.single().let {
+                Triple(it[OrdersTable.total], it[OrdersTable.serviceFee], it[OrdersTable.commissionRate])
+            }
+        }
+        val pool = Executors.newFixedThreadPool(4)
+        val startGate = CountDownLatch(1)
+        try {
+            val futures = (1..4).map {
+                pool.submit(Callable {
+                    startGate.await()
+                    CoreWiringService.releaseEscrow(orderId)
+                    true
+                })
+            }
+            startGate.countDown()
+            futures.forEach { assertTrue(it.get(60, TimeUnit.SECONDS)) }
+        } finally {
+            pool.shutdownNow()
+        }
+        val payoutTxCount = transaction {
+            WalletTransactionsTable.selectAll().where {
+                (WalletTransactionsTable.userId eq budiId) and
+                    (WalletTransactionsTable.reference eq "ESCROW_LEPAS:ORDER:$orderId")
+            }.count()
+        }
+        assertEquals(1L, payoutTxCount)
+        val walletAfter = transaction {
+            WalletsTable.selectAll().where { WalletsTable.userId eq budiId }.single()[WalletsTable.balance]
+        }
+        assertEquals(total - serviceFee * rate / 100, walletAfter - walletBefore)
+    }
+
+    @Test
+    fun `failed subscription renewal cancels the unpaid order it created`() = testApplication {
+        setupApp()
+        val registered = client.post("/auth/register") {
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(RegisterRequest.serializer(), RegisterRequest(
+                "Sub Gagal Bayar", "subfail1", "subfail112345", "081200000001"
+            )))
+        }
+        assertEquals(HttpStatusCode.Created, registered.status, registered.bodyAsText())
+        val token = client.loginToken("subfail1", "subfail112345")
+        val uid = transaction {
+            UsersTable.selectAll().where { UsersTable.username eq "subfail1" }.single()[UsersTable.id]
+        }
+        val wallet = client.okGet("/consumer/wallet", token).bodyAsText()
+            .let { json.decodeFromString<WalletDto>(it) }
+        assertEquals(0L, wallet.balance)
+        val addressRes = client.post("/consumer/addresses") {
+            bearer(token)
+            contentType(ContentType.Application.Json)
+            setBody("""{"label":"Rumah","fullAddress":"Jl. Uji Langganan 1","lat":-6.22,"lng":106.82,"isPrimary":true}""")
+        }
+        assertEquals(HttpStatusCode.Created, addressRes.status, addressRes.bodyAsText())
+        val addressId = json.decodeFromString<AddressDto>(addressRes.bodyAsText()).id
+        val serviceId = client.okGet("/consumer/services", token).bodyAsText()
+            .let { json.decodeFromString<List<ServiceDto>>(it).first().id }
+        val subscriptionRes = client.post("/consumer/subscriptions") {
+            bearer(token)
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(
+                CreateSubscriptionRequest.serializer(),
+                CreateSubscriptionRequest(serviceId, addressId, 30, java.time.LocalDate.now().toString())
+            ))
+        }
+        assertEquals(HttpStatusCode.Created, subscriptionRes.status, subscriptionRes.bodyAsText())
+        val subscriptionId = json.decodeFromString<SubscriptionDto>(subscriptionRes.bodyAsText()).id
+        // The renewal uses the first slot for tomorrow; keep it from filling up across shared tests.
+        transaction {
+            TimeSlotsTable.update({ TimeSlotsTable.id eq 1L }) { it[capacity] = 1000 }
+        }
+        CoreWiringService.processSubscriptions()
+        val subscription = client.okGet("/consumer/subscriptions", token).bodyAsText()
+            .let { json.decodeFromString<List<SubscriptionDto>>(it).first { it.id == subscriptionId } }
+        assertEquals("JEDA_TAGIHAN", subscription.status)
+        val autoOrders = transaction {
+            OrdersTable.selectAll().where {
+                (OrdersTable.consumerId eq uid) and
+                    (OrdersTable.description like "Pesanan otomatis dari langganan%")
+            }.map { it[OrdersTable.status] }
+        }
+        assertTrue(autoOrders.isNotEmpty(), "expected the automatic renewal order to exist")
+        assertTrue(autoOrders.all { it == OrderStatus.DIBATALKAN.name }, "auto orders: $autoOrders")
+        val unpaid = transaction {
+            OrdersTable.selectAll().where {
+                (OrdersTable.consumerId eq uid) and
+                    (OrdersTable.status eq OrderStatus.MENUNGGU_PEMBAYARAN.name)
+            }.count()
+        }
+        assertEquals(0L, unpaid)
+    }
+
+    @Test
+    fun `concurrent pay calls create a single pending payment`() = testApplication {
+        setupApp()
+        val consumer = client.loginToken("rina", "rina12345")
+        client.cancelUnpaidOrders(consumer)
+        val serviceId = client.okGet("/consumer/services", consumer).bodyAsText()
+            .let { json.decodeFromString<List<ServiceDto>>(it).first().id }
+        val addressId = client.okGet("/consumer/addresses", consumer).bodyAsText()
+            .let { json.decodeFromString<List<AddressDto>>(it).first().id }
+        val slotId = client.okGet("/consumer/slots?date=${java.time.LocalDate.now().plusDays(3)}", consumer).bodyAsText()
+            .let { json.decodeFromString<List<SlotDto>>(it).first().id }
+        val orderId = client.createTestOrder(consumer, serviceId, addressId, slotId)
+        val results = coroutineScope {
+            (1..2).map {
+                async {
+                    val res = client.post("/consumer/orders/$orderId/pay") {
+                        bearer(consumer)
+                        contentType(ContentType.Application.Json)
+                        setBody("""{"method":"TRANSFER"}""")
+                    }
+                    res.status to res.bodyAsText()
+                }
+            }.awaitAll()
+        }
+        assertTrue(results.all { it.first == HttpStatusCode.OK }, "results: $results")
+        val paymentIds = results.map { json.decodeFromString<PayResponse>(it.second).paymentId }
+        assertEquals(1, paymentIds.distinct().size, "payment ids: $paymentIds")
+        val pendingCount = transaction {
+            PaymentsTable.selectAll().where {
+                (PaymentsTable.orderId eq orderId) and (PaymentsTable.status eq PaymentStatus.MENUNGGU.name)
+            }.count()
+        }
+        assertEquals(1L, pendingCount)
+    }
+
+    @Test
+    fun `concurrent registrations with one username succeed exactly once and never return 500`() = testApplication {
+        setupApp()
+        val body = json.encodeToString(RegisterRequest.serializer(), RegisterRequest(
+            "Balapan Daftar", "balapan1", "balapan12345", "081200000002"
+        ))
+        val statuses = coroutineScope {
+            (1..4).map {
+                async {
+                    client.post("/auth/register") {
+                        contentType(ContentType.Application.Json)
+                        setBody(body)
+                    }.status
+                }
+            }.awaitAll()
+        }
+        assertEquals(1, statuses.count { it == HttpStatusCode.Created }, "statuses: $statuses")
+        assertEquals(3, statuses.count { it == HttpStatusCode.Conflict }, "statuses: $statuses")
+    }
+
+    @Test
+    fun `concurrent wallet credits do not lose updates`() = testApplication {
+        setupApp()
+        val registered = client.post("/auth/register") {
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(RegisterRequest.serializer(), RegisterRequest(
+                "Dompet Balapan", "wrace1", "wrace112345", "081200000003"
+            )))
+        }
+        assertEquals(HttpStatusCode.Created, registered.status, registered.bodyAsText())
+        val token = client.loginToken("wrace1", "wrace112345")
+        client.okGet("/consumer/wallet", token)
+        val uid = transaction {
+            UsersTable.selectAll().where { UsersTable.username eq "wrace1" }.single()[UsersTable.id]
+        }
+        val before = transaction {
+            WalletsTable.selectAll().where { WalletsTable.userId eq uid }.single()[WalletsTable.balance]
+        }
+        val pool = Executors.newFixedThreadPool(8)
+        val startGate = CountDownLatch(1)
+        try {
+            val futures = (1..8).map { n ->
+                pool.submit(Callable {
+                    startGate.await()
+                    CoreWiringService.wallet(uid, 5_000L, "UJI", "RACE-$n")
+                    true
+                })
+            }
+            startGate.countDown()
+            futures.forEach { assertTrue(it.get(60, TimeUnit.SECONDS)) }
+        } finally {
+            pool.shutdownNow()
+        }
+        val after = transaction {
+            WalletsTable.selectAll().where { WalletsTable.userId eq uid }.single()[WalletsTable.balance]
+        }
+        assertEquals(before + 40_000L, after)
     }
 }

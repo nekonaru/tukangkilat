@@ -1,6 +1,7 @@
 package id.tukangkilat.backend
 
 import id.tukangkilat.shared.*
+import org.jetbrains.exposed.exceptions.ExposedSQLException
 import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.transactions.transaction
 import org.jetbrains.exposed.sql.vendors.ForUpdateOption
@@ -20,16 +21,18 @@ open class AuthService {
                 throw ConflictException("Username sudah dipakai")
             }
             val now = OffsetDateTime.now()
-            val userId = UsersTable.insert {
-                it[UsersTable.username] = username
-                it[passwordHash] = Passwords.hash(req.password)
-                it[role] = Role.KONSUMEN.name
-                it[fullName] = req.fullName.trim()
-                it[phone] = req.phone.trim()
-                it[UsersTable.status] = "AKTIF"
-                it[failedLoginAttempts] = 0
-                it[createdAt] = now
-            } get UsersTable.id
+            val userId = insertUserOrConflict {
+                UsersTable.insert {
+                    it[UsersTable.username] = username
+                    it[passwordHash] = Passwords.hash(req.password)
+                    it[role] = Role.KONSUMEN.name
+                    it[fullName] = req.fullName.trim()
+                    it[phone] = req.phone.trim()
+                    it[UsersTable.status] = "AKTIF"
+                    it[failedLoginAttempts] = 0
+                    it[createdAt] = now
+                } get UsersTable.id
+            }
             val address = req.address
             val lat = req.lat
             val lng = req.lng
@@ -62,16 +65,18 @@ open class AuthService {
                 throw ConflictException("Username sudah dipakai")
             }
             val now = OffsetDateTime.now()
-            val userId = UsersTable.insert {
-                it[UsersTable.username] = username
-                it[passwordHash] = Passwords.hash(req.password)
-                it[role] = Role.TUKANG.name
-                it[fullName] = req.fullName.trim()
-                it[phone] = req.phone.trim()
-                it[UsersTable.status] = "MENUNGGU_VERIFIKASI"
-                it[failedLoginAttempts] = 0
-                it[createdAt] = now
-            } get UsersTable.id
+            val userId = insertUserOrConflict {
+                UsersTable.insert {
+                    it[UsersTable.username] = username
+                    it[passwordHash] = Passwords.hash(req.password)
+                    it[role] = Role.TUKANG.name
+                    it[fullName] = req.fullName.trim()
+                    it[phone] = req.phone.trim()
+                    it[UsersTable.status] = "MENUNGGU_VERIFIKASI"
+                    it[failedLoginAttempts] = 0
+                    it[createdAt] = now
+                } get UsersTable.id
+            }
             TechnicianProfilesTable.insert {
                 it[TechnicianProfilesTable.userId] = userId
                 it[skills] = req.skills.joinToString(",") { s -> s.trim().uppercase() }
@@ -210,6 +215,23 @@ open class AuthService {
             role = role,
             user = UserBrief(userId, username, fullName, phone, role, "AKTIF")
         )
+    }
+
+    /**
+     * The availability pre-check cannot stop two simultaneous registrations with the same
+     * username; the unique index decides the race. Translate that violation to 409 instead
+     * of letting the raw database error surface as a 500.
+     */
+    private fun insertUserOrConflict(block: () -> Long): Long = try {
+        block()
+    } catch (e: ExposedSQLException) {
+        if (isUniqueViolation(e)) throw ConflictException("Username sudah dipakai")
+        throw e
+    }
+
+    private fun isUniqueViolation(e: Exception): Boolean {
+        val text = ((e.message ?: "") + " " + (e.cause?.message ?: "")).lowercase()
+        return text.contains("unique") || text.contains("duplicate") || text.contains("constraint")
     }
 
     private fun validatePassword(password: String) {

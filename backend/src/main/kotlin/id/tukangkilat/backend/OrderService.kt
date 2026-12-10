@@ -23,10 +23,15 @@ object OrderService {
             throw IllegalTransitionException(current.name, to.name)
         }
         val now = OffsetDateTime.now()
-        OrdersTable.update({ OrdersTable.id eq orderId }) {
+        // Compare-and-set on the current status: a concurrent transition that already moved
+        // the order makes this update match zero rows instead of silently overwriting it.
+        val updated = OrdersTable.update({
+            (OrdersTable.id eq orderId) and (OrdersTable.status eq current.name)
+        }) {
             it[OrdersTable.status] = to.name
             it[OrdersTable.updatedAt] = now
         }
+        if (updated == 0) throw IllegalTransitionException(current.name, to.name)
         OrderEventsTable.insert {
             it[OrderEventsTable.orderId] = orderId
             it[OrderEventsTable.status] = to.name
@@ -341,7 +346,8 @@ object OrderService {
 
     suspend fun pay(orderId: Long, consumerId: Long, req: PayRequest): PayResponse {
         val response = transaction {
-            val row = OrderQueries.loadOrderRow(orderId)
+            // Lock the order row so two concurrent pay calls cannot both create pending payments.
+            val row = CoreWiringService.lockOrderRow(orderId)
             if (row[OrdersTable.consumerId] != consumerId) throw ForbiddenException("Anda tidak punya akses ke pesanan ini")
             var status = OrderStatus.valueOf(row[OrdersTable.status])
             if (status == OrderStatus.PEMBAYARAN_GAGAL) {
@@ -486,23 +492,28 @@ object OrderService {
 
     /** Demo confirmation: the consumer declares the simulated transfer complete. */
     suspend fun confirmDemoPayment(orderId: Long, consumerId: Long): OrderDto {
-        val ok = transaction {
-            val row = OrderQueries.loadOrderRow(orderId)
-            if (row[OrdersTable.consumerId] != consumerId) throw ForbiddenException("Anda tidak punya akses ke pesanan ini")
-            if (OrderStatus.valueOf(row[OrdersTable.status]) != OrderStatus.MENUNGGU_PEMBAYARAN) {
-                throw ConflictException("Pesanan tidak menunggu pembayaran")
+        // Single transaction, no swallowed transition error: if the state machine rejects the
+        // move, the whole transaction (including the payment row) rolls back untouched.
+        try {
+            transaction {
+                val row = CoreWiringService.lockOrderRow(orderId)
+                if (row[OrdersTable.consumerId] != consumerId) throw ForbiddenException("Anda tidak punya akses ke pesanan ini")
+                if (OrderStatus.valueOf(row[OrdersTable.status]) != OrderStatus.MENUNGGU_PEMBAYARAN) {
+                    throw ConflictException("Pesanan tidak menunggu pembayaran")
+                }
+                val payment = PaymentsTable.selectAll().where {
+                    (PaymentsTable.orderId eq orderId) and (PaymentsTable.status eq PaymentStatus.MENUNGGU.name)
+                }.orderBy(PaymentsTable.id to SortOrder.DESC).firstOrNull()
+                    ?: throw ConflictException("Tidak ada pembayaran menunggu untuk pesanan ini")
+                val expiry = payment[PaymentsTable.expiresAt]
+                if (expiry != null && expiry.isBefore(OffsetDateTime.now())) {
+                    throw ConflictException("Waktu pembayaran sudah habis")
+                }
+                markPaymentSuccessInTx(orderId, consumerId, OrderStateMachine.Actor.KONSUMEN)
             }
-            val payment = PaymentsTable.selectAll().where {
-                (PaymentsTable.orderId eq orderId) and (PaymentsTable.status eq PaymentStatus.MENUNGGU.name)
-            }.orderBy(PaymentsTable.id to SortOrder.DESC).firstOrNull()
-                ?: throw ConflictException("Tidak ada pembayaran menunggu untuk pesanan ini")
-            val expiry = payment[PaymentsTable.expiresAt]
-            if (expiry != null && expiry.isBefore(OffsetDateTime.now())) {
-                throw ConflictException("Waktu pembayaran sudah habis")
-            }
-            markPaymentSuccessTx(orderId, consumerId, OrderStateMachine.Actor.KONSUMEN)
+        } catch (e: IllegalTransitionException) {
+            throw ConflictException("Pembayaran tidak bisa dikonfirmasi")
         }
-        if (!ok) throw ConflictException("Pembayaran tidak bisa dikonfirmasi")
         notifyOrderParties(orderId)
         return getOrder(orderId, AuthUser(consumerId, Role.KONSUMEN, "", ""))
     }
@@ -516,27 +527,30 @@ object OrderService {
 
     private fun markPaymentSuccessTx(orderId: Long, actorId: Long?, actor: OrderStateMachine.Actor): Boolean {
         return try {
-            transaction {
-                val rows = PaymentsTable.selectAll().where {
-                    (PaymentsTable.orderId eq orderId) and (PaymentsTable.status eq PaymentStatus.MENUNGGU.name)
-                }.orderBy(PaymentsTable.id to SortOrder.DESC).limit(1).toList()
-                val payment = rows.firstOrNull() ?: throw ConflictException("Tidak ada pembayaran menunggu untuk pesanan ini")
-                val now = OffsetDateTime.now()
-                PaymentsTable.update({ PaymentsTable.id eq payment[PaymentsTable.id] }) {
-                    it[PaymentsTable.status] = PaymentStatus.LUNAS.name
-                    it[PaymentsTable.paidAt] = now
-                }
-                OrdersTable.update({ OrdersTable.id eq orderId }) {
-                    it[OrdersTable.paymentStatus] = PaymentStatus.LUNAS.name
-                    it[updatedAt] = now
-                }
-                transitionInTx(orderId, OrderStatus.MENCARI_TEKNISI, actorId, actor)
-            }
-            CoreWiringService.recordOrderPayment(orderId)
+            transaction { markPaymentSuccessInTx(orderId, actorId, actor) }
             true
         } catch (e: IllegalTransitionException) {
             false
         }
+    }
+
+    /** Runs inside the caller's transaction; a rejected transition rolls back every write above it. */
+    private fun markPaymentSuccessInTx(orderId: Long, actorId: Long?, actor: OrderStateMachine.Actor) {
+        val rows = PaymentsTable.selectAll().where {
+            (PaymentsTable.orderId eq orderId) and (PaymentsTable.status eq PaymentStatus.MENUNGGU.name)
+        }.orderBy(PaymentsTable.id to SortOrder.DESC).limit(1).toList()
+        val payment = rows.firstOrNull() ?: throw ConflictException("Tidak ada pembayaran menunggu untuk pesanan ini")
+        val now = OffsetDateTime.now()
+        PaymentsTable.update({ PaymentsTable.id eq payment[PaymentsTable.id] }) {
+            it[PaymentsTable.status] = PaymentStatus.LUNAS.name
+            it[PaymentsTable.paidAt] = now
+        }
+        OrdersTable.update({ OrdersTable.id eq orderId }) {
+            it[OrdersTable.paymentStatus] = PaymentStatus.LUNAS.name
+            it[updatedAt] = now
+        }
+        transitionInTx(orderId, OrderStatus.MENCARI_TEKNISI, actorId, actor)
+        CoreWiringService.recordOrderPayment(orderId)
     }
 
     /** Mark a pending payment as failed; order goes to PEMBAYARAN_GAGAL. */
@@ -738,7 +752,8 @@ object OrderService {
 
     fun rate(orderId: Long, consumerId: Long, req: RatingRequest): OrderDto = transaction {
         if (req.stars !in 1..5) throw BadRequestException("Bintang harus antara 1 dan 5")
-        val row = OrderQueries.loadOrderRow(orderId)
+        // Lock the order row so two concurrent ratings cannot both pass the already-rated check.
+        val row = CoreWiringService.lockOrderRow(orderId)
         if (row[OrdersTable.consumerId] != consumerId) throw ForbiddenException("Anda tidak punya akses ke pesanan ini")
         val status = OrderStatus.valueOf(row[OrdersTable.status])
         if (status != OrderStatus.SELESAI) throw ConflictException("Hanya pesanan selesai yang bisa dinilai")

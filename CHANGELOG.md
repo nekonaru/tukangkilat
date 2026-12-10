@@ -4,6 +4,18 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.21.0] - 2026-12-11
+
+### Diperbaiki
+
+- **Race dompet tidak bisa menghilangkan uang.** Perubahan saldo mengunci baris dompet, jadi kredit dan debit bersamaan tidak lagi saling menimpa.
+- **Escrow dibayar tepat satu kali.** Pelepasan dan refund kini mengklaim status payout secara atomik dan saling menolak: pesanan yang direfund tidak pernah dilepas, dan escrow yang sudah dilepas tidak bisa direfund lagi.
+- **Perpanjangan langganan gagal tidak lagi menjebak konsumen.** Saat perpanjangan tidak bisa dibayar dari dompet, pesanan belum dibayarnya dibatalkan, bukan memblokir semua pesanan baru.
+- **Pembayaran tertunda ganda dicegah.** Panggilan bayar bersamaan diserialkan pada baris pesanan, jadi satu pesanan punya maksimal satu pembayaran menunggu.
+- **Konfirmasi demo atomik.** Transisi status yang ditolak kini ikut membatalkan baris pembayaran, bukan meninggalkannya berstatus lunas.
+- **Dispatcher tidak bisa menawarkan dua kali.** Pembuatan tawaran mengunci baris pesanan dan memeriksa ulang, jadi dua putaran dispatch tidak bisa menawarkan satu pesanan ke dua teknisi.
+- **Race username mengembalikan 409.** Pendaftaran bersamaan dengan username yang sama berakhir konflik rapi, bukan error server.
+
 ## [8.20.0] - 2026-12-10
 
 ### Diubah
@@ -865,6 +877,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan p
 - **Data demo**: layanan (Perbaikan Listrik, Pipa Bocor, Servis AC), slot (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, akun demo untuk admin, konsumen, dan dua teknisi.
 - **Verifikasi**: tes integrasi backend mencakup autentikasi, RBAC, siklus pesanan lengkap, simulator pembayaran, aturan pembatalan, dan isolasi akses; tes unit state machine; build debug Android di CI; scan rahasia gitleaks.
 
+[8.21.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.21.0
 [8.20.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.20.0
 [8.19.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.19.0
 [8.18.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.18.0
