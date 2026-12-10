@@ -3,6 +3,7 @@ package id.tukangkilat.backend
 import id.tukangkilat.shared.*
 import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.transactions.transaction
+import org.jetbrains.exposed.sql.vendors.ForUpdateOption
 import java.time.LocalDate
 import java.time.OffsetDateTime
 
@@ -281,14 +282,16 @@ object PlatformService {
     }
 
     fun compensateBreach(adminId: Long, id: Long): SlaBreachDto = transaction {
-        val row = SlaBreachesTable.selectAll().where { SlaBreachesTable.id eq id }
+        val row = SlaBreachesTable.selectAll().forUpdate(ForUpdateOption.ForUpdate)
+            .where { SlaBreachesTable.id eq id }
             .singleOrNull() ?: throw NotFoundException("Pelanggaran tidak ditemukan")
         if (row[SlaBreachesTable.compensated]) throw ConflictException("Sudah dikompensasi")
         val policy = SlaPoliciesTable.selectAll()
             .where { SlaPoliciesTable.code eq row[SlaBreachesTable.policyCode] }.single()
         val order = OrderQueries.loadOrderRow(row[SlaBreachesTable.orderId])
         val userId = order[OrdersTable.consumerId]
-        val wallet = WalletsTable.selectAll().where { WalletsTable.userId eq userId }.singleOrNull()
+        val wallet = WalletsTable.selectAll().forUpdate(ForUpdateOption.ForUpdate)
+            .where { WalletsTable.userId eq userId }.singleOrNull()
         if (wallet != null && policy[SlaPoliciesTable.compensation] > 0) {
             CoreWiringService.ledger(
                 "KOMPENSASI", 0, policy[SlaPoliciesTable.compensation], "SLA:$id"

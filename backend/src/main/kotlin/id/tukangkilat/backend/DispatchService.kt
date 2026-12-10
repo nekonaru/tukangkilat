@@ -4,6 +4,7 @@ import id.tukangkilat.shared.*
 import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.neq
 import org.jetbrains.exposed.sql.transactions.transaction
+import org.jetbrains.exposed.sql.vendors.ForUpdateOption
 import java.time.OffsetDateTime
 import java.util.concurrent.ConcurrentHashMap
 
@@ -92,7 +93,13 @@ object DispatchService {
         val inserted = transaction {
             val now = OffsetDateTime.now()
             // Re-check inside the insert transaction: the scheduled tick and a manual dispatch
-            // may both have passed the earlier check.
+            // may both have passed the earlier check. Locking the order row serializes the two
+            // inserters, so the second one re-reads only after the first offer has committed.
+            val lockedOrder = OrdersTable.selectAll().forUpdate(ForUpdateOption.ForUpdate)
+                .where { OrdersTable.id eq orderId }.singleOrNull() ?: return@transaction false
+            if (OrderStatus.valueOf(lockedOrder[OrdersTable.status]) != orderStatus) {
+                return@transaction false
+            }
             val hasActive = JobOffersTable.selectAll().where {
                 (JobOffersTable.orderId eq orderId) and (JobOffersTable.status eq OfferStatus.MENUNGGU.name)
             }.any()

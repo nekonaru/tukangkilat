@@ -3,6 +3,7 @@ package id.tukangkilat.backend
 import id.tukangkilat.shared.*
 import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.transactions.transaction
+import org.jetbrains.exposed.sql.vendors.ForUpdateOption
 import java.time.OffsetDateTime
 
 /** v5 marketplace: bundles, flash sales, group buying, bids, gifting and wishlists. */
@@ -203,7 +204,8 @@ object MarketplaceService {
 
     fun createGiftCard(userId: Long, amount: Long): GiftCardDto = transaction {
         if (amount <= 0) throw BadRequestException("Nominal harus lebih dari 0")
-        val wallet = WalletsTable.selectAll().where { WalletsTable.userId eq userId }.singleOrNull()
+        val wallet = WalletsTable.selectAll().forUpdate(ForUpdateOption.ForUpdate)
+            .where { WalletsTable.userId eq userId }.singleOrNull()
             ?: throw BadRequestException("Saldo dompet tidak tersedia")
         if (wallet[WalletsTable.balance] < amount) throw BadRequestException("Saldo tidak cukup")
         val code = "GIFT" + java.security.SecureRandom().let { random ->
@@ -233,12 +235,15 @@ object MarketplaceService {
     }
 
     fun redeemGift(userId: Long, code: String): GiftCardDto = transaction {
-        val card = GiftCardsTable.selectAll().where {
-            (GiftCardsTable.code eq code.trim().uppercase()) and (GiftCardsTable.status eq "AKTIF")
+        // Lock the card row first so two concurrent redeems of one code cannot both credit.
+        val card = GiftCardsTable.selectAll().forUpdate(ForUpdateOption.ForUpdate).where {
+            GiftCardsTable.code eq code.trim().uppercase()
         }.singleOrNull() ?: throw BadRequestException("Kartu hadiah tidak valid")
+        if (card[GiftCardsTable.status] != "AKTIF") throw BadRequestException("Kartu hadiah tidak valid")
         if (card[GiftCardsTable.senderId] == userId) throw BadRequestException("Tidak bisa memakai kartu sendiri")
         EcosystemService.ensureWallet(userId)
-        val wallet = WalletsTable.selectAll().where { WalletsTable.userId eq userId }.single()
+        val wallet = WalletsTable.selectAll().forUpdate(ForUpdateOption.ForUpdate)
+            .where { WalletsTable.userId eq userId }.single()
         WalletsTable.update({ WalletsTable.userId eq userId }) {
             it[balance] = wallet[WalletsTable.balance] + card[GiftCardsTable.amount]
             it[updatedAt] = OffsetDateTime.now()
@@ -282,7 +287,8 @@ object MarketplaceService {
     fun redeemPoint(userId: Long, itemCode: String): PointRedemptionDto = transaction {
         val item = PointShopItemsTable.selectAll().where { PointShopItemsTable.code eq itemCode }
             .singleOrNull() ?: throw NotFoundException("Item tidak ditemukan")
-        val loyalty = LoyaltyTable.selectAll().where { LoyaltyTable.userId eq userId }
+        val loyalty = LoyaltyTable.selectAll().forUpdate(ForUpdateOption.ForUpdate)
+            .where { LoyaltyTable.userId eq userId }
             .singleOrNull() ?: throw BadRequestException("Poin belum tersedia")
         if (loyalty[LoyaltyTable.points] < item[PointShopItemsTable.points]) throw BadRequestException("Poin tidak cukup")
         LoyaltyTable.update({ LoyaltyTable.userId eq userId }) {
@@ -314,7 +320,8 @@ object MarketplaceService {
             throw BadRequestException("Tip hanya untuk pesanan selesai")
         }
         val technicianId = order[OrdersTable.technicianId] ?: throw BadRequestException("Belum ada teknisi")
-        val wallet = WalletsTable.selectAll().where { WalletsTable.userId eq userId }.singleOrNull()
+        val wallet = WalletsTable.selectAll().forUpdate(ForUpdateOption.ForUpdate)
+            .where { WalletsTable.userId eq userId }.singleOrNull()
             ?: throw BadRequestException("Dompet belum tersedia")
         if (wallet[WalletsTable.balance] < req.amount) throw BadRequestException("Saldo dompet tidak cukup")
         if (TipsTable.selectAll().where { TipsTable.orderId eq req.orderId }.any()) throw ConflictException("Tip sudah diberikan")

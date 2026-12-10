@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.21.0] - 2026-12-11
+
+### Fixed
+
+- **Wallet races cannot lose money.** Balance changes lock the wallet row, so concurrent credits and debits no longer overwrite each other.
+- **Escrow pays out exactly once.** Release and refund now claim the payout status atomically and refuse to cross: a refunded order is never released, and a released escrow can no longer be refunded.
+- **Failed subscription renewals no longer trap the consumer.** When a renewal cannot be paid from the wallet, the unpaid order is cancelled instead of blocking every new order.
+- **Duplicate pending payments prevented.** Concurrent pay calls are serialized on the order row, so one order has at most one waiting payment.
+- **Demo payment confirmation is atomic.** A rejected status transition now rolls back the payment row too, instead of leaving it marked paid.
+- **Dispatcher cannot double-offer.** Offer creation locks the order row and re-checks, so two dispatch passes cannot offer one order to two technicians.
+- **Username race returns 409.** Simultaneous registrations with the same username now end in a clean conflict, not a server error.
+
 ## [8.20.0] - 2026-12-10
 
 ### Changed
@@ -865,6 +877,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Demo data**: seeded services (Perbaikan Listrik, Pipa Bocor, Servis AC), slots (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, demo accounts for admin, consumer, and two technicians.
 - **Verification**: backend integration tests covering auth, RBAC, full order lifecycle, payment simulator, cancellation rules, and access isolation; shared module state machine tests; Android debug build in CI; gitleaks secret scan.
 
+[8.21.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.21.0
 [8.20.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.20.0
 [8.19.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.19.0
 [8.18.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.18.0

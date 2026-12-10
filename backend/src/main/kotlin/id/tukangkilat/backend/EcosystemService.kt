@@ -3,6 +3,7 @@ package id.tukangkilat.backend
 import id.tukangkilat.shared.*
 import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.transactions.transaction
+import org.jetbrains.exposed.sql.vendors.ForUpdateOption
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.OffsetDateTime
@@ -67,7 +68,8 @@ object EcosystemService {
         if (points <= 0) throw BadRequestException("Poin tidak valid")
         transaction {
             ensureLoyalty(userId)
-            val current = LoyaltyTable.selectAll().where { LoyaltyTable.userId eq userId }.single()[LoyaltyTable.points]
+            val current = LoyaltyTable.selectAll().forUpdate(ForUpdateOption.ForUpdate)
+                .where { LoyaltyTable.userId eq userId }.single()[LoyaltyTable.points]
             if (points > current) throw ConflictException("Poin tidak cukup")
             LoyaltyTable.update({ LoyaltyTable.userId eq userId }) {
                 it[LoyaltyTable.points] = current - points
