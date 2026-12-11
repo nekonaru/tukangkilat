@@ -145,37 +145,9 @@ object EcosystemService {
         if (updated == 0) throw NotFoundException("Langganan tidak ditemukan")
     }
 
-    fun processDueSubscriptions(): Int {
-        val due = transaction {
-            SubscriptionsTable.selectAll().where {
-                (SubscriptionsTable.status eq "AKTIF") and (SubscriptionsTable.nextDate lessEq LocalDate.now())
-            }.map { it[SubscriptionsTable.id] to it[SubscriptionsTable.consumerId] }
-        }
-        var created = 0
-        for ((id, consumerId) in due) {
-            try {
-                val row = transaction {
-                    SubscriptionsTable.selectAll().where { SubscriptionsTable.id eq id }.single()
-                }
-                val slot = transaction { TimeSlotsTable.selectAll().orderBy(TimeSlotsTable.id).limit(1).singleOrNull()?.get(TimeSlotsTable.id) }
-                    ?: continue
-                OrderService.createOrder(consumerId, CreateOrderRequest(
-                    serviceId = row[SubscriptionsTable.serviceId],
-                    description = "Pesanan otomatis dari langganan",
-                    addressId = row[SubscriptionsTable.addressId],
-                    scheduledDate = LocalDate.now().plusDays(1).toString(),
-                    slotId = slot
-                ))
-                transaction {
-                    SubscriptionsTable.update({ SubscriptionsTable.id eq id }) {
-                        it[nextDate] = LocalDate.now().plusDays(row[SubscriptionsTable.intervalDays].toLong())
-                    }
-                }
-                created++
-            } catch (_: Exception) {}
-        }
-        return created
-    }
+    // Due subscriptions are renewed by CoreWiringService.processSubscriptions (the scheduler
+    // entry point), which also pays from the wallet and cancels the order when payment fails.
+    // A second, unpaid duplicate processor used to live here; it had no callers and was removed.
 
     fun blocks(technicianId: Long): List<AvailabilityBlockDto> = transaction {
         AvailabilityBlocksTable.selectAll().where { AvailabilityBlocksTable.technicianId eq technicianId }

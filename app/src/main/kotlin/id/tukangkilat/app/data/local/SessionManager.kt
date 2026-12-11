@@ -32,8 +32,8 @@ import javax.inject.Singleton
 
 private val Context.sessionDataStore by preferencesDataStore(name = "tukangkilat_session")
 
-/** Token encryption backed by Android KeyStore (AES-256-GCM). */
-private object TokenCipher {
+/** String encryption backed by Android KeyStore (AES-256-GCM); also guards the local JWT secret. */
+internal object TokenCipher {
     private const val ALIAS = "tukangkilat_session_key"
     private const val ANDROID_KEYSTORE = "AndroidKeyStore"
 
