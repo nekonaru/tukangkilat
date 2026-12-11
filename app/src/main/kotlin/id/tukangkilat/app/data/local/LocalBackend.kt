@@ -83,13 +83,33 @@ object LocalBackend {
 
     private fun jwtSecret(context: Context): String {
         val prefs: SharedPreferences = context.getSharedPreferences("tukangkilat_local", Context.MODE_PRIVATE)
-        prefs.getString("jwt_secret", null)?.let { return it }
+        // Preferred: encrypted at rest with the Android KeyStore (same cipher as session tokens).
+        prefs.getString("jwt_secret_enc", null)?.let { encoded ->
+            TokenCipher.decrypt(encoded)?.let { return it }
+            // Undecryptable (keystore reset): fall through and regenerate. Signing tokens from
+            // the old secret are already invalid, so this loses nothing.
+        }
+        // Legacy installs stored the secret in plaintext; migrate it once, keeping it valid.
+        prefs.getString("jwt_secret", null)?.let { legacy ->
+            if (storeSecretEncrypted(prefs, legacy)) {
+                prefs.edit { remove("jwt_secret") }
+            }
+            return legacy
+        }
         val bytes = ByteArray(48)
         SecureRandom().nextBytes(bytes)
         val secret = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
-        prefs.edit { putString("jwt_secret", secret) }
+        if (!storeSecretEncrypted(prefs, secret)) {
+            // Keystore unavailable: keep the previous plaintext behavior rather than
+            // invalidating every session on each launch.
+            prefs.edit { putString("jwt_secret", secret) }
+        }
         return secret
     }
+
+    private fun storeSecretEncrypted(prefs: SharedPreferences, secret: String): Boolean = runCatching {
+        prefs.edit { putString("jwt_secret_enc", TokenCipher.encrypt(secret)) }
+    }.isSuccess
 
     /** Initialize schema, seed demo data and start the loopback server. Safe to call once per process. */
     suspend fun start(context: Context) = withContext(Dispatchers.IO) {

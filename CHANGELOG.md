@@ -4,6 +4,13 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.23.0] - 2026-12-11
+
+### Diperbaiki
+
+- **Secret JWT lokal terenkripsi saat diam.** Secret penandatanganan backend tertanam sebelumnya tersimpan plaintext di preferences; kini memakai cipher AES-GCM Android KeyStore yang sama dengan token sesi, memigrasikan instalasi lama tanpa membatalkan sesi.
+- **Prosesor langganan mati dihapus.** Jalur perpanjangan kedua yang tidak berbayar dan tanpa pemanggil (membuat order yang memblokir pesanan baru) dihapus; jalur scheduler yang membayar dari dompet menjadi satu-satunya.
+
 ## [8.22.0] - 2026-12-11
 
 ### Diperbaiki
@@ -884,6 +891,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan p
 - **Data demo**: layanan (Perbaikan Listrik, Pipa Bocor, Servis AC), slot (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, akun demo untuk admin, konsumen, dan dua teknisi.
 - **Verifikasi**: tes integrasi backend mencakup autentikasi, RBAC, siklus pesanan lengkap, simulator pembayaran, aturan pembatalan, dan isolasi akses; tes unit state machine; build debug Android di CI; scan rahasia gitleaks.
 
+[8.23.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.23.0
 [8.22.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.22.0
 [8.21.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.21.0
 [8.20.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.20.0
