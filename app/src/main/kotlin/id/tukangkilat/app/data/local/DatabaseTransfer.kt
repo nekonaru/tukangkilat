@@ -94,8 +94,11 @@ object DatabaseTransfer {
     private fun jdbcUrl(context: Context): String =
         "jdbc:h2:file:${LocalBackend.databasePath(context).absolutePath};MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1;TRACE_LEVEL_FILE=0;CACHE_SIZE=8192"
 
-    /** Write a zip snapshot to [out]. Never close [out], the caller owns the stream. */
-    fun export(context: Context, out: OutputStream) {
+    /**
+     * Write a plaintext zip snapshot to [out]. Never close [out], the caller owns the stream.
+     * Internal on purpose: snapshots may only leave the device through SecureBackup encryption.
+     */
+    internal fun export(context: Context, out: OutputStream) {
         Class.forName("org.h2.Driver")
         val snapshot: Snapshot
         val photoNames = mutableListOf<String>()
@@ -137,8 +140,8 @@ object DatabaseTransfer {
         }
     }
 
-    /** Replace all local data with [in]. Throws on invalid or incompatible snapshots. */
-    fun import(context: Context, input: InputStream) {
+    /** Replace all local data with [in]. Throws on invalid or incompatible snapshots. Internal: see [export]. */
+    internal fun import(context: Context, input: InputStream) {
         var json = ""
         val photos = mutableMapOf<String, ByteArray>()
         var jsonBytes = 0

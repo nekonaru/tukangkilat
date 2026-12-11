@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.24.0] - 2026-12-12
+
+### Fixed
+
+- **Plaintext database export removed.** The admin panel offered an unencrypted zip export/import of the whole local database next to the encrypted backup. Those two entries are gone: snapshots now leave the device only through the passphrase backup (AES-GCM), and only encrypted backups can be restored. The snapshot engine itself is now internal-only.
+
 ## [8.23.0] - 2026-12-11
 
 ### Fixed
@@ -891,6 +897,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Demo data**: seeded services (Perbaikan Listrik, Pipa Bocor, Servis AC), slots (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, demo accounts for admin, consumer, and two technicians.
 - **Verification**: backend integration tests covering auth, RBAC, full order lifecycle, payment simulator, cancellation rules, and access isolation; shared module state machine tests; Android debug build in CI; gitleaks secret scan.
 
+[8.24.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.24.0
 [8.23.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.23.0
 [8.22.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.22.0
 [8.21.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.21.0
