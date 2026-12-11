@@ -146,42 +146,8 @@ fun AdminSummaryScreen(
         if (firstResume) firstResume = false else viewModel.refresh()
     }
 
-    val exportLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/zip")
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch(Dispatchers.IO) {
-            transferMessage = try {
-                context.contentResolver.openOutputStream(uri)?.use { DatabaseTransfer.export(context, it) }
-                    ?: error("File tidak bisa dibuka")
-                "Ekspor database berhasil"
-            } catch (e: Exception) {
-                "Ekspor gagal: ${e.message}"
-            }
-        }
-    }
-
-    val importLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch(Dispatchers.IO) {
-            transferMessage = try {
-                val stream = context.contentResolver.openInputStream(uri)
-                    ?: error("File tidak bisa dibuka")
-                LocalBackend.stopForImport()
-                try {
-                    stream.use { DatabaseTransfer.import(context, it) }
-                } finally {
-                    LocalBackend.restartAfterImport(context.applicationContext)
-                }
-                viewModel.clearSession()
-                "Impor database berhasil. Silakan masuk ulang."
-            } catch (e: Exception) {
-                "Impor gagal: ${e.message}"
-            }
-        }
-    }
+    // Plaintext export/import were removed: a database snapshot leaves the device only
+    // through the passphrase-encrypted backup below (SecureBackup, AES-GCM).
 
     val secureExportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/octet-stream")
@@ -333,22 +299,6 @@ fun AdminSummaryScreen(
                     item { AdminMenuCard(Icons.Filled.LocalActivity, "Kode promo", "Buat, aktifkan, dan nonaktifkan kode promo", onPromo) }
                     item { AdminMenuCard(Icons.Filled.Notifications, "Notifikasi", "Riwayat perubahan pesanan dan tawaran", onNotifications) }
                     item { SectionLabel("Data") }
-                    item {
-                        AdminMenuCard(
-                            Icons.Filled.Upload,
-                            "Ekspor database",
-                            "Simpan salinan pesanan, foto, dan akun ke file zip",
-                            { exportLauncher.launch("tukangkilat-backup.zip") }
-                        )
-                    }
-                    item {
-                        AdminMenuCard(
-                            Icons.Filled.Download,
-                            "Impor database",
-                            "Pulihkan seluruh data dari file zip ekspor",
-                            { importLauncher.launch(arrayOf("application/zip")) }
-                        )
-                    }
                     item {
                         AdminMenuCard(
                             Icons.Filled.Lock,
