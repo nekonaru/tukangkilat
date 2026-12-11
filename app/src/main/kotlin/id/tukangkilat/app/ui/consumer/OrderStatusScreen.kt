@@ -251,7 +251,7 @@ fun OrderStatusScreen(
                                 ) {
                                     Text(
                                         if (order.paymentStatus == PaymentStatus.LUNAS) "Sudah dibayar" else "Belum dibayar",
-                                        color = TKColor.White,
+                                        color = if (order.paymentStatus == PaymentStatus.LUNAS) TKColor.TextOnGreen else TKColor.TextOnCream,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -310,7 +310,7 @@ fun OrderStatusScreen(
                         // ETA
                         order.eta?.let { eta ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Filled.Schedule, "Jadwal", tint = TKColor.Orange, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Filled.Schedule, "Jadwal", tint = TKColor.TextAccent, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(TKSpacing.Xs))
                                 Column {
                                     Text("Tiba sekitar ${eta.arriveAt}", color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
@@ -337,7 +337,7 @@ fun OrderStatusScreen(
                                     AvatarCircle(tech.fullName, size = 52)
                                     Spacer(Modifier.width(12.dp))
                                     Column {
-                                        Text(tech.fullName, color = TKColor.Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                                        Text(tech.fullName, color = TKColor.TextPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
                                         Text(
                                             "★ %.1f · %d pekerjaan".format(tech.ratingAvg, tech.jobsCount),
                                             color = TKColor.CreamText,
@@ -357,7 +357,7 @@ fun OrderStatusScreen(
                                         modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                                         shape = TKShape.Media,
                                         border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.Mist),
-                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.Ink)
+                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.TextPrimary)
                                     ) {
                                         Icon(Icons.Filled.Phone, "Telepon", modifier = Modifier.size(18.dp))
                                         Spacer(Modifier.width(TKSpacing.Xs))
@@ -369,7 +369,7 @@ fun OrderStatusScreen(
                                         modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                                         shape = TKShape.Media,
                                         border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.Mist),
-                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.Ink)
+                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.TextPrimary)
                                     ) {
                                         Icon(Icons.Filled.Chat, "Chat", modifier = Modifier.size(18.dp))
                                         Spacer(Modifier.width(TKSpacing.Xs))
@@ -391,7 +391,7 @@ fun OrderStatusScreen(
                                 Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Checkbox(checked = step.done, onCheckedChange = { viewModel.toggleChecklist(orderId, step.id, it, step.photoUrl, step.note) })
                                     Text(step.title, modifier = Modifier.weight(1f))
-                                    if (step.done) Text("Selesai", color = MaterialTheme.colorScheme.primary)
+                                    if (step.done) Text("Selesai", color = MaterialTheme.colorScheme.tertiary)
                                 }
                             }
                             TextButton(onClick = viewModel::toggleSignature) { Text("Tanda tangani pekerjaan") }
@@ -476,7 +476,7 @@ private fun InfoBanner(text: String) {
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(Icons.Filled.Info, "Informasi", tint = TKColor.Orange, modifier = Modifier.size(18.dp))
+        Icon(Icons.Filled.Info, "Informasi", tint = TKColor.TextAccent, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(10.dp))
         Text(text, color = TKColor.CreamText, fontSize = 13.sp)
     }
@@ -524,18 +524,18 @@ private fun TimelineCard(order: OrderDto) {
                     modifier = Modifier
                         .size(14.dp)
                         .clip(CircleShape)
-                        .background(if (isDone) TKColor.White else TKColor.White.copy(alpha = 0.4f))
+                        .background(if (isDone) TKColor.TextOnAccent else TKColor.TextOnAccent.copy(alpha = 0.4f))
                 )
                 Spacer(Modifier.width(12.dp))
                 Text(
                     label,
-                    color = TKColor.White,
+                    color = TKColor.TextOnAccent,
                     fontWeight = if (isDone) FontWeight.Bold else FontWeight.Normal,
                     fontSize = 14.sp,
                     modifier = Modifier.weight(1f)
                 )
                 if (eventTime != null) {
-                    Text(formatTime(eventTime), color = TKColor.White.copy(alpha = 0.9f), fontSize = 12.sp)
+                    Text(formatTime(eventTime), color = TKColor.TextOnAccent, fontSize = 12.sp)
                 }
             }
             if (index < steps.lastIndex) {
@@ -544,7 +544,7 @@ private fun TimelineCard(order: OrderDto) {
                         .padding(start = 6.dp)
                         .width(2.dp)
                         .height(18.dp)
-                        .background(TKColor.White.copy(alpha = 0.5f))
+                        .background(TKColor.TextOnAccent.copy(alpha = 0.5f))
                 )
             }
         }
@@ -593,7 +593,7 @@ private fun CancelDialog(
                         RadioButton(
                             selected = reason == quick,
                             onClick = { reason = quick },
-                            colors = RadioButtonDefaults.colors(selectedColor = TKColor.Orange)
+                            colors = RadioButtonDefaults.colors(selectedColor = TKColor.AccentText)
                         )
                         Spacer(Modifier.width(TKSpacing.Xs))
                         Text(quick, color = TKColor.White, fontSize = 14.sp)

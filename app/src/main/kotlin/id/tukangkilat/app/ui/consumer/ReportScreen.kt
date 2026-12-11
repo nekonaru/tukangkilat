@@ -197,10 +197,10 @@ fun ReportScreen(
                     RadioButton(
                         selected = selected,
                         onClick = { viewModel.onReason(reason) },
-                        colors = RadioButtonDefaults.colors(selectedColor = TKColor.Orange, unselectedColor = TKColor.CreamText)
+                        colors = RadioButtonDefaults.colors(selectedColor = TKColor.AccentText, unselectedColor = TKColor.CreamText)
                     )
                     Spacer(Modifier.width(TKSpacing.Xs))
-                    Text(reason.label, color = TKColor.Ink, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                    Text(reason.label, color = TKColor.TextPrimary, fontWeight = FontWeight.Medium, fontSize = 14.sp)
                 }
                 Spacer(Modifier.height(TKSpacing.Xs))
             }
@@ -277,7 +277,7 @@ fun ReportScreen(
                         Icon(
                             if (state.uploadingCount > 0) Icons.Filled.Check else Icons.Filled.AddAPhoto,
                             "Tambah foto",
-                            tint = TKColor.Orange,
+                            tint = TKColor.TextAccent,
                             modifier = Modifier.size(28.dp)
                         )
                         Spacer(Modifier.width(14.dp))

@@ -24,7 +24,7 @@ fun TKBarChart(
     modifier: Modifier = Modifier
 ) {
     if (values.isEmpty()) return
-    val color = MaterialTheme.colorScheme.primary
+    val color = MaterialTheme.colorScheme.tertiary
     val track = MaterialTheme.colorScheme.surfaceVariant
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val measurer: TextMeasurer = rememberTextMeasurer()

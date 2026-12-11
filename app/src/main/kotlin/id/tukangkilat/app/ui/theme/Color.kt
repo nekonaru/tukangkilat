@@ -174,4 +174,22 @@ object TKColor {
     val RedSoft: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.errorContainer
     val RedDeep: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.error
     val InkCard: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
+
+    // Semantic text/icon tokens. Prefer these at call sites over the legacy names above:
+    // Ink is a background color, White is a text color, and mixing them up produced
+    // invisible text (contrast 1.0). Each pairing below is covered by ContrastTest (WCAG AA).
+    /** Primary text and icons on surface, card and container backgrounds. */
+    val TextPrimary: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+    /** Secondary text and muted icons on surface backgrounds. */
+    val TextSecondary: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+    /** Text and icons on the primary (orange) container. */
+    val TextOnAccent: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary
+    /** Text and icons on cream (primary container) backgrounds. */
+    val TextOnCream: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.onPrimaryContainer
+    /** Text and icons on the error (red) container. */
+    val TextOnRed: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.onError
+    /** Text and icons on the success (green) container. */
+    val TextOnGreen: Color @Composable get() = tukangKilatColors().successContainer
+    /** Accent text/icons on light surfaces; primary orange alone does not reach 3:1 there. */
+    val TextAccent: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.tertiary
 }

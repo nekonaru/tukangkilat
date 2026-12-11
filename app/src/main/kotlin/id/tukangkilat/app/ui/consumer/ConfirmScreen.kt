@@ -132,7 +132,7 @@ fun ConfirmScreen(
                             .background(TKColor.Cream),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Filled.AssignmentTurnedIn, "Selesai", tint = TKColor.Orange, modifier = Modifier.size(56.dp))
+                        Icon(Icons.Filled.AssignmentTurnedIn, "Selesai", tint = TKColor.TextAccent, modifier = Modifier.size(56.dp))
                     }
                     Spacer(Modifier.height(20.dp))
                     Text(
@@ -158,7 +158,7 @@ fun ConfirmScreen(
                             .padding(TKSpacing.Sm)
                     ) {
                         Text("Perbaikan Listrik".takeIf { order.serviceName.isEmpty() } ?: order.serviceName,
-                            color = TKColor.Ink,
+                            color = TKColor.TextPrimary,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp)
                         Spacer(Modifier.height(4.dp))

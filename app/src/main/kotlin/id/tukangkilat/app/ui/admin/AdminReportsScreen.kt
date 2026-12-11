@@ -129,7 +129,7 @@ fun AdminReportsScreen(
             TabRow(
                 selectedTabIndex = state.tab,
                 containerColor = TKColor.Ink,
-                contentColor = TKColor.Orange
+                contentColor = TKColor.TextAccent
             ) {
                 listOf("Terbuka", "Semua").forEachIndexed { index, title ->
                     Tab(
@@ -189,7 +189,7 @@ private fun ReportCard(
             ) {
                 Text(
                     report.status.name.replace('_', ' '),
-                    color = if (report.status == IssueStatus.TERBUKA) TKColor.Orange else TKColor.GreenDeep,
+                    color = if (report.status == IssueStatus.TERBUKA) TKColor.TextOnCream else TKColor.GreenDeep,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -223,7 +223,7 @@ private fun ReportCard(
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     shape = TKShape.Media,
                     border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.InkLine),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.Ink)
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.TextPrimary)
                 ) { Text("Tutup", fontWeight = FontWeight.Bold) }
                 Button(
                     onClick = onRevisit,

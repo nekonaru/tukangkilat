@@ -340,7 +340,7 @@ fun OrderCard(
             Text("$date · $serviceName", style = MaterialTheme.typography.bodyMedium)
             Text(detail, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Spacer(Modifier.height(TKSpacing.Xs))
-            Text(Format.rupiah(total), style = MaterialTheme.typography.titleSmall, color = scheme.primary)
+            Text(Format.rupiah(total), style = MaterialTheme.typography.titleSmall, color = scheme.tertiary)
         }
     }
 }
@@ -414,7 +414,7 @@ fun TimelineStep(state: TimelineState, title: String, subtitle: String? = null) 
         ), contentAlignment = Alignment.Center) {
             when (state) {
                 TimelineState.Done -> Icon(Icons.Filled.Check, "Selesai", tint = extended.success, modifier = Modifier.size(16.dp))
-                TimelineState.Active -> Box(Modifier.size(10.dp).background(scheme.primary, CircleShape))
+                TimelineState.Active -> Box(Modifier.size(10.dp).background(scheme.tertiary, CircleShape))
                 TimelineState.Waiting -> Box(Modifier.size(10.dp).border(1.dp, scheme.outline, CircleShape))
             }
         }
@@ -436,12 +436,12 @@ fun ChatBubble(text: String, time: String, mine: Boolean) {
                 TKShape.Card
             ).padding(TKSpacing.Xs)
         ) {
-            Text(text, style = MaterialTheme.typography.bodyMedium)
+            Text(text, style = MaterialTheme.typography.bodyMedium, color = if (mine) scheme.onPrimaryContainer else scheme.onSurface)
             Spacer(Modifier.height(2.dp))
             Text(
                 "$time · ${if (mine) "Terkirim" else "Diterima"}",
                 style = MaterialTheme.typography.bodySmall,
-                color = scheme.onSurfaceVariant,
+                color = if (mine) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
                 textAlign = if (mine) TextAlign.End else TextAlign.Start,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -459,7 +459,7 @@ fun NotificationItem(title: String, body: String, time: String, unread: Boolean,
         ).padding(TKSpacing.Sm),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(Icons.Filled.Notifications, contentDescription = "Notifikasi", tint = scheme.primary)
+        Icon(Icons.Filled.Notifications, contentDescription = "Notifikasi", tint = scheme.tertiary)
         Spacer(Modifier.width(TKSpacing.Sm))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall)
@@ -535,7 +535,7 @@ fun JobOfferCard(
         elevation = CardDefaults.cardElevation(defaultElevation = TKElevation.Level1)
     ) {
         Column(Modifier.padding(TKSpacing.Sm)) {
-            Text(countdown, style = MaterialTheme.typography.titleLarge, color = scheme.primary)
+            Text(countdown, style = MaterialTheme.typography.titleLarge, color = scheme.tertiary)
             Text("$serviceLabel · $serviceName", style = MaterialTheme.typography.titleSmall)
             Text("${String.format(java.util.Locale.ROOT, "%.1f", distanceKm)} km · $area", style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
             Text("Estimasi bersih ${Format.rupiah(netFee)}", style = MaterialTheme.typography.titleSmall)
@@ -710,7 +710,7 @@ fun TKTopAppBar(
                 Icon(
                     painter = painterResource(R.drawable.ic_brand),
                     contentDescription = "Tukang Kilat",
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.tertiary,
                     modifier = Modifier.size(28.dp)
                 )
                 Spacer(Modifier.width(TKSpacing.Xs))

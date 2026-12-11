@@ -143,7 +143,7 @@ fun LoginScreen(
                 Icon(
                     Icons.Filled.Bolt,
                     contentDescription = null,
-                    tint = TKColor.Orange,
+                    tint = TKColor.TextAccent,
                     modifier = Modifier.size(30.dp)
                 )
                 Spacer(Modifier.width(10.dp))
@@ -201,7 +201,7 @@ fun LoginScreen(
                     Icon(
                         if (state.passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
                         contentDescription = "Tampilkan password",
-                        tint = TKColor.Ink.copy(alpha = 0.6f)
+                        tint = TKColor.TextSecondary
                     )
                 }
             }

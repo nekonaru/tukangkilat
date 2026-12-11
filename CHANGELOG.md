@@ -4,6 +4,13 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.22.0] - 2026-12-11
+
+### Diperbaiki
+
+- **Teks tak terlihat diperbaiki di semua layar.** Tombol, chip, kartu, dan dialog di layar konsumen, teknisi, dan admin memakai warna latar sebagai warna teks (kontras 1.0:1), sehingga label hilang di kedua tema. Semua layar kini memakai token teks semantik (on-surface, on-primary, on-cream, on-error) dan lolos unit test kontras WCAG AA di tema terang dan gelap.
+- **Oranye di permukaan terang digelapkan.** Ikon dan teks aksen yang memakai oranye primary mentah (2.7:1 di atas putih) kini memakai nada aksen lebih gelap, termasuk roda jam, bintang, tab, dan slider.
+
 ## [8.21.0] - 2026-12-11
 
 ### Diperbaiki
@@ -877,6 +884,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan p
 - **Data demo**: layanan (Perbaikan Listrik, Pipa Bocor, Servis AC), slot (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, akun demo untuk admin, konsumen, dan dua teknisi.
 - **Verifikasi**: tes integrasi backend mencakup autentikasi, RBAC, siklus pesanan lengkap, simulator pembayaran, aturan pembatalan, dan isolasi akses; tes unit state machine; build debug Android di CI; scan rahasia gitleaks.
 
+[8.22.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.22.0
 [8.21.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.21.0
 [8.20.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.20.0
 [8.19.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.19.0

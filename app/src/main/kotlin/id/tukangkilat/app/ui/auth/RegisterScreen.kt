@@ -141,7 +141,7 @@ fun RegisterScreen(
                     Icon(
                         if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
                         "Tampilkan password",
-                        tint = TKColor.Ink.copy(alpha = 0.6f)
+                        tint = TKColor.TextSecondary
                     )
                 }
             }
@@ -162,7 +162,7 @@ fun RegisterScreen(
                     Icon(
                         if (confirmVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
                         "Tampilkan password",
-                        tint = TKColor.Ink.copy(alpha = 0.6f)
+                        tint = TKColor.TextSecondary
                     )
                 }
             }

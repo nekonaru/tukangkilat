@@ -214,7 +214,7 @@ fun RegisterTechnicianScreen(
                     Icon(
                         if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
                         "Tampilkan password",
-                        tint = TKColor.Ink.copy(alpha = 0.6f)
+                        tint = TKColor.TextSecondary
                     )
                 }
             }
@@ -235,7 +235,7 @@ fun RegisterTechnicianScreen(
                     Icon(
                         if (confirmVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
                         "Tampilkan password",
-                        tint = TKColor.Ink.copy(alpha = 0.6f)
+                        tint = TKColor.TextSecondary
                     )
                 }
             }
@@ -261,7 +261,7 @@ fun RegisterTechnicianScreen(
                             .background(if (checked) TKColor.Orange else TKColor.InkLine),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (checked) Icon(Icons.Filled.Check, "Centang", tint = TKColor.White, modifier = Modifier.size(16.dp))
+                        if (checked) Icon(Icons.Filled.Check, "Centang", tint = TKColor.TextOnAccent, modifier = Modifier.size(16.dp))
                     }
                     Spacer(Modifier.width(12.dp))
                     Text(label, color = TKColor.White, fontWeight = FontWeight.Medium)
@@ -276,7 +276,7 @@ fun RegisterTechnicianScreen(
                 onValueChange = { v -> viewModel.onChange { copy(serviceRadiusKm = v.toInt()) } },
                 valueRange = 1f..50f,
                 steps = 48,
-                colors = SliderDefaults.colors(thumbColor = TKColor.Orange, activeTrackColor = TKColor.Orange, inactiveTrackColor = TKColor.InkLine)
+                colors = SliderDefaults.colors(thumbColor = TKColor.AccentText, activeTrackColor = TKColor.AccentText, inactiveTrackColor = TKColor.InkLine)
             )
 
             Spacer(Modifier.height(TKSpacing.Xs))
@@ -368,7 +368,7 @@ private fun PhotoUploadBox(
             }
         } else {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.CameraAlt, "Ambil foto", tint = TKColor.Orange)
+                Icon(Icons.Filled.CameraAlt, "Ambil foto", tint = TKColor.TextAccent)
                 Spacer(Modifier.width(TKSpacing.Xs))
                 Text(label, color = TKColor.White, fontWeight = FontWeight.Medium)
             }

@@ -181,7 +181,7 @@ fun TukangKilatApp(
                 Icon(
                     painter = painterResource(R.drawable.ic_brand),
                     contentDescription = "Tukang Kilat",
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.tertiary,
                     modifier = Modifier.size(96.dp)
                 )
                 Spacer(Modifier.height(24.dp))

@@ -187,11 +187,11 @@ fun DoneScreen(
                                 .padding(TKSpacing.Sm)
                         ) {
                             Text("Catatan ${order.technician?.fullName?.split(" ")?.firstOrNull() ?: "teknisi"}",
-                                color = TKColor.Ink,
+                                color = TKColor.TextPrimary,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp)
                             Spacer(Modifier.height(TKSpacing.Xs))
-                            Text(note, color = TKColor.Ink, fontSize = 14.sp)
+                            Text(note, color = TKColor.TextPrimary, fontSize = 14.sp)
                         }
                         Spacer(Modifier.height(TKSpacing.Sm))
                     }

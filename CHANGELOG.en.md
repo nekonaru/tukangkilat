@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.22.0] - 2026-12-11
+
+### Fixed
+
+- **Invisible text repaired everywhere.** Buttons, chips, cards and dialogs across consumer, technician and admin screens used background colors as text colors (contrast 1.0:1), so labels vanished in both themes. All screens now use semantic text tokens (on-surface, on-primary, on-cream, on-error) and pass a WCAG AA contrast unit test in light and dark.
+- **Orange on light surfaces darkened.** Accent icons and text that used raw primary orange (2.7:1 on white) now use the darker accent tone, including the time wheel, stars, tabs and sliders.
+
 ## [8.21.0] - 2026-12-11
 
 ### Fixed
@@ -877,6 +884,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Demo data**: seeded services (Perbaikan Listrik, Pipa Bocor, Servis AC), slots (09.00, 10.00-11.00, 13.00), promo `HEMAT25`, demo accounts for admin, consumer, and two technicians.
 - **Verification**: backend integration tests covering auth, RBAC, full order lifecycle, payment simulator, cancellation rules, and access isolation; shared module state machine tests; Android debug build in CI; gitleaks secret scan.
 
+[8.22.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.22.0
 [8.21.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.21.0
 [8.20.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.20.0
 [8.19.0]: https://github.com/nekonaru/tukangkilat/releases/tag/v8.19.0

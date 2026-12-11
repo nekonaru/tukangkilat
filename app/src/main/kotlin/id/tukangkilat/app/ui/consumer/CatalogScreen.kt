@@ -162,7 +162,7 @@ fun CatalogScreen(
                         TKCard {
                             Text(bundle.name, fontWeight = FontWeight.Bold)
                             Text(bundle.description, style = MaterialTheme.typography.bodySmall)
-                            Text("Diskon ${bundle.discountPercent} persen", color = MaterialTheme.colorScheme.primary)
+                            Text("Diskon ${bundle.discountPercent} persen", color = MaterialTheme.colorScheme.tertiary)
                         }
                     }
                 }

@@ -253,7 +253,7 @@ fun ChatScreen(
                 },
                 modifier = Modifier.size(TKSpacing.MinTouch)
             ) {
-                Icon(Icons.Filled.AddAPhoto, "Kirim foto", tint = TKColor.Orange)
+                Icon(Icons.Filled.AddAPhoto, "Kirim foto", tint = TKColor.TextAccent)
             }
             IconButton(
                 onClick = { viewModel.send(orderId, technicianSide) },
@@ -261,7 +261,7 @@ fun ChatScreen(
                     .size(TKSpacing.MinTouch)
                     .background(TKColor.Orange, androidx.compose.foundation.shape.CircleShape)
             ) {
-                Icon(Icons.Filled.Send, "Kirim", tint = TKColor.White)
+                Icon(Icons.Filled.Send, "Kirim", tint = TKColor.TextOnAccent)
             }
         }
     }
@@ -296,11 +296,11 @@ private fun ChatBubble(message: MessageDto, mine: Boolean) {
                 )
                 Spacer(Modifier.height(4.dp))
             }
-            Text(message.body, color = if (mine) TKColor.White else TKColor.Ink, fontSize = 14.sp)
+            Text(message.body, color = if (mine) TKColor.TextOnAccent else TKColor.TextPrimary, fontSize = 14.sp)
             Spacer(Modifier.height(4.dp))
             Text(
                 formatTime(message.createdAt),
-                color = if (mine) TKColor.White.copy(alpha = 0.8f) else TKColor.CreamText,
+                color = if (mine) TKColor.TextOnAccent else TKColor.CreamText,
                 fontSize = 11.sp
             )
         }

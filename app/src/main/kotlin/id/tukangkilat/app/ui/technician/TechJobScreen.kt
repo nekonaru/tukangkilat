@@ -200,7 +200,7 @@ fun TechJobScreen(
                             Spacer(Modifier.weight(1f))
                             // chat & phone
                             IconButton(onClick = onOpenChat) {
-                                Icon(Icons.Filled.Chat, "Pesan", tint = TKColor.Orange)
+                                Icon(Icons.Filled.Chat, "Pesan", tint = TKColor.TextAccent)
                             }
                         }
                         Spacer(Modifier.height(14.dp))
@@ -214,7 +214,7 @@ fun TechJobScreen(
                                 .padding(14.dp)
                         ) {
                             Row(verticalAlignment = Alignment.Top) {
-                                Icon(Icons.Filled.Place, "Lokasi", tint = TKColor.Orange, modifier = Modifier.padding(top = 2.dp))
+                                Icon(Icons.Filled.Place, "Lokasi", tint = TKColor.TextAccent, modifier = Modifier.padding(top = 2.dp))
                                 Spacer(Modifier.width(TKSpacing.Xs))
                                 Text(order.addressFull, color = TKColor.White, fontSize = 14.sp)
                             }
@@ -239,7 +239,7 @@ fun TechJobScreen(
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                             shape = TKShape.Media,
                             border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.InkLine),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.Ink)
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.TextPrimary)
                         ) {
                             Icon(Icons.Filled.Navigation, "Arah", modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(TKSpacing.Xs))
@@ -256,7 +256,7 @@ fun TechJobScreen(
                                 .background(TKColor.Card)
                                 .padding(14.dp)
                         ) {
-                            Text(order.description, color = TKColor.Ink, fontSize = 14.sp)
+                            Text(order.description, color = TKColor.TextPrimary, fontSize = 14.sp)
                         }
                         Spacer(Modifier.height(12.dp))
 

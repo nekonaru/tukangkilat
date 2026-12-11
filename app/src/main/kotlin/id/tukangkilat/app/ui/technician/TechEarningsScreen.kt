@@ -139,21 +139,21 @@ fun TechEarningsScreen(
                             .background(TKColor.Orange)
                             .padding(18.dp)
                     ) {
-                        Text("Saldo tersedia", color = TKColor.White.copy(alpha = 0.9f), fontSize = 13.sp)
+                        Text("Saldo tersedia", color = TKColor.TextOnAccent, fontSize = 13.sp)
                         Spacer(Modifier.height(6.dp))
                         Text(
                             Format.rupiah(earnings.balance),
-                            color = TKColor.White,
+                            color = TKColor.TextOnAccent,
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 32.sp
                         )
                         Spacer(Modifier.height(12.dp))
                         Button(
                             onClick = { viewModel.requestPayout() },
-                            colors = ButtonDefaults.buttonColors(containerColor = TKColor.White, contentColor = TKColor.Ink),
+                            colors = ButtonDefaults.buttonColors(containerColor = TKColor.Card, contentColor = TKColor.TextPrimary),
                             shape = TKShape.Media
                         ) {
-                            Text("Tarik saldo", color = TKColor.Ink, fontWeight = FontWeight.ExtraBold)
+                            Text("Tarik saldo", color = TKColor.TextPrimary, fontWeight = FontWeight.ExtraBold)
                         }
                     }
                     Spacer(Modifier.height(TKSpacing.Sm))

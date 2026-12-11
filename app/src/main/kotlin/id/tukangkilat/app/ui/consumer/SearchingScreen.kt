@@ -231,17 +231,17 @@ fun SearchingScreen(
                         .padding(TKSpacing.Sm)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.ElectricBolt, "Listrik", tint = TKColor.Ink)
+                        Icon(Icons.Filled.ElectricBolt, "Listrik", tint = TKColor.TextPrimary)
                         Spacer(Modifier.width(TKSpacing.Xs))
                         Column {
-                            Text(order.serviceName, color = TKColor.Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text(order.serviceName, color = TKColor.TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                             Text(order.description, color = TKColor.CreamText, fontSize = 12.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         }
                     }
                     Spacer(Modifier.height(TKSpacing.Xs))
                     HorizontalDivider(color = TKColor.Mist.copy(alpha = 0.4f))
                     Spacer(Modifier.height(TKSpacing.Xs))
-                    Text("${order.scheduledDate} · ${order.slotLabel}", color = TKColor.Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    Text("${order.scheduledDate} · ${order.slotLabel}", color = TKColor.TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                 }
             }
 
@@ -254,10 +254,10 @@ fun SearchingScreen(
                     .padding(14.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Schedule, "Jadwal", tint = TKColor.Orange, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Filled.Schedule, "Jadwal", tint = TKColor.TextAccent, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(10.dp))
                     Column {
-                        Text("Biasanya kurang dari 3 menit", color = TKColor.Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("Biasanya kurang dari 3 menit", color = TKColor.TextPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         Text(
                             "Jadwal dan total ${order?.total?.let { Format.rupiah(it) } ?: ""} tidak berubah.",
                             color = TKColor.CreamText,
@@ -352,7 +352,7 @@ private fun PulsingBolt() {
                 .background(TKColor.InkSoft),
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Filled.ElectricBolt, "Listrik", tint = TKColor.Orange, modifier = Modifier.size(34.dp))
+            Icon(Icons.Filled.ElectricBolt, "Listrik", tint = TKColor.TextAccent, modifier = Modifier.size(34.dp))
         }
     }
 }
@@ -419,7 +419,7 @@ private fun RescheduleDialog(
                             RadioButton(
                                 selected = selectedSlot == slot.id,
                                 onClick = { selectedSlot = slot.id },
-                                colors = RadioButtonDefaults.colors(selectedColor = TKColor.Orange)
+                                colors = RadioButtonDefaults.colors(selectedColor = TKColor.AccentText)
                             )
                             Spacer(Modifier.width(TKSpacing.Xs))
                             Text(slot.label, color = TKColor.White)

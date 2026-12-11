@@ -390,7 +390,7 @@ private fun ActiveJobCard(order: OrderSummaryDto, onClick: () -> Unit) {
         Row {
             Text(order.code, color = TKColor.Mist, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
-            Text(statusLabel(order.status), color = TKColor.AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(statusLabel(order.status), color = TKColor.TextOnCream, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
         Text(order.serviceName, color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
         Text("${order.scheduledDate} · ${order.slotLabel}", color = TKColor.Mist, fontSize = 12.sp)

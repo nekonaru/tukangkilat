@@ -148,7 +148,7 @@ fun AdminOrdersScreen(
                     val selected = state.filter == value
                     Text(
                         label,
-                        color = if (selected) TKColor.White else TKColor.Mist,
+                        color = if (selected) TKColor.TextOnAccent else TKColor.Mist,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier
