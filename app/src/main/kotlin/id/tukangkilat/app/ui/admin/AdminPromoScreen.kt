@@ -142,7 +142,7 @@ fun AdminPromoScreen(
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(onClick = { showAdd = true }) {
-                        Icon(Icons.Filled.Add, "Tambah promo", tint = TKColor.Orange)
+                        Icon(Icons.Filled.Add, "Tambah promo", tint = TKColor.TextAccent)
                     }
                 }
                 if (state.promos.isEmpty()) {

@@ -222,7 +222,7 @@ fun TechAccountScreen(
                             val selected = key in state.skills
                             Text(
                                 label,
-                                color = if (selected) TKColor.White else TKColor.Mist,
+                                color = if (selected) TKColor.TextOnAccent else TKColor.Mist,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
                                 modifier = Modifier
@@ -242,7 +242,7 @@ fun TechAccountScreen(
                         valueRange = 1f..50f,
                         steps = 48,
                         modifier = Modifier.padding(horizontal = 20.dp),
-                        colors = SliderDefaults.colors(thumbColor = TKColor.Orange, activeTrackColor = TKColor.Orange, inactiveTrackColor = TKColor.InkLine)
+                        colors = SliderDefaults.colors(thumbColor = TKColor.AccentText, activeTrackColor = TKColor.AccentText, inactiveTrackColor = TKColor.InkLine)
                     )
                     Spacer(Modifier.height(TKSpacing.Xs))
                     if (state.saving) {
@@ -294,7 +294,7 @@ private fun ReviewCard(review: id.tukangkilat.shared.ReviewDto) {
                     Icon(
                         if (i <= review.stars) Icons.Filled.Star else Icons.Filled.StarBorder,
                         contentDescription = null,
-                        tint = TKColor.Orange,
+                        tint = TKColor.TextAccent,
                         modifier = Modifier.size(14.dp)
                     )
                 }
@@ -342,10 +342,10 @@ private fun AccountRow(icon: androidx.compose.ui.graphics.vector.ImageVector, la
             .padding(horizontal = 22.dp, vertical = 15.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, label, tint = if (danger) TKColor.Red else TKColor.Orange)
+        Icon(icon, label, tint = if (danger) TKColor.Red else TKColor.TextAccent)
         Spacer(Modifier.width(TKSpacing.Sm))
         Text(label, color = if (danger) TKColor.Red else TKColor.White, fontWeight = FontWeight.Medium, fontSize = 16.sp, modifier = Modifier.weight(1f))
-        Icon(Icons.Filled.ChevronRight, "Lanjut", tint = TKColor.InkLine)
+        Icon(Icons.Filled.ChevronRight, "Lanjut", tint = TKColor.TextSecondary)
     }
 }
 

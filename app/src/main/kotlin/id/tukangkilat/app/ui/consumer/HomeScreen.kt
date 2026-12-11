@@ -218,7 +218,7 @@ fun HomeScreen(
                         Icon(
                             painter = painterResource(R.drawable.ic_brand),
                             contentDescription = "Tukang Kilat",
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MaterialTheme.colorScheme.tertiary,
                             modifier = Modifier.size(30.dp)
                         )
                         Spacer(Modifier.width(10.dp))
@@ -226,7 +226,7 @@ fun HomeScreen(
                     }
                     Spacer(Modifier.height(14.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.Place, "Lokasi", tint = TKColor.Orange, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Filled.Place, "Lokasi", tint = TKColor.TextAccent, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(
                             state.primaryAddress?.let { addr ->
@@ -251,20 +251,20 @@ fun HomeScreen(
                             .semantics { contentDescription = "Cari layanan" },
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Filled.Search, "Cari", tint = TKColor.White)
+                        Icon(Icons.Filled.Search, "Cari", tint = TKColor.TextOnAccent)
                         Spacer(Modifier.width(10.dp))
                         androidx.compose.foundation.text.BasicTextField(
                             value = state.query,
                             onValueChange = viewModel::onQuery,
                             modifier = Modifier.weight(1f),
                             textStyle = androidx.compose.ui.text.TextStyle(
-                                color = TKColor.White,
+                                color = TKColor.TextOnAccent,
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Medium
                             ),
                             decorationBox = { inner ->
                                 if (state.query.isEmpty()) {
-                                    Text("Butuh bantuan apa hari ini?", color = TKColor.White.copy(alpha = 0.85f), fontSize = 15.sp)
+                                    Text("Butuh bantuan apa hari ini?", color = TKColor.TextOnAccent, fontSize = 15.sp)
                                 }
                                 inner()
                             },
@@ -318,7 +318,7 @@ fun HomeScreen(
                             .padding(TKSpacing.Sm),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Filled.Search, "Cari", tint = TKColor.Orange, modifier = Modifier.size(24.dp))
+                        Icon(Icons.Filled.Search, "Cari", tint = TKColor.TextAccent, modifier = Modifier.size(24.dp))
                         Spacer(Modifier.width(12.dp))
                         Column {
                             Text("Cari teknisi terverifikasi", color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
@@ -371,7 +371,7 @@ private fun ServiceCard(service: ServiceDto, onClick: () -> Unit) {
                 .background(TKColor.Ink),
             contentAlignment = Alignment.Center
         ) {
-            Icon(serviceIcon(service.icon), service.name, tint = TKColor.Orange, modifier = Modifier.size(26.dp))
+            Icon(serviceIcon(service.icon), service.name, tint = TKColor.TextAccent, modifier = Modifier.size(26.dp))
         }
         Spacer(Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
@@ -406,7 +406,7 @@ private fun ActiveOrderCard(order: OrderSummaryDto, onClick: () -> Unit, onCance
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = onClick) {
-                    Text("Bayar sekarang", color = TKColor.Orange, fontWeight = FontWeight.Bold)
+                    Text("Bayar sekarang", color = TKColor.TextOnCream, fontWeight = FontWeight.Bold)
                 }
                 TextButton(onClick = onCancel) { Text("Batalkan", color = TKColor.Red) }
             }

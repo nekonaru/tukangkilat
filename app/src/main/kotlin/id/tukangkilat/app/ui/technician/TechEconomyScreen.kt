@@ -247,7 +247,7 @@ fun TechEconomyScreen(onBack: () -> Unit, viewModel: TechEconomyViewModel = hilt
                         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                             Text("${item.name} · ${item.pricePoints} poin", modifier = Modifier.weight(1f))
                             if (!item.owned) TextButton(onClick = { viewModel.buyGear(item.id) }) { Text("Beli") }
-                            else Text("Dimiliki", color = MaterialTheme.colorScheme.primary)
+                            else Text("Dimiliki", color = MaterialTheme.colorScheme.tertiary)
                         }
                     }
                 }

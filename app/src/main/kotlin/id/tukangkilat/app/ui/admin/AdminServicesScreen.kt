@@ -136,7 +136,7 @@ fun AdminServicesScreen(
                         modifier = Modifier.fillMaxWidth().heightIn(min = TKSpacing.MinTouch),
                         colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange, contentColor = TKColor.OnAccent),
                         shape = TKShape.Media
-                    ) { Text("Layanan baru", color = TKColor.White, fontWeight = FontWeight.Bold) }
+                    ) { Text("Layanan baru", color = TKColor.TextOnAccent, fontWeight = FontWeight.Bold) }
                 }
                 Spacer(Modifier.height(TKSpacing.Xs))
                 LazyColumn(
@@ -215,7 +215,7 @@ private fun ServiceRow(
                 modifier = Modifier.heightIn(min = 48.dp),
                 shape = RoundedCornerShape(10.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.InkLine),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.Ink)
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.TextPrimary)
             ) {
                 Icon(Icons.Filled.Edit, "Ubah", modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))

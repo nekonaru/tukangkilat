@@ -100,7 +100,7 @@ fun LoadingView(
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         if (!timedOut) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.tertiary)
                 Spacer(Modifier.height(12.dp))
                 Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -227,7 +227,7 @@ fun RatingStars(rating: Double, modifier: Modifier = Modifier, starSize: Int = 1
             Icon(
                 if (filled) Icons.Filled.Star else Icons.Filled.StarBorder,
                 contentDescription = "Rating $i dari 5",
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.tertiary,
                 modifier = Modifier.size(starSize.dp)
             )
         }
@@ -273,7 +273,7 @@ fun TKWordmark(
     Text(
         text = buildAnnotatedString {
             withStyle(SpanStyle(color = baseColor, fontWeight = FontWeight.ExtraBold)) { append("Tukang") }
-            withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.ExtraBold)) { append("Kilat") }
+            withStyle(SpanStyle(color = MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.ExtraBold)) { append("Kilat") }
         },
         modifier = modifier,
         fontSize = fontSize,

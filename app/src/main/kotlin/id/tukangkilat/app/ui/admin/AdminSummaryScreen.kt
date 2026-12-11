@@ -444,7 +444,7 @@ private fun AdminMenuCard(
                 .background(TKColor.Ink),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, "Masuk", tint = TKColor.Orange)
+            Icon(icon, "Masuk", tint = TKColor.TextAccent)
         }
         Spacer(Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {

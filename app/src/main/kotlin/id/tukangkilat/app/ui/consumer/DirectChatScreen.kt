@@ -446,7 +446,7 @@ fun DirectChatScreen(
                 }
                 if (technicianSide) {
                     TextButton(onClick = { showProposal = true }) {
-                        Text("Ajukan penawaran harga", color = MaterialTheme.colorScheme.primary)
+                        Text("Ajukan penawaran harga", color = MaterialTheme.colorScheme.tertiary)
                     }
                 }
                 Row(Modifier.padding(TKSpacing.Xs), verticalAlignment = Alignment.CenterVertically) {
@@ -461,10 +461,10 @@ fun DirectChatScreen(
                             androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly
                         )
                     ) }) {
-                        Icon(Icons.Filled.AddAPhoto, "Kirim foto", tint = TKColor.Orange)
+                        Icon(Icons.Filled.AddAPhoto, "Kirim foto", tint = TKColor.TextAccent)
                     }
                     IconButton(onClick = { viewModel.send(peerId, technicianSide) }) {
-                        Icon(Icons.Filled.Send, "Kirim", tint = MaterialTheme.colorScheme.primary)
+                        Icon(Icons.Filled.Send, "Kirim", tint = MaterialTheme.colorScheme.tertiary)
                     }
                 }
             }

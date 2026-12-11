@@ -140,7 +140,7 @@ fun ChatListScreen(
                             .padding(TKSpacing.Sm),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Filled.Chat, contentDescription = "Chat", tint = MaterialTheme.colorScheme.primary)
+                        Icon(Icons.Filled.Chat, contentDescription = "Chat", tint = MaterialTheme.colorScheme.tertiary)
                         Spacer(Modifier.width(TKSpacing.Sm))
                         Column(Modifier.weight(1f)) {
                             Text(order.code, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)

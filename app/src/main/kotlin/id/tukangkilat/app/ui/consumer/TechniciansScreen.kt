@@ -226,7 +226,7 @@ private fun TechnicianCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     Icons.Filled.Star, "Rating",
-                    tint = TKColor.Orange,
+                    tint = TKColor.TextAccent,
                     modifier = Modifier.size(13.dp)
                 )
                 Spacer(Modifier.width(4.dp))
@@ -243,7 +243,7 @@ private fun TechnicianCard(
             }
         }
         IconButton(onClick = onChat) {
-            Icon(Icons.Filled.Chat, "Chat teknisi", tint = TKColor.Orange)
+            Icon(Icons.Filled.Chat, "Chat teknisi", tint = TKColor.TextAccent)
         }
         IconButton(onClick = onFavorite) {
             Icon(

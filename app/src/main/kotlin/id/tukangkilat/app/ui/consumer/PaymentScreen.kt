@@ -367,11 +367,11 @@ private fun PaymentSelectContent(
                         .background(TKColor.Orange)
                         .padding(TKSpacing.Sm)
                 ) {
-                    Text(order.serviceName, color = TKColor.White, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                    Text(order.serviceName, color = TKColor.TextOnAccent, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
                     Spacer(Modifier.height(4.dp))
-                    Text(order.description, color = TKColor.White.copy(alpha = 0.9f), fontSize = 13.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    Text(order.description, color = TKColor.TextOnAccent, fontSize = 13.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     Spacer(Modifier.height(6.dp))
-                    Text("${prettyDateId(order.scheduledDate)} · ${order.slotLabel}", color = TKColor.White.copy(alpha = 0.8f), fontSize = 12.sp)
+                    Text("${prettyDateId(order.scheduledDate)} · ${order.slotLabel}", color = TKColor.TextOnAccent, fontSize = 12.sp)
                 }
                 Spacer(Modifier.height(TKSpacing.Sm))
 
@@ -504,7 +504,7 @@ private fun MethodCard(
             modifier = Modifier
                 .size(22.dp)
                 .clip(CircleShape)
-                .border(2.dp, if (selected) TKColor.Orange else TKColor.Mist, CircleShape),
+                .border(2.dp, if (selected) TKColor.AccentText else TKColor.Mist, CircleShape),
             contentAlignment = Alignment.Center
         ) {
             if (selected) {
@@ -512,7 +512,7 @@ private fun MethodCard(
                     modifier = Modifier
                         .size(12.dp)
                         .clip(CircleShape)
-                        .background(TKColor.Orange)
+                        .background(TKColor.AccentText)
                 )
             }
         }
@@ -547,7 +547,7 @@ private fun PaymentPendingContent(
             Icon(
                 Icons.Filled.AccountBalance,
                 "Transfer bank",
-                tint = TKColor.Orange,
+                tint = TKColor.TextAccent,
                 modifier = Modifier.size(56.dp)
             )
             Spacer(Modifier.height(TKSpacing.Sm))
@@ -616,7 +616,7 @@ private fun PaymentPendingContent(
             }
             Spacer(Modifier.height(18.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.CalendarMonth, "Tanggal", tint = TKColor.Orange, modifier = Modifier.size(18.dp))
+                Icon(Icons.Filled.CalendarMonth, "Tanggal", tint = TKColor.TextAccent, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(TKSpacing.Xs))
                 Text(
                     "Sisa waktu: %02d:%02d".format(mm, ss),

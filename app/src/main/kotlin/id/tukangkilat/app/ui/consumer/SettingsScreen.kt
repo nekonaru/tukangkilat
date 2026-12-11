@@ -218,7 +218,7 @@ private fun ThemeOption(label: String, mode: ThemeMode, selected: ThemeMode, onS
         RadioButton(selected = mode == selected, onClick = { onSelect(mode) })
         Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         if (mode == selected) {
-            Icon(Icons.Filled.Check, "Terpilih", tint = MaterialTheme.colorScheme.primary)
+            Icon(Icons.Filled.Check, "Terpilih", tint = MaterialTheme.colorScheme.tertiary)
         }
     }
 }

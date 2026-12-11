@@ -175,7 +175,7 @@ fun TechJobsScreen(
             TabRow(
                 selectedTabIndex = state.tab,
                 containerColor = TKColor.Ink,
-                contentColor = TKColor.Orange
+                contentColor = TKColor.TextAccent
             ) {
                 listOf("Tawaran (${state.offers.size})", "Terjadwal (${state.active.size})", "Riwayat (${state.history.size})").forEachIndexed { index, title ->
                     Tab(
@@ -272,7 +272,7 @@ private fun OfferCard(
     ) {
         Row {
             Column(modifier = Modifier.weight(1f)) {
-                Text(offer.serviceName, color = TKColor.Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                Text(offer.serviceName, color = TKColor.TextPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
                 if (offer.isRevisit) {
                     Text("Kunjungan ulang", color = TKColor.AccentText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
@@ -285,7 +285,7 @@ private fun OfferCard(
             ) {
                 Text(
                     "%02d:%02d".format(mm, ss),
-                    color = if (seconds <= 15) TKColor.White else TKColor.Orange,
+                    color = if (seconds <= 15) TKColor.TextOnRed else TKColor.TextOnCream,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 15.sp
                 )
@@ -304,7 +304,7 @@ private fun OfferCard(
                 modifier = Modifier.weight(1f).heightIn(min = TKSpacing.MinTouch),
                 shape = TKShape.Media,
                 border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.CreamText),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.Ink)
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.TextPrimary)
             ) { Text("Tolak", fontWeight = FontWeight.Bold) }
             Button(
                 onClick = onAccept,
@@ -321,7 +321,7 @@ private fun OfferRow(icon: androidx.compose.ui.graphics.vector.ImageVector, text
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
         Icon(icon, "Detail", tint = TKColor.CreamText, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(TKSpacing.Xs))
-        Text(text, color = TKColor.Ink, fontSize = 13.sp)
+        Text(text, color = TKColor.TextPrimary, fontSize = 13.sp)
     }
 }
 
@@ -353,7 +353,7 @@ private fun RejectDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
                         RadioButton(
                             selected = reason == r,
                             onClick = { reason = r },
-                            colors = RadioButtonDefaults.colors(selectedColor = TKColor.Orange)
+                            colors = RadioButtonDefaults.colors(selectedColor = TKColor.AccentText)
                         )
                         Spacer(Modifier.width(TKSpacing.Xs))
                         Text(r, color = TKColor.White, fontSize = 14.sp)

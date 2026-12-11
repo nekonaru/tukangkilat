@@ -375,13 +375,13 @@ fun OrderFormScreen(
                             else -> Icons.Filled.ElectricBolt
                         },
                         null,
-                        tint = TKColor.White,
+                        tint = TKColor.TextOnAccent,
                         modifier = Modifier.size(30.dp)
                     )
                     Spacer(Modifier.width(12.dp))
                     Column {
-                        Text(service.name, color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                        Text("Biaya jasa ${Format.rupiah(service.basePrice)}", color = TKColor.White.copy(alpha = 0.9f), fontSize = 12.sp)
+                        Text(service.name, color = TKColor.TextOnAccent, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text("Biaya jasa ${Format.rupiah(service.basePrice)}", color = TKColor.TextOnAccent, fontSize = 12.sp)
                     }
                 }
             }
@@ -393,7 +393,7 @@ fun OrderFormScreen(
                     val selected = service.id == state.selectedServiceId
                     Text(
                         service.name,
-                        color = if (selected) TKColor.White else TKColor.Mist,
+                        color = if (selected) TKColor.TextOnAccent else TKColor.Mist,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier
@@ -425,7 +425,7 @@ fun OrderFormScreen(
                     val selected = state.severity == value
                     Text(
                         label,
-                        color = if (selected) TKColor.White else TKColor.Mist,
+                        color = if (selected) TKColor.TextOnAccent else TKColor.Mist,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier
@@ -527,7 +527,7 @@ fun OrderFormScreen(
                                 CircularProgressIndicator(color = TKColor.AccentText, modifier = Modifier.size(24.dp))
                             } else {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Icon(Icons.Filled.AddAPhoto, "Tambah foto", tint = TKColor.Orange)
+                                    Icon(Icons.Filled.AddAPhoto, "Tambah foto", tint = TKColor.TextAccent)
                                     Text("Tambah", color = TKColor.AccentText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                 }
                             }
@@ -610,7 +610,7 @@ fun OrderFormScreen(
                 onClick = { locationPermission.launch(Manifest.permission.ACCESS_FINE_LOCATION) },
                 enabled = !state.isLocating
             ) {
-                Icon(Icons.Filled.MyLocation, "Gunakan lokasi saya", tint = TKColor.Orange)
+                Icon(Icons.Filled.MyLocation, "Gunakan lokasi saya", tint = TKColor.TextAccent)
                 Spacer(Modifier.width(TKSpacing.Xs))
                 Text(
                     if (state.isLocating) "Mencari lokasi..." else "Gunakan lokasi saya",
@@ -685,9 +685,9 @@ private fun DateSelector(date: String, onDate: (String) -> Unit) {
             .padding(TKSpacing.Sm),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(Icons.Filled.CalendarMonth, "Tanggal", tint = TKColor.White)
+        Icon(Icons.Filled.CalendarMonth, "Tanggal", tint = TKColor.TextOnAccent)
         Spacer(Modifier.width(12.dp))
-        Text(label.replaceFirstChar { it.uppercase() }, color = TKColor.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+        Text(label.replaceFirstChar { it.uppercase() }, color = TKColor.TextOnAccent, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
     }
 }
 
@@ -727,7 +727,7 @@ private fun AddressPickerDialog(
                             RadioButton(
                                 selected = address.id == selectedId,
                                 onClick = { onSelect(address.id); show = false },
-                                colors = RadioButtonDefaults.colors(selectedColor = TKColor.Orange, unselectedColor = TKColor.Mist)
+                                colors = RadioButtonDefaults.colors(selectedColor = TKColor.AccentText, unselectedColor = TKColor.Mist)
                             )
                             Spacer(Modifier.width(TKSpacing.Xs))
                             Column(modifier = Modifier.weight(1f)) {
@@ -770,7 +770,7 @@ private fun TimeWheelDialog(initial: String?, onDismiss: () -> Unit, onConfirm: 
                     WheelColumn((0..23).map { "%02d".format(it) }, hour) { hour = it }
                     Text(
                         ":",
-                        color = TKColor.Ink,
+                        color = TKColor.TextPrimary,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.align(Alignment.CenterVertically)
@@ -778,7 +778,7 @@ private fun TimeWheelDialog(initial: String?, onDismiss: () -> Unit, onConfirm: 
                     WheelColumn((0..59).map { "%02d".format(it) }, minute) { minute = it }
                 }
                 Spacer(Modifier.height(8.dp))
-                Text("Jam kunjungan: %02d:%02d WIB".format(hour, minute), color = TKColor.Ink, fontWeight = FontWeight.Bold)
+                Text("Jam kunjungan: %02d:%02d WIB".format(hour, minute), color = TKColor.TextPrimary, fontWeight = FontWeight.Bold)
             }
         },
         confirmButton = {
@@ -808,7 +808,7 @@ private fun WheelColumn(items: List<String>, selected: Int, onSelected: (Int) ->
                 Box(Modifier.fillMaxWidth().height(44.dp), contentAlignment = Alignment.Center) {
                     Text(
                         items[index],
-                        color = if (active) TKColor.Orange else TKColor.Mist,
+                        color = if (active) TKColor.AccentText else TKColor.Mist,
                         fontWeight = if (active) FontWeight.ExtraBold else FontWeight.Medium,
                         fontSize = if (active) 22.sp else 16.sp
                     )
@@ -817,7 +817,7 @@ private fun WheelColumn(items: List<String>, selected: Int, onSelected: (Int) ->
         }
         Box(
             Modifier.align(Alignment.Center).fillMaxWidth().height(44.dp)
-                .border(1.dp, TKColor.Orange, RoundedCornerShape(10.dp))
+                .border(1.dp, TKColor.AccentText, RoundedCornerShape(10.dp))
         )
     }
 }

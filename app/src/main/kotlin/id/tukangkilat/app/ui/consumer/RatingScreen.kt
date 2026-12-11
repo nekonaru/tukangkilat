@@ -246,7 +246,7 @@ private fun RatingForm(
                         Icon(
                             if (i <= state.stars) Icons.Filled.Star else Icons.Filled.StarBorder,
                             null,
-                            tint = TKColor.Orange,
+                            tint = TKColor.TextAccent,
                             modifier = Modifier.size(44.dp)
                         )
                     }
@@ -269,13 +269,13 @@ private fun RatingForm(
                     val selected = tag in state.tags
                     Text(
                         tag,
-                        color = if (selected) TKColor.Ink else TKColor.Orange,
+                        color = if (selected) TKColor.TextOnAccent else TKColor.AccentText,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier
                             .clip(RoundedCornerShape(20.dp))
                             .background(if (selected) TKColor.Orange else TKColor.Card)
-                            .border(1.dp, TKColor.Orange, RoundedCornerShape(20.dp))
+                            .border(1.dp, TKColor.AccentText, RoundedCornerShape(20.dp))
                             .clickable { onToggleTag(tag) }
                             .padding(horizontal = TKSpacing.Screen, vertical = 9.dp)
                     )
@@ -377,7 +377,7 @@ internal fun ReceiptContent(order: OrderDto, onBack: () -> Unit, isFavorite: Boo
                 Spacer(Modifier.height(10.dp))
                 Text(
                     "${order.addressLabel} · ${order.serviceName}",
-                    color = TKColor.Ink,
+                    color = TKColor.TextPrimary,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp
                 )
@@ -401,7 +401,7 @@ internal fun ReceiptContent(order: OrderDto, onBack: () -> Unit, isFavorite: Boo
                     )
                     Text(
                         Format.rupiah(order.total),
-                        color = TKColor.Ink,
+                        color = TKColor.TextPrimary,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 15.sp
                     )
@@ -415,12 +415,12 @@ internal fun ReceiptContent(order: OrderDto, onBack: () -> Unit, isFavorite: Boo
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 shape = TKShape.Card,
                 border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.InkLine),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.Ink)
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.TextPrimary)
             ) {
                 Icon(
                     if (isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
                     null,
-                    tint = TKColor.Orange,
+                    tint = TKColor.TextAccent,
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(Modifier.width(10.dp))
@@ -432,7 +432,7 @@ internal fun ReceiptContent(order: OrderDto, onBack: () -> Unit, isFavorite: Boo
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 shape = TKShape.Card,
                 border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.InkLine),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.Ink)
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.TextPrimary)
             ) {
                 Icon(Icons.Filled.Send, "Kirim", modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(10.dp))
@@ -454,7 +454,7 @@ private fun ShareReceiptButton(order: OrderDto) {
         modifier = Modifier.fillMaxWidth().height(52.dp),
         shape = TKShape.Card,
         border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.InkLine),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.Ink)
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.TextPrimary)
     ) {
         Icon(Icons.Filled.Send, "Kirim", modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(10.dp))
