@@ -6,6 +6,7 @@ import id.tukangkilat.app.ui.theme.TKSpacing
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -211,6 +212,7 @@ fun TechJobScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(16.dp))
+                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
                                 .background(TKColor.InkSoft)
                                 .padding(14.dp)
                         ) {
@@ -274,6 +276,7 @@ fun TechJobScreen(
                                         modifier = Modifier
                                             .size(110.dp)
                                             .clip(TKShape.Media)
+                                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Media)
                                             .background(TKColor.InkSoft)
                                     )
                                 }

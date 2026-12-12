@@ -157,6 +157,7 @@ fun DoneScreen(
                                 modifier = Modifier
                                     .size(150.dp)
                                     .clip(RoundedCornerShape(16.dp))
+                                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
                                     .background(TKColor.InkSoft)
                                     .clickable { zoomPhoto = url }
                             )

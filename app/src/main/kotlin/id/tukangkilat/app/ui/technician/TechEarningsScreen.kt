@@ -4,6 +4,7 @@ import id.tukangkilat.app.ui.theme.TKShape
 import id.tukangkilat.app.ui.theme.TKSpacing
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -176,6 +177,7 @@ fun TechEarningsScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(TKShape.Media)
+                                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Media)
                                         .background(TKColor.InkSoft)
                                         .padding(12.dp),
                                     verticalAlignment = Alignment.CenterVertically
@@ -218,6 +220,7 @@ private fun EarningRow(entry: EarningEntryDto) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
             .background(TKColor.InkSoft)
             .padding(14.dp)
     ) {

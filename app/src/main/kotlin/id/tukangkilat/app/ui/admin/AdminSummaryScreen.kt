@@ -9,6 +9,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -275,6 +276,7 @@ fun AdminSummaryScreen(
                                         modifier = Modifier
                                             .weight(1f)
                                             .clip(TKShape.Media)
+                                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Media)
                                             .background(TKColor.InkSoft)
                                             .padding(10.dp)
                                     ) {
@@ -361,6 +363,7 @@ private fun StatCard(label: String, value: String, modifier: Modifier = Modifier
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
             .background(TKColor.InkSoft)
             .padding(14.dp)
     ) {
@@ -382,6 +385,7 @@ private fun AdminMenuCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
             .background(TKColor.InkSoft)
             .clickable(onClick = onClick, interactionSource = pressSource)
             .tkPressScale(pressSource)

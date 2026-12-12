@@ -4,6 +4,7 @@ import id.tukangkilat.app.ui.theme.TKShape
 import id.tukangkilat.app.ui.theme.TKSpacing
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -175,6 +176,7 @@ private fun ReportCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(TKShape.Card)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Card)
             .background(TKColor.InkSoft)
             .padding(TKSpacing.Sm)
     ) {
