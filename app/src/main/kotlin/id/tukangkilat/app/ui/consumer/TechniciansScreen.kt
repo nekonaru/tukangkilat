@@ -4,6 +4,7 @@ import id.tukangkilat.app.ui.theme.TKShape
 import id.tukangkilat.app.ui.theme.TKSpacing
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -124,7 +125,7 @@ fun TechniciansScreen(
             .tkScreenEnter()
     ) {
         ScreenHeader("Cari Teknisi", onBack = onBack)
-        TextFieldDark(query, { query = it }, placeholder = "Cari nama atau keahlian", modifier = Modifier.padding(horizontal = TKSpacing.Screen))
+        TextFieldDark(query, { query = it }, placeholder = "Cari nama atau keahlian", accessibilityLabel = "Cari nama atau keahlian", modifier = Modifier.padding(horizontal = TKSpacing.Screen))
         Spacer(Modifier.height(TKSpacing.Xs))
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp),
@@ -215,6 +216,7 @@ private fun TechnicianCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
             .background(TKColor.InkSoft)
             .clickable(onClick = onDetail)
             .padding(14.dp),

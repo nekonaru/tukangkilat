@@ -120,6 +120,7 @@ fun TKOutlinedField(
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     label: String? = null,
+    accessibilityLabel: String? = null,
     placeholder: String? = null,
     error: Boolean = false,
     errorMessage: String? = null,
@@ -147,7 +148,7 @@ fun TKOutlinedField(
             value = value,
             onValueChange = onValueChange,
             modifier = Modifier.fillMaxWidth().heightIn(min = TKSpacing.FieldHeight)
-                .semantics { if (!label.isNullOrBlank()) contentDescription = label },
+                .semantics { val desc = accessibilityLabel ?: label; if (!desc.isNullOrBlank()) contentDescription = desc },
             label = null,
             placeholder = placeholder?.let {
                 { Text(it, color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }

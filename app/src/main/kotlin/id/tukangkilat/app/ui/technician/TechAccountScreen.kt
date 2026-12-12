@@ -4,6 +4,7 @@ import id.tukangkilat.app.ui.theme.TKShape
 import id.tukangkilat.app.ui.theme.TKSpacing
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -313,6 +314,7 @@ private fun ReviewCard(review: id.tukangkilat.shared.ReviewDto) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(TKShape.Media)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Media)
             .background(TKColor.InkSoft)
             .padding(12.dp)
     ) {
@@ -388,11 +390,11 @@ private fun PasswordDialog(onDismiss: () -> Unit, onSubmit: (String, String) -> 
         title = { Text("Ubah password", color = TKColor.White) },
         text = {
             Column {
-                TextFieldDark(oldPassword, { oldPassword = it }, placeholder = "Password lama", visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
+                TextFieldDark(oldPassword, { oldPassword = it }, placeholder = "Password saat ini", label = "Password lama", visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
                 Spacer(Modifier.height(10.dp))
-                TextFieldDark(newPassword, { newPassword = it }, placeholder = "Password baru (min 8)", visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
+                TextFieldDark(newPassword, { newPassword = it }, placeholder = "Minimal 8 karakter", label = "Password baru", visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
                 Spacer(Modifier.height(10.dp))
-                TextFieldDark(confirm, { confirm = it }, placeholder = "Ulangi password baru", visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
+                TextFieldDark(confirm, { confirm = it }, placeholder = "Ketik ulang password baru", label = "Konfirmasi password", visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
                 error?.let { Spacer(Modifier.height(TKSpacing.Xs)); Text(it, color = TKColor.Red, fontSize = 13.sp) }
             }
         }

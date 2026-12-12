@@ -5,6 +5,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -305,7 +306,7 @@ fun WorkbenchScreen(onBack: () -> Unit, viewModel: WorkbenchViewModel = hiltView
                 AsyncImage(
                     model = "${BuildConfig.BASE_URL}${url}",
                     contentDescription = "Pratinjau foto",
-                    modifier = Modifier.fillMaxWidth().height(320.dp).clip(TKShape.Media).background(TKColor.InkSoft)
+                    modifier = Modifier.fillMaxWidth().height(320.dp).clip(TKShape.Media).border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Media).background(TKColor.InkSoft)
                 )
             }
         )

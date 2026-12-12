@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -369,6 +370,7 @@ private fun SummaryCard(label: String, value: String, modifier: Modifier = Modif
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
             .background(TKColor.InkSoft)
             .padding(14.dp)
     ) {
@@ -413,6 +415,7 @@ private fun UpcomingJobCard(order: OrderSummaryDto, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(TKShape.Media)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Media)
             .background(TKColor.InkSoft)
             .clickable(onClick = onClick)
             .padding(12.dp)

@@ -207,6 +207,7 @@ fun TechFinishScreen(
                                     modifier = Modifier
                                         .size(96.dp)
                                         .clip(TKShape.Media)
+                                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Media)
                                         .background(TKColor.InkSoft)
                                 )
                                 IconButton(onClick = { viewModel.removePhoto(url) }, modifier = Modifier.align(Alignment.TopEnd)) {
@@ -251,6 +252,7 @@ fun TechFinishScreen(
                         value = state.note,
                         onValueChange = viewModel::onNote,
                         placeholder = "Contoh: Stopkontak sudah diganti dan diuji berfungsi.",
+                        accessibilityLabel = "Catatan pekerjaan",
                         minLines = 3,
                         singleLine = false,
                         isError = state.error == "Catatan pekerjaan wajib diisi"

@@ -177,6 +177,7 @@ private fun VerificationCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(TKShape.Card)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Card)
             .background(TKColor.InkSoft)
             .padding(TKSpacing.Sm)
     ) {

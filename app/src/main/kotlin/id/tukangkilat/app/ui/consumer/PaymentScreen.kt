@@ -433,7 +433,7 @@ private fun PaymentSelectContent(
                 TextFieldDark(
                     value = state.promoCode,
                     onValueChange = onPromo,
-                    placeholder = "Kode promo (opsional)"
+                    placeholder = "Contoh: HEMAT25", label = "Kode promo (opsional)"
                 )
                 Text(
                     "Kode promo divalidasi saat menekan Bayar sekarang.",

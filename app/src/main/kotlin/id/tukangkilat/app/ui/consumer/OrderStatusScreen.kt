@@ -601,7 +601,7 @@ private fun CancelDialog(
                     }
                 }
                 Spacer(Modifier.height(TKSpacing.Xs))
-                TextFieldDark(reason, { reason = it }, placeholder = "Tulis alasan lain (opsional)")
+                TextFieldDark(reason, { reason = it }, placeholder = "Tulis alasan lain (opsional)", label = "Alasan lain (opsional)")
             }
         }
     )

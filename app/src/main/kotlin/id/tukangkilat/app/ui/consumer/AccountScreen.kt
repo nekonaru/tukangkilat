@@ -482,8 +482,9 @@ private fun AddressEditorDialog(
                     fontSize = 11.sp
                 )
                 Spacer(Modifier.height(4.dp))
-                TextFieldDark(latText, { latText = it }, placeholder = "Lintang")
-                TextFieldDark(lngText, { lngText = it }, placeholder = "Bujur")
+                TextFieldDark(latText, { latText = it }, placeholder = "Contoh: -6.260000", label = "Lintang")
+                Spacer(Modifier.height(TKSpacing.Xs))
+                TextFieldDark(lngText, { lngText = it }, placeholder = "Contoh: 106.810000", label = "Bujur")
                 error?.let { Text(it, color = TKColor.Red, fontSize = 12.sp) }
             }
         },
