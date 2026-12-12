@@ -407,8 +407,7 @@ fun TukangKilatApp(
                 ChatListScreen(
                     onOpenChat = { orderId -> navController.navigate(Routes.chat(orderId)) },
                     onOpenTechnicianChat = { id -> navController.navigate("consumer/direct-chat/$id") },
-                    onOpenNotifications = { navController.navigate(Routes.NOTIFICATIONS) },
-                    onBack = { navController.navigateUp() }
+                    onOpenNotifications = { navController.navigate(Routes.NOTIFICATIONS) }
                 )
             }
             composable(Routes.C_STATUS,
@@ -541,11 +540,11 @@ fun TukangKilatApp(
                     onQuality = { navController.navigate(Routes.A_QUALITY) },
                 )
             }
-            composable(Routes.A_VERIFY) { AdminVerifyScreen(onBack = { navController.navigateUp() }) }
-            composable(Routes.A_REPORTS) { AdminReportsScreen(onBack = { navController.navigateUp() }) }
+            composable(Routes.A_VERIFY) { AdminVerifyScreen() }
+            composable(Routes.A_REPORTS) { AdminReportsScreen() }
             composable(Routes.A_ORDERS) { AdminOrdersScreen(onBack = { navController.navigateUp() }) }
-            composable(Routes.A_SERVICES) { AdminServicesScreen(onBack = { navController.navigateUp() }) }
-            composable(Routes.A_PROMO) { AdminPromoScreen(onBack = { navController.navigateUp() }) }
+            composable(Routes.A_SERVICES) { AdminServicesScreen() }
+            composable(Routes.A_PROMO) { AdminPromoScreen() }
         }
     }
     if (lockApplies && lockCheckFailed && !lockUnlocked) {

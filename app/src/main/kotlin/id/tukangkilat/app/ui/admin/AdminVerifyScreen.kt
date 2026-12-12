@@ -106,7 +106,6 @@ class AdminVerifyViewModel @Inject constructor(
 
 @Composable
 fun AdminVerifyScreen(
-    onBack: () -> Unit,
     viewModel: AdminVerifyViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -130,7 +129,7 @@ fun AdminVerifyScreen(
                     .padding(padding)
                     .background(TKColor.Ink)
             ) {
-                ScreenHeader("Verifikasi tukang", onBack = onBack)
+                ScreenHeader("Verifikasi tukang")
                 if (state.technicians.isEmpty()) {
                     EmptyView(
                         title = "Tidak ada antrean",

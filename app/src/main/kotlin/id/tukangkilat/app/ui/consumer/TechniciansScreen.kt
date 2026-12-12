@@ -30,6 +30,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.tukangkilat.app.data.api.ApiService
 import id.tukangkilat.app.data.repository.FavoriteRepository
+import id.tukangkilat.app.ui.components.ChoiceFilterChip
 import id.tukangkilat.app.ui.components.AvatarCircle
 import id.tukangkilat.app.ui.components.EmptyView
 import id.tukangkilat.app.ui.components.ErrorView
@@ -45,6 +46,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.delay
 
 data class TechniciansUiState(
     val isLoading: Boolean = true,
@@ -117,6 +119,7 @@ fun TechniciansScreen(
     var query by remember { mutableStateOf("") }
     var skill by remember { mutableStateOf("SEMUA") }
     var detail by remember { mutableStateOf<TechnicianBrowseDto?>(null) }
+    LaunchedEffect(skill, query) { delay(400); viewModel.load(skill, query) }
 
     Column(
         modifier = Modifier
@@ -128,30 +131,18 @@ fun TechniciansScreen(
         TextFieldDark(query, { query = it }, placeholder = "Cari nama atau keahlian", accessibilityLabel = "Cari nama atau keahlian", modifier = Modifier.padding(horizontal = TKSpacing.Screen))
         Spacer(Modifier.height(TKSpacing.Xs))
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            modifier = Modifier.fillMaxWidth().padding(horizontal = TKSpacing.Sm),
+            horizontalArrangement = Arrangement.spacedBy(TKSpacing.Xs)
         ) {
             SKILLS.forEach { option ->
-                FilterChip(
+                ChoiceFilterChip(
+                    label = option,
                     selected = skill == option,
-                    onClick = {
-                        skill = option
-                        viewModel.load(option, query)
-                    },
-                    label = { Text(option, fontSize = 11.sp) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = TKColor.Orange,
-                        selectedLabelColor = TKColor.White,
-                        labelColor = TKColor.Mist
-                    )
+                    onClick = { skill = option }
                 )
             }
         }
         Spacer(Modifier.height(TKSpacing.Xs))
-        TextButton(
-            onClick = { viewModel.load(skill, query) },
-            modifier = Modifier.padding(horizontal = 12.dp)
-        ) { Text("Cari", color = TKColor.AccentText) }
 
         when {
             state.isLoading -> LoadingView()
