@@ -298,6 +298,7 @@ fun WorkbenchScreen(onBack: () -> Unit, viewModel: WorkbenchViewModel = hiltView
 
     preview?.let { url ->
         AlertDialog(
+        shape = TKShape.Sheet,
             onDismissRequest = { preview = null },
             confirmButton = { TextButton(onClick = { preview = null }) { Text("Tutup") } },
             text = {

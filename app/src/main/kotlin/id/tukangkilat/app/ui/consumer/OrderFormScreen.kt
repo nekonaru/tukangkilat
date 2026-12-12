@@ -464,6 +464,7 @@ fun OrderFormScreen(
             var zoomModel by remember { mutableStateOf<Any?>(null) }
             zoomModel?.let { model ->
                 AlertDialog(
+        shape = TKShape.Sheet,
                     onDismissRequest = { zoomModel = null },
                     confirmButton = { TextButton(onClick = { zoomModel = null }) { Text("Tutup") } },
                     text = {
@@ -709,6 +710,7 @@ private fun AddressPickerDialog(
     )
     if (show) {
         AlertDialog(
+        shape = TKShape.Sheet,
             onDismissRequest = { show = false },
             confirmButton = { TextButton(onClick = { show = false }) { Text("Tutup", color = TKColor.AccentText) } },
             containerColor = TKColor.InkSoft,
@@ -762,6 +764,7 @@ private fun TimeWheelDialog(initial: String?, onDismiss: () -> Unit, onConfirm: 
     var hour by remember { androidx.compose.runtime.mutableIntStateOf(parts?.getOrNull(0) ?: now.hour) }
     var minute by remember { androidx.compose.runtime.mutableIntStateOf(parts?.getOrNull(1) ?: now.minute) }
     AlertDialog(
+        shape = TKShape.Sheet,
         onDismissRequest = onDismiss,
         title = { Text("Pilih jam kunjungan") },
         text = {

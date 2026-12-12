@@ -339,6 +339,7 @@ fun AccountScreen(
 
     if (showFavorites) {
         AlertDialog(
+        shape = TKShape.Sheet,
             onDismissRequest = { showFavorites = false },
             containerColor = TKColor.InkSoft,
             title = { Text("Teknisi favorit", color = TKColor.White, fontWeight = FontWeight.Bold) },
@@ -460,6 +461,7 @@ private fun AddressEditorDialog(
     }
 
     AlertDialog(
+        shape = TKShape.Sheet,
         onDismissRequest = onDismiss,
         containerColor = TKColor.InkSoft,
         title = {
@@ -467,9 +469,9 @@ private fun AddressEditorDialog(
         },
         text = {
             Column {
-                TextFieldDark(label, { label = it }, placeholder = "Label, misalnya Rumah")
+                TextFieldDark(label, { label = it }, placeholder = "Contoh: Rumah", label = "Label alamat")
                 Spacer(Modifier.height(TKSpacing.Xs))
-                TextFieldDark(fullAddress, { fullAddress = it }, placeholder = "Alamat lengkap")
+                TextFieldDark(fullAddress, { fullAddress = it }, placeholder = "Jalan dan nomor rumah", label = "Alamat lengkap")
                 Spacer(Modifier.height(TKSpacing.Xs))
                 TextButton(onClick = { useCurrentLocation() }) {
                     Text("Gunakan lokasi saya", color = TKColor.AccentText, fontSize = 12.sp)
@@ -514,6 +516,7 @@ private fun ChangePasswordDialog(onDismiss: () -> Unit, onSubmit: (String, Strin
     var error by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
+        shape = TKShape.Sheet,
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = {
@@ -532,11 +535,11 @@ private fun ChangePasswordDialog(onDismiss: () -> Unit, onSubmit: (String, Strin
         title = { Text("Ubah password", color = TKColor.White) },
         text = {
             Column {
-                TextFieldDark(oldPassword, { oldPassword = it }, placeholder = "Password lama", visualTransformation = PasswordVisualTransformation())
+                TextFieldDark(oldPassword, { oldPassword = it }, placeholder = "Password saat ini", label = "Password lama", visualTransformation = PasswordVisualTransformation())
                 Spacer(Modifier.height(10.dp))
-                TextFieldDark(newPassword, { newPassword = it }, placeholder = "Password baru (min 8)", visualTransformation = PasswordVisualTransformation())
+                TextFieldDark(newPassword, { newPassword = it }, placeholder = "Minimal 8 karakter", label = "Password baru", visualTransformation = PasswordVisualTransformation())
                 Spacer(Modifier.height(10.dp))
-                TextFieldDark(confirm, { confirm = it }, placeholder = "Ulangi password baru", visualTransformation = PasswordVisualTransformation())
+                TextFieldDark(confirm, { confirm = it }, placeholder = "Ketik ulang password baru", label = "Konfirmasi password", visualTransformation = PasswordVisualTransformation())
                 error?.let { Spacer(Modifier.height(TKSpacing.Xs)); Text(it, color = TKColor.Red, fontSize = 13.sp) }
             }
         }
@@ -553,6 +556,7 @@ private fun AddressDialog(
     onEdit: (AddressDto) -> Unit
 ) {
     AlertDialog(
+        shape = TKShape.Sheet,
         onDismissRequest = onDismiss,
         confirmButton = {
             Row(horizontalArrangement = Arrangement.Start) {

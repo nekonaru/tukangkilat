@@ -242,6 +242,7 @@ private fun CreateServiceDialog(
     var visitFee by remember { mutableStateOf("25000") }
     var error by remember { mutableStateOf<String?>(null) }
     AlertDialog(
+        shape = TKShape.Sheet,
         onDismissRequest = onDismiss,
         containerColor = TKColor.InkSoft,
         title = { Text("Layanan baru", color = TKColor.White, fontWeight = FontWeight.Bold) },
@@ -282,6 +283,7 @@ private fun EditServiceDialog(
     var error by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
+        shape = TKShape.Sheet,
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = {

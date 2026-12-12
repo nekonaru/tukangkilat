@@ -29,6 +29,10 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.tukangkilat.app.R
@@ -75,7 +79,7 @@ fun TKCard(
     val shape = when (cornerRadius) {
         8 -> TKShape.Field
         12 -> TKShape.Media
-        24 -> TKShape.Button
+        24 -> TKShape.Sheet
         else -> TKShape.Card
     }
     Column(
@@ -374,9 +378,11 @@ fun TKSegmentedControl(
         options.forEachIndexed { index, label ->
             val selected = index == selectedIndex
             Box(
-                Modifier.weight(1f).heightIn(min = 40.dp).clip(TKShape.Pill)
+                Modifier.weight(1f).heightIn(min = TKSpacing.MinTouch).clip(TKShape.Pill)
                     .background(if (selected) scheme.surfaceContainer else scheme.surfaceVariant)
-                    .clickable { onSelect(index) }.padding(horizontal = TKSpacing.Xs, vertical = TKSpacing.Xs),
+                    .clickable { onSelect(index) }
+                    .semantics { this.selected = selected; this.role = Role.Tab }
+                    .padding(horizontal = TKSpacing.Xs, vertical = TKSpacing.Xs),
                 contentAlignment = Alignment.Center
             ) {
                 Text(

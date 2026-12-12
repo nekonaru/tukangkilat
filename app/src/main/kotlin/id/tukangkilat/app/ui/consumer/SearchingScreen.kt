@@ -375,6 +375,7 @@ private fun RescheduleDialog(
     }
 
     AlertDialog(
+        shape = TKShape.Sheet,
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(

@@ -19,6 +19,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -144,7 +146,8 @@ fun TKOutlinedField(
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth().heightIn(min = TKSpacing.FieldHeight),
+            modifier = Modifier.fillMaxWidth().heightIn(min = TKSpacing.FieldHeight)
+                .semantics { if (!label.isNullOrBlank()) contentDescription = label },
             label = null,
             placeholder = placeholder?.let {
                 { Text(it, color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }

@@ -326,6 +326,7 @@ fun AdminSummaryScreen(
 
     backupMode?.let { mode ->
         AlertDialog(
+        shape = TKShape.Sheet,
             onDismissRequest = { backupMode = null; backupPassphrase = "" },
             confirmButton = {
                 TextButton(onClick = {

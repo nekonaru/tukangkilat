@@ -566,6 +566,7 @@ private fun CancelDialog(
     val quickReasons = listOf("Berubah pikiran", "Teknisi terlalu lama", "Menemukan teknisi lain")
 
     AlertDialog(
+        shape = TKShape.Sheet,
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(

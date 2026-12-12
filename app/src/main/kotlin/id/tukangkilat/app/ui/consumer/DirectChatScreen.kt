@@ -428,6 +428,7 @@ fun DirectChatScreen(
                         TextButton(onClick = { showTemplates = true }) { Text("Template") }
                         if (showTemplates) {
                             AlertDialog(
+        shape = TKShape.Sheet,
                                 onDismissRequest = { showTemplates = false },
                                 confirmButton = { TextButton(onClick = { showTemplates = false }) { Text("Tutup") } },
                                 text = {
@@ -473,6 +474,7 @@ fun DirectChatScreen(
 
     deleteTarget?.let { target ->
         AlertDialog(
+        shape = TKShape.Sheet,
             onDismissRequest = { deleteTarget = null },
             title = { Text("Hapus foto?") },
             text = { Text("Foto dan pesan ini akan dihapus dari percakapan.") },
@@ -488,6 +490,7 @@ fun DirectChatScreen(
 
     if (showClearConfirm) {
         AlertDialog(
+        shape = TKShape.Sheet,
             onDismissRequest = { showClearConfirm = false },
             title = { Text("Bersihkan chat?") },
             text = { Text("Semua pesan dengan pengguna ini akan dihapus.") },
@@ -503,6 +506,7 @@ fun DirectChatScreen(
 
     if (showProposal) {
         AlertDialog(
+        shape = TKShape.Sheet,
             onDismissRequest = { showProposal = false },
             confirmButton = {
                 TextButton(onClick = {

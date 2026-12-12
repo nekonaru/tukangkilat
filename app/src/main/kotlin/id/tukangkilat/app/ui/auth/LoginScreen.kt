@@ -1,4 +1,5 @@
 package id.tukangkilat.app.ui.auth
+import id.tukangkilat.app.ui.theme.TKShape
 
 import id.tukangkilat.app.ui.theme.TKSpacing
 
@@ -195,7 +196,7 @@ fun LoginScreen(
                 IconButton(
                     onClick = viewModel::togglePasswordVisibility,
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
+                        .align(Alignment.BottomEnd).padding(bottom = 8.dp)
                         .padding(end = 10.dp)
                 ) {
                     Icon(
@@ -257,6 +258,7 @@ private fun ServerDialog(
 ) {
     var value by remember { mutableStateOf(initial) }
     AlertDialog(
+        shape = TKShape.Sheet,
         onDismissRequest = onDismiss,
         containerColor = TKColor.InkSoft,
         title = { Text("Alamat server", color = TKColor.White, fontWeight = FontWeight.Bold) },

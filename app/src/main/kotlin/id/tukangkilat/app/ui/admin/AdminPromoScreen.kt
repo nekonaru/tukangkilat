@@ -1,4 +1,5 @@
 package id.tukangkilat.app.ui.admin
+import id.tukangkilat.app.ui.theme.TKShape
 
 import id.tukangkilat.app.ui.theme.TKSpacing
 
@@ -237,6 +238,7 @@ private fun PromoFormDialog(
     var error by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
+        shape = TKShape.Sheet,
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = {

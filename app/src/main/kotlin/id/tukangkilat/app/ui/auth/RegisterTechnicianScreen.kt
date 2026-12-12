@@ -185,7 +185,7 @@ fun RegisterTechnicianScreen(
             .verticalScroll(rememberScrollState())
     ) {
         ScreenHeader("Daftar jadi tukang", onBack = onBack)
-        Column(modifier = Modifier.padding(horizontal = TKSpacing.Md, vertical = TKSpacing.Xs)) {
+        Column(modifier = Modifier.padding(horizontal = TKSpacing.Sm, vertical = TKSpacing.Xs)) {
             Text(
                 "Isi data diri. Akun kamu diaktifkan setelah diverifikasi admin.",
                 color = TKColor.Mist,
@@ -328,6 +328,7 @@ private fun PhotoUploadBox(
     var zoom by remember { mutableStateOf(false) }
     if (zoom && preview != null) {
         AlertDialog(
+        shape = TKShape.Sheet,
             onDismissRequest = { zoom = false },
             confirmButton = { TextButton(onClick = { zoom = false }) { Text("Tutup") } },
             text = {

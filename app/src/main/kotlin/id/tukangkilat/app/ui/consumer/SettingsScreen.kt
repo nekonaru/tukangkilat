@@ -229,7 +229,7 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
 private fun FaqItem(question: String, answer: String) {
     var expanded by remember { mutableStateOf(false) }
     Column(
-        Modifier.fillMaxWidth().clickable { expanded = !expanded }
+        Modifier.fillMaxWidth().heightIn(min = TKSpacing.MinTouch).clickable { expanded = !expanded }
             .padding(horizontal = TKSpacing.Sm, vertical = TKSpacing.Xs)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -111,7 +111,7 @@ fun RegisterScreen(
             .verticalScroll(rememberScrollState())
     ) {
         ScreenHeader("Buat akun", onBack = onBack)
-        Column(modifier = Modifier.padding(horizontal = TKSpacing.Md, vertical = TKSpacing.Xs)) {
+        Column(modifier = Modifier.padding(horizontal = TKSpacing.Sm, vertical = TKSpacing.Xs)) {
             Text(
                 "Daftar untuk pesan teknisi tepercaya ke rumah kamu.",
                 color = TKColor.Mist,

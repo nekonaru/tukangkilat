@@ -1,4 +1,5 @@
 package id.tukangkilat.app.ui
+import id.tukangkilat.app.ui.theme.TKShape
 
 import id.tukangkilat.app.ui.theme.TKSpacing
 
@@ -549,6 +550,7 @@ fun TukangKilatApp(
     }
     if (lockApplies && lockCheckFailed && !lockUnlocked) {
         androidx.compose.material3.AlertDialog(
+        shape = TKShape.Sheet,
             onDismissRequest = {},
             confirmButton = {
                 TextButton(onClick = { lockViewModel.check() }) { Text("Coba lagi") }
@@ -563,6 +565,7 @@ fun TukangKilatApp(
         )
     } else if (lockApplies && lockState?.enabled == true && !lockUnlocked) {
         androidx.compose.material3.AlertDialog(
+        shape = TKShape.Sheet,
             onDismissRequest = {},
             confirmButton = {
                 TextButton(onClick = { lockViewModel.verify(pinInput) }) { Text("Buka") }

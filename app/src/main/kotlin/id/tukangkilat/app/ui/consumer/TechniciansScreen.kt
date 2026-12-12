@@ -1,4 +1,5 @@
 package id.tukangkilat.app.ui.consumer
+import id.tukangkilat.app.ui.theme.TKShape
 
 import id.tukangkilat.app.ui.theme.TKSpacing
 
@@ -179,6 +180,7 @@ fun TechniciansScreen(
 
     detail?.let { item ->
         AlertDialog(
+        shape = TKShape.Sheet,
             onDismissRequest = { detail = null },
             containerColor = TKColor.InkSoft,
             title = { Text(item.fullName, color = TKColor.White, fontWeight = FontWeight.Bold) },

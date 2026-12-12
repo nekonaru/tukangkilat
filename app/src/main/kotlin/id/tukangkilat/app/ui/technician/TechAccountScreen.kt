@@ -369,6 +369,7 @@ private fun PasswordDialog(onDismiss: () -> Unit, onSubmit: (String, String) -> 
     var error by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
+        shape = TKShape.Sheet,
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = {

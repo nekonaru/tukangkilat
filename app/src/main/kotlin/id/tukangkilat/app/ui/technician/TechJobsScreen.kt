@@ -333,6 +333,7 @@ private fun RejectDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
     val reasons = listOf("Jadwal bentrok", "Terlalu jauh", "Sedang sibuk", "Bukan keahlian saya")
 
     AlertDialog(
+        shape = TKShape.Sheet,
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = { onConfirm(reason) }) { Text("Tolak tawaran", color = TKColor.Red) }
