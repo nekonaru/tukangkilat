@@ -35,6 +35,9 @@ import id.tukangkilat.app.ui.components.RatingStars
 import id.tukangkilat.app.ui.components.TextFieldDark
 import id.tukangkilat.app.ui.components.LoadingView
 import id.tukangkilat.app.ui.components.ErrorView
+import id.tukangkilat.app.ui.components.TKGroupedSection
+import id.tukangkilat.app.ui.components.TKListRow
+import id.tukangkilat.app.ui.components.TKRowDivider
 import id.tukangkilat.app.ui.theme.TKColor
 import id.tukangkilat.app.ui.util.cleanApiError
 import id.tukangkilat.shared.TechnicianProfileDto
@@ -199,10 +202,10 @@ fun TechAccountScreen(
                             color = TKColor.White,
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp,
-                            modifier = Modifier.padding(horizontal = 20.dp)
+                            modifier = Modifier.padding(horizontal = TKSpacing.Sm)
                         )
                         Spacer(Modifier.height(TKSpacing.Xs))
-                        Column(modifier = Modifier.padding(horizontal = 20.dp)) {
+                        Column(modifier = Modifier.padding(horizontal = TKSpacing.Sm)) {
                             state.reviews.take(3).forEach { review ->
                                 ReviewCard(review)
                                 Spacer(Modifier.height(TKSpacing.Xs))
@@ -212,10 +215,10 @@ fun TechAccountScreen(
                     }
 
                     // edit skills
-                    Text("Keahlian", color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.padding(horizontal = 20.dp))
+                    Text("Keahlian", color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.padding(horizontal = TKSpacing.Sm))
                     Spacer(Modifier.height(TKSpacing.Xs))
                     Row(
-                        modifier = Modifier.padding(horizontal = 20.dp),
+                        modifier = Modifier.padding(horizontal = TKSpacing.Sm),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         SKILLS.forEach { (key, label) ->
@@ -226,7 +229,7 @@ fun TechAccountScreen(
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(18.dp))
+                                    .clip(RoundedCornerShape(16.dp))
                                     .background(if (selected) TKColor.Orange else TKColor.InkSoft)
                                     .clickable { viewModel.toggleSkill(key) }
                                     .padding(horizontal = 14.dp, vertical = 9.dp)
@@ -235,13 +238,13 @@ fun TechAccountScreen(
                     }
                     Spacer(Modifier.height(TKSpacing.Sm))
 
-                    Text("Radius layanan: ${state.radius} km", color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.padding(horizontal = 20.dp))
+                    Text("Radius layanan: ${state.radius} km", color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.padding(horizontal = TKSpacing.Sm))
                     Slider(
                         value = state.radius.toFloat(),
                         onValueChange = viewModel::onRadius,
                         valueRange = 1f..50f,
                         steps = 48,
-                        modifier = Modifier.padding(horizontal = 20.dp),
+                        modifier = Modifier.padding(horizontal = TKSpacing.Sm),
                         colors = SliderDefaults.colors(thumbColor = TKColor.AccentText, activeTrackColor = TKColor.AccentText, inactiveTrackColor = TKColor.InkLine)
                     )
                     Spacer(Modifier.height(TKSpacing.Xs))
@@ -252,7 +255,7 @@ fun TechAccountScreen(
                     } else {
                         Button(
                             onClick = { viewModel.saveProfile() },
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).heightIn(min = TKSpacing.MinTouch),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = TKSpacing.Sm).heightIn(min = TKSpacing.MinTouch),
                             shape = TKShape.Media,
                             colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange, contentColor = TKColor.OnAccent)
                         ) {
@@ -261,10 +264,35 @@ fun TechAccountScreen(
                     }
                     Spacer(Modifier.height(14.dp))
 
-                    AccountRow(Icons.Filled.Lock, "Ubah password") { showPasswordDialog = true }
-                    AccountRow(Icons.Filled.Notifications, "Notifikasi") { onNotifications() }
-                    Spacer(Modifier.height(TKSpacing.Xs))
-                    AccountRow(Icons.Filled.Logout, "Keluar", danger = true) { viewModel.logout() }
+                    Column(
+                        Modifier.padding(horizontal = TKSpacing.Sm),
+                        verticalArrangement = Arrangement.spacedBy(TKSpacing.Md)
+                    ) {
+                        TKGroupedSection("Akun") {
+                            TKListRow(
+                                "Ubah password",
+                                icon = Icons.Filled.Lock,
+                                subtitle = "Ganti password akun kamu",
+                                onClick = { showPasswordDialog = true }
+                            )
+                            TKRowDivider()
+                            TKListRow(
+                                "Notifikasi",
+                                icon = Icons.Filled.Notifications,
+                                subtitle = "Tawaran dan status pekerjaan",
+                                onClick = { onNotifications() }
+                            )
+                        }
+                        TKGroupedSection("Sesi") {
+                            TKListRow(
+                                "Keluar akun",
+                                icon = Icons.Filled.Logout,
+                                subtitle = "Kamu bisa masuk lagi kapan saja",
+                                destructive = true,
+                                onClick = { viewModel.logout() }
+                            )
+                        }
+                    }
                     Spacer(Modifier.height(28.dp))
                 }
             }
@@ -330,22 +358,6 @@ private fun VerificationChip(status: String) {
             .padding(horizontal = 12.dp, vertical = 5.dp)
     ) {
         Text(text, color = fg, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-    }
-}
-
-@Composable
-private fun AccountRow(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, danger: Boolean = false, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 22.dp, vertical = 15.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(icon, label, tint = if (danger) TKColor.Red else TKColor.TextAccent)
-        Spacer(Modifier.width(TKSpacing.Sm))
-        Text(label, color = if (danger) TKColor.Red else TKColor.White, fontWeight = FontWeight.Medium, fontSize = 16.sp, modifier = Modifier.weight(1f))
-        Icon(Icons.Filled.ChevronRight, "Lanjut", tint = TKColor.TextSecondary)
     }
 }
 
