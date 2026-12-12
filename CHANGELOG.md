@@ -4,6 +4,15 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.2] - 2026-12-13
+
+### Diubah
+
+- **Perbaikan katalog dan pencarian.** Bagian filter katalog kini memakai margin layar standar dengan kartu layanan berborder, harga berformat ribuan, rating nol terbaca "Belum ada rating", dan pencarian teknisi memfilter secara langsung saat mengetik.
+- **Tab konsisten di semua layar.** Dompet, pekerjaan, laporan, workbench, commerce, marketplace, trust, ops, economy, dan layar tab admin kini memakai tab underline bersama, layar akar tidak lagi menampilkan panah kembali yang menyesatkan, dan segmen terpilih pada segmented control tetap terlihat di mode gelap.
+- **Menu teknisi bergrup.** Pintasan beranda teknisi menjadi baris ikon dalam grup berjudul, kartu ringkasan harian tingginya sama, dan chip status teknisi terbaca dari sudut pandang teknisi ("Kamu ditugaskan", "Kamu berangkat").
+- **Aksi destruktif lebih aman.** Keluar akun pada layar konsumen, teknisi, dan admin kini meminta konfirmasi terlebih dahulu, dan penarikan saldo serta penukaran poin nonaktif bila saldo atau poin tidak mencukupi.
+
 ## [8.25.1] - 2026-12-12
 
 ### Diubah
