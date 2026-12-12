@@ -1,5 +1,7 @@
 # ERD Tukang Kilat
 
+Diagram inti (entitas dan relasi utama). Skema lengkap ada di `backend/src/main/kotlin/id/tukangkilat/backend/Tables.kt` dan migrasi Flyway `V1`-`V28` di `backend/src/main/resources/db/migration/`; tambahannya sejak diagram awal mencakup dompet dan ledger uang di bawah ini.
+
 ```mermaid
 erDiagram
     users ||--o| technician_profiles : "has"
@@ -11,6 +13,10 @@ erDiagram
     users ||--o{ messages : "sends"
     users ||--o{ ratings : "writes"
     users ||--o{ photos : "uploads"
+    users ||--o| wallets : "has"
+    users ||--o{ wallet_transactions : "moves"
+    users ||--o{ subscriptions : "subscribes"
+    orders ||--o{ wallet_transactions : "settled_by"
 
     services ||--o{ orders : "offers"
     time_slots ||--o{ orders : "schedules"
@@ -103,6 +109,48 @@ erDiagram
         varchar payment_method
         varchar payment_status
         text finish_note
+        int commission_rate
+        bigint flash_sale_id FK
+        text pricing_snapshot
+        varchar payout_status "DITAHAN | DILEPAS | DIKEMBALIKAN"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    wallets {
+        bigint user_id PK, FK
+        bigint balance
+        timestamptz updated_at
+    }
+
+    wallet_transactions {
+        bigint id PK
+        bigint user_id FK
+        bigint amount "bertanda: negatif = keluar"
+        varchar type
+        varchar reference
+        timestamptz created_at
+        bigint ledger_id FK
+    }
+
+    ledger_entries {
+        bigint id PK
+        varchar code UK
+        varchar account "ESCROW | KEWAJIBAN | KOMISI | KAS | REFUND | lainnya"
+        bigint debit
+        bigint credit
+        varchar reference
+        timestamptz created_at
+    }
+
+    subscriptions {
+        bigint id PK
+        bigint consumer_id FK
+        bigint service_id FK
+        bigint address_id FK
+        int interval_days
+        date next_date
+        varchar status "AKTIF | DIJEDA | JEDA_TAGIHAN | DIBATALKAN"
     }
 
     order_photos {

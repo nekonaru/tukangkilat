@@ -6,7 +6,7 @@ PRD dipakai sebagai sumber kebenaran. Hal-hal berikut memutuskan celah PRD atau 
 
 1. **Login tidak konsisten (PRD §2 celah 1)**: mengikuti layar 01 (username + password). Layar 09 diubah menjadi "Username atau password salah" dengan tata letak yang sama dengan desain. OTP tidak dibuat.
 2. **Biaya kunjungan flat Rp25.000** untuk semua layanan (PRD §2 celah 3, menunggu konfirmasi pemilik produk; saat ini flat 25.000 seperti layar 04).
-3. **Tampilan tukang dan admin dirancang sendiri** mengikuti token desain dan tata letak kerja: label MODE TUKANG / MODE ADMIN di header, bilah status online/offline, satu aksi utama besar di bawah layar (tukang). Halaman tukang memakai bottom nav Beranda, Pekerjaan, Pendapatan, Akun; admin hanya ringkasan fungsional.
+3. **Tampilan tukang dan admin dirancang sendiri** mengikuti token desain dan tata letak kerja: label MODE TUKANG / MODE ADMIN di header, bilah status online/offline, satu aksi utama besar di bawah layar (tukang). Halaman tukang memakai bottom nav Beranda, Pekerjaan, Pendapatan, Akun; admin memakai layar khusus per fungsi (verifikasi, laporan, layanan, promo, pesanan) plus menu panel untuk platform, kepercayaan, pasar, dan kualitas.
 4. **API prefix**: semua rute diawali `/consumer`, `/technician`, atau `/admin` sesuai aturan RBAC PRD §3. Endpoint lain (mis. `POST /photos`, `POST /account/password`) tersedia untuk semua peran terautentikasi.
 5. **Status pesanan**: perubahan hanya lewat `OrderService` dengan `canTransition(from, to, actor)` dari modul shared. Transisi tidak sah ditolak HTTP 409 (`ILLEGAL_TRANSITION`). Tukang tidak bisa konfirmasi selesai atau lapor masalah atas nama konsumen; konsumen tidak bisa menekan aksi tukang.
 6. **Auto-complete 24 jam (PRD §4)**: order `MENUNGGU_KONFIRMASI` yang tidak direspons dalam 24 jam berubah otomatis menjadi `SELESAI` oleh coroutine backend (metode `autoCompleteStaleConfirmation`).
@@ -19,7 +19,7 @@ PRD dipakai sebagai sumber kebenaran. Hal-hal berikut memutuskan celah PRD atau 
 13. **Tidak ada FCM**: notifikasi push memakai WebSocket `/ws` (peristiwa tawaran, status, lokasi, chat) dengan fallback polling tiap 5-10 detik. Alasan: FCM butuh `google-services.json` dan akun Firebase yang bukan bagian dari repositori.
 14. **Room cache pesanan**: `Beranda` dan `Pesanan` menampilkan data cache dulu lalu memperbarui dari API bila tersedia (PRD non-fungsional: layar harus tampil dari cache).
 15. **Session terenkripsi**: token disimpan di DataStore dan dienkripsi dengan AES-256-GCM memakai Android KeyStore. DataStore `fallbackToDestructiveMigration` untuk Room hanya pengembangan.
-16. **Berbagi struk (K-20)**: tidak diimplementasikan. Struk ditampilkan di layar (`ReceiptScreen`); ekspor PDF tidak dikerjakan karena prioritas C di PRD.
+16. **Berbagi struk (K-20)**: diimplementasikan. Struk ditampilkan di layar (`ReceiptScreen`) dan tombol "Bagikan struk PDF" mengekspornya memakai PdfDocument + FileProvider (`ui/util/ReceiptPdf.kt`), diverifikasi manual lewat alur pesanan selesai.
 17. **Tunggu konfirmasi otomatis vs peringatan**: tidak ada notifikasi saat 24 jam akan habis; perubahan status otomatis itu sendiri adalah sumber linimasa.
 18. **`GET /orders/{id}` oleh admin**: diizinkan (panel admin bisa melihat detail pesanan apa pun).
 

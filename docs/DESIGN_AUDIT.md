@@ -19,9 +19,9 @@ Perbandingan layar konsumen di aplikasi dengan 12 gambar desain di `docs/design/
 
 ## Temuan umum
 
-- **Warna dan tipografi**: semua layar memakai token dari `ui/theme/Color.kt` (Ink, Orange, Mist, Cream); tidak ada warna hardcode di luar tema.
+- **Warna dan tipografi**: semua layar memakai token dari `ui/theme/Color.kt` (termasuk token teks semantik `Text*` sejak v8.22.0); tidak ada warna hardcode di luar tema.
 - **Ikonografi**: ikon garis Material Icons, konsisten dengan gaya garis di desain.
-- **Bottom nav konsumen**: Beranda, Pesanan, Akun dengan ikon dan indikator aktif oranye, sesuai desain layar 02.
+- **Bottom nav konsumen**: Beranda, Pesanan, Chat, Akun dengan ikon dan indikator aktif oranye (Chat adalah tambahan pasca-desain).
 - **Top bar**: judul + tombol kembali di layar alur (`ScreenHeader`); layar Beranda menampilkan logo tanpa tombol kembali.
 - **Status bar**: aplikasi edge-to-edge dengan status bar dan navigation bar biru tua.
 

@@ -1,6 +1,6 @@
 # Skrip demo: 6 skenario uji utama
 
-Jalankan `docker compose up -d db` lalu `./gradlew :backend:run` di terminal pertama. Aplikasi Android di emulator sudah tersambung ke `10.0.2.2:8080` (atau IP LAN lewat `-PbaseUrl=`). Akun demo: `rina`/`rina12345` (konsumen), `budi`/`budi12345` (tukang), `admin`/`admin12345` (admin).
+Mode biasa tidak butuh server apa pun: pasang APK-nya lalu login dengan akun demo (`rina`/`rina12345` konsumen, `budi`/`budi12345` tukang, `admin`/`admin12345` admin); backend berjalan tertanam di dalam aplikasi. Mode standalone (opsional, untuk demonstrasi dua perangkat atau panggilan API admin dari Postman): jalankan `docker compose up -d db` lalu `./gradlew :backend:run`, dan sambungkan emulator ke host lewat `10.0.2.2:8080` (atau IP LAN lewat `-PbaseUrl=`).
 
 ## Skenario 1: pesanan normal, transfer
 
@@ -9,7 +9,7 @@ Jalankan `docker compose up -d db` lalu `./gradlew :backend:run` di terminal per
 3. Login sebagai `admin` (sesi admin di tab lain atau Postman), panggil `POST /admin/payments/{orderId}/simulate-success`.
 4. Login sebagai tukang (`budi`), pastikan Online, buka tab Pekerjaan, terima tawaran (60 detik).
 5. Tekan Berangkat, Tiba, Mulai bekerja, unggah foto bukti (ambil dari galeri/emulator) dan catatan, Selesaikan.
-6. Login sebagai `rina`, buka Pesanan lalu pesanan tersebut, tekan "Konfirmasi hasil pekerjaan", "Sudah beres", beri bintang 5, Kirim.
+6. Login sebagai `rina`, buka Pesanan lalu pesanan tersebut, tekan "Konfirmasi hasil pekerjaan", tanda tangani di layar konfirmasi, lalu "Sudah beres, cairkan ke teknisi", beri bintang 5, Kirim. Dana escrow berpindah ke saldo teknisi saat konfirmasi ini.
 7. Periksa `order_events` di database: MENUNGGU_PEMBAYARAN → MENCARI_TEKNISI → TEKNISI_DITEMUKAN → DALAM_PERJALANAN → TIBA → SEDANG_BEKERJA → MENUNGGU_KONFIRMASI → SELESAI.
 
 ## Skenario 2: tukang menolak
@@ -18,7 +18,7 @@ Jalankan `docker compose up -d db` lalu `./gradlew :backend:run` di terminal per
 2. Login sebagai tukang `budi`, **tolak** tawaran dengan alasan apa pun.
 3. Konsumen melihat layar "Mencari teknisi lain" dan tetap di status MENCARI_TEKNISI; jadwal dan total tidak berubah.
 4. Tukang `sari` (atau `budi` kembali) menerima tawaran; pesanan kembali ke TEKNISI_DITEMUKAN dan alur berjalan seperti skenario 1.
-5. Ulangi sampai 5 kali penolakan → sistem menandai konsumen dengan peristiwa TIDAK_ADA_TEKNISI; konsumen dapat menekan "Jadwal ulang" atau batal dengan dana kembali.
+5. Ulangi sampai 5 kali penolakan → konsumen menerima pemberitahuan TIDAK_ADA_TEKNISI bahwa pencarian belum menemukan tukang. Pesanan tidak dibatalkan otomatis; dari layar pencarian konsumen dapat menekan "Jadwal ulang" atau "Batalkan pesanan" (dana kembali penuh bila sudah dibayar).
 
 ## Skenario 3: pembayaran gagal lalu sukses
 
