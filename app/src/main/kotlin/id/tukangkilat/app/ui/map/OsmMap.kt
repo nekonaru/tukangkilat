@@ -39,7 +39,7 @@ fun OsmMap(
     zoom: Double = 16.0
 ) {
     var lastSignature by remember { mutableStateOf("") }
-    Box(modifier = modifier.clip(RoundedCornerShape(14.dp))) {
+    Box(modifier = modifier.clip(RoundedCornerShape(16.dp))) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { context ->

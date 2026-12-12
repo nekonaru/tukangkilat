@@ -184,7 +184,7 @@ private fun ServiceRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(TKColor.InkSoft)
             .padding(14.dp)
     ) {
@@ -213,7 +213,7 @@ private fun ServiceRow(
             OutlinedButton(
                 onClick = onEdit,
                 modifier = Modifier.heightIn(min = 48.dp),
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(12.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.InkLine),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.TextPrimary)
             ) {

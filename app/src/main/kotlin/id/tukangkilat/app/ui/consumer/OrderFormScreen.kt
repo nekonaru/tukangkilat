@@ -331,7 +331,7 @@ fun OrderFormScreen(
         ) {
             state.blockingOrder?.let { blocked ->
                 Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
                         .background(TKColor.OrangeSoft).padding(14.dp)
                 ) {
                     Text(
@@ -397,7 +397,7 @@ fun OrderFormScreen(
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(20.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .background(if (selected) TKColor.Orange else TKColor.InkSoft)
                             .clickable { viewModel.selectService(service.id) }
                             .padding(horizontal = 12.dp, vertical = 8.dp)
@@ -429,7 +429,7 @@ fun OrderFormScreen(
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(20.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .background(if (selected) TKColor.Orange else TKColor.Card)
                             .clickable { viewModel.onSeverity(value) }
                             .padding(horizontal = 16.dp, vertical = 10.dp)
@@ -441,7 +441,7 @@ fun OrderFormScreen(
             val previewService = (state.selectedService?.basePrice ?: 0L) * multiplier
             val previewTotal = previewService + (state.selectedService?.visitFee ?: 0L)
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
                     .background(TKColor.Card).padding(14.dp)
             ) {
                 Text("Rincian biaya", color = TKColor.Mist, fontSize = 12.sp)
@@ -543,7 +543,7 @@ fun OrderFormScreen(
             Spacer(Modifier.height(10.dp))
             if (state.customTime != null) {
                 Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
                         .background(TKColor.Card).padding(14.dp)
                 ) {
                     Text("Jadwal kamu sudah diatur", color = TKColor.Mist, fontSize = 12.sp)
@@ -679,7 +679,7 @@ private fun DateSelector(date: String, onDate: (String) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(TKColor.Orange)
             .clickable { showPicker = true }
             .padding(TKSpacing.Sm),
@@ -817,7 +817,7 @@ private fun WheelColumn(items: List<String>, selected: Int, onSelected: (Int) ->
         }
         Box(
             Modifier.align(Alignment.Center).fillMaxWidth().height(44.dp)
-                .border(1.dp, TKColor.AccentText, RoundedCornerShape(10.dp))
+                .border(1.dp, TKColor.AccentText, RoundedCornerShape(12.dp))
         )
     }
 }

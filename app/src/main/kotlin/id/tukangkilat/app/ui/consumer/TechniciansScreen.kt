@@ -212,7 +212,7 @@ private fun TechnicianCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(TKColor.InkSoft)
             .clickable(onClick = onDetail)
             .padding(14.dp),

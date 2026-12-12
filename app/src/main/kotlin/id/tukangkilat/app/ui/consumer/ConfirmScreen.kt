@@ -128,7 +128,7 @@ fun ConfirmScreen(
                     Box(
                         modifier = Modifier
                             .size(110.dp)
-                            .clip(RoundedCornerShape(26.dp))
+                            .clip(RoundedCornerShape(24.dp))
                             .background(TKColor.Cream),
                         contentAlignment = Alignment.Center
                     ) {
@@ -153,7 +153,7 @@ fun ConfirmScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .background(TKColor.Card)
                             .padding(TKSpacing.Sm)
                     ) {

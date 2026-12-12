@@ -209,7 +209,7 @@ fun TechJobScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
+                                .clip(RoundedCornerShape(16.dp))
                                 .background(TKColor.InkSoft)
                                 .padding(14.dp)
                         ) {
@@ -252,7 +252,7 @@ fun TechJobScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
+                                .clip(RoundedCornerShape(16.dp))
                                 .background(TKColor.Card)
                                 .padding(14.dp)
                         ) {

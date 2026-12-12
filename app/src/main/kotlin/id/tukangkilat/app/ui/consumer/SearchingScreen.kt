@@ -249,7 +249,7 @@ fun SearchingScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(TKColor.Cream)
                     .padding(14.dp)
             ) {

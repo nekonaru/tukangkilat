@@ -478,10 +478,10 @@ private fun MethodCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(if (selected) TKColor.Cream else TKColor.Card)
             .then(
-                if (selected) Modifier.border(2.dp, TKColor.Orange, RoundedCornerShape(14.dp))
+                if (selected) Modifier.border(2.dp, TKColor.Orange, RoundedCornerShape(16.dp))
                 else Modifier
             )
             .clickable(onClick = onClick)
@@ -677,7 +677,7 @@ private fun PaymentFailedContent(
             Box(
                 modifier = Modifier
                     .size(96.dp)
-                    .clip(RoundedCornerShape(26.dp))
+                    .clip(RoundedCornerShape(24.dp))
                     .background(TKColor.RedSoft),
                 contentAlignment = Alignment.Center
             ) {

@@ -156,7 +156,7 @@ fun DoneScreen(
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .size(150.dp)
-                                    .clip(RoundedCornerShape(14.dp))
+                                    .clip(RoundedCornerShape(16.dp))
                                     .background(TKColor.InkSoft)
                                     .clickable { zoomPhoto = url }
                             )
@@ -182,7 +182,7 @@ fun DoneScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
+                                .clip(RoundedCornerShape(16.dp))
                                 .background(TKColor.Card)
                                 .padding(TKSpacing.Sm)
                         ) {

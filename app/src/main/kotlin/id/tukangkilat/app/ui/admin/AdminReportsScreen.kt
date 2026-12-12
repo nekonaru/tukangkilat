@@ -209,7 +209,7 @@ private fun ReportCard(
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .size(72.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(12.dp))
                             .background(TKColor.Ink)
                     )
                 }
