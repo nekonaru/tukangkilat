@@ -14,7 +14,7 @@ stateDiagram-v2
     PEMBAYARAN_GAGAL --> DIBATALKAN : konsumen batal
 
     MENCARI_TEKNISI --> TEKNISI_DITEMUKAN : tukang menerima tawaran
-    MENCARI_TEKNISI --> DIBATALKAN : konsumen batal / 5x tawaran gagal / 10 menit tanpa teknisi
+    MENCARI_TEKNISI --> DIBATALKAN : konsumen batal (5x tawaran habis atau 10 menit tanpa teknisi hanya memicu pemberitahuan TIDAK_ADA_TEKNISI, bukan batal otomatis)
 
     TEKNISI_DITEMUKAN --> DALAM_PERJALANAN : tukang menekan Berangkat
     TEKNISI_DITEMUKAN --> MENCARI_TEKNISI : tukang menolak atau tawaran kedaluwarsa (5x total)
@@ -23,7 +23,7 @@ stateDiagram-v2
     TIBA --> SEDANG_BEKERJA : tukang menekan Mulai bekerja
     SEDANG_BEKERJA --> MENUNGGU_KONFIRMASI : tukang menekan Selesaikan (foto bukti + catatan)
 
-    MENUNGGU_KONFIRMASI --> SELESAI : konsumen menekan Sudah beres, atau otomatis 24 jam
+    MENUNGGU_KONFIRMASI --> SELESAI : konsumen menandatangani lalu menekan Sudah beres, cairkan ke teknisi, atau otomatis 24 jam
     MENUNGGU_KONFIRMASI --> DILAPORKAN : konsumen menekan Belum, lapor masalah
 
     DILAPORKAN --> KUNJUNGAN_ULANG : admin menjadwalkan kunjungan ulang

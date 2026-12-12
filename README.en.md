@@ -69,6 +69,10 @@
 |---------|-------------|
 | **Book in minutes** | From home screen to paid order in a few taps |
 | **Transparent pricing** | Total = service fee + visit fee, visible before you pay |
+| **Damage severity** | Light/Medium/Heavy scales the service fee (x1.0/x1.3/x1.6), shown in the price breakdown before you pay |
+| **Held funds (escrow)** | Payment is held until the consumer signs and confirms the finished job; cancellations and refunds return the money to the wallet |
+| **Wallet** | Top up your balance, pay orders from it, with cashback and automatic top-up per your settings |
+| **PIN app lock** | Optional PIN locks the app when it is reopened |
 | **Live tracking** | Real-time map with the technician's position, ETA, and timeline |
 | **Proof of work** | Photo evidence and the technician's note shown before you confirm |
 | **Ratings** | 1-5 stars, quick tags, and comment after the work is done |
@@ -87,6 +91,7 @@
 | **Skills and radius** | Set your skills (listrik, pipa, AC) and service radius |
 | **Ordered job actions** | Depart, arrive, start work, finish with photo proof |
 | **Earnings** | Per-job breakdown: fee, 15% platform commission, full visit fee |
+| **Withdrawals** | Withdraw your earnings balance; withdrawals are recorded as a simulation |
 | **Ratings and reviews** | Profile shows rating average and jobs completed, plus a list of reviews (stars, tags, comment, date) |
 
 ### For admins
@@ -99,13 +104,13 @@
 | **Manage services** | Edit name, price, visit fee, and active status |
 | **Manage promo codes** | Create, activate and deactivate promo codes from the admin panel |
 | **Suspend accounts** | Suspend or re-activate technician and consumer accounts |
-| **Export and import database** | Save all data and photos to a zip file, then restore it on another device from the admin panel |
+| **Encrypted backup** | Database export only through a passphrase backup (AES-GCM); restore only from encrypted backups |
 
 ---
 
 ## Architecture
 
-Since v2.0.0 the whole backend (Ktor, Exposed, H2 in PostgreSQL mode) runs inside the app process. Data lives in device storage. The app calls a local API on `127.0.0.1:8080`, so the demo needs no server, Docker or internet connection. Each device has its own database, so moving data between devices uses exported zip files rather than live sync.
+Since v2.0.0 the whole backend (Ktor, Exposed, H2 in PostgreSQL mode) runs inside the app process. Data lives in device storage. The app calls a local API on `127.0.0.1:8080`, so the demo needs no server, Docker or internet connection. Each device has its own database, so moving data between devices uses encrypted backup files (.tkbk) rather than live sync.
 
 ---
 
@@ -223,7 +228,7 @@ Demo accounts (seeded, passwords from `.env`; defaults shown for local developme
 2. Launch the app and log in with a demo account.
 
 > [!IMPORTANT]
-> The emulator reaches the host backend through `10.0.2.2`. The `BASE_URL` used by the app defaults to `http://10.0.2.2:8080` and can be overridden: `./gradlew :app:assembleDebug -PbaseUrl=http://<your-lan-ip>:8080`.
+> The app `BASE_URL` defaults to `http://127.0.0.1:8080` (embedded backend). For a standalone backend on the host machine reached from the emulator, override to `10.0.2.2`: `./gradlew :app:assembleDebug -PbaseUrl=http://10.0.2.2:8080`.
 
 ---
 
@@ -252,7 +257,7 @@ Demo accounts (seeded, passwords from `.env`; defaults shown for local developme
 | Demo data | Seeded by the backend from `.env` (`DEMO_*_PASSWORD`) |
 
 > [!NOTE]
-> All operational data (users, orders, services, payments) lives in the local PostgreSQL database created by `docker compose`. No third-party analytics, no telemetry.
+> All operational data (users, orders, services, payments) lives in the embedded on-device H2 database in normal mode, or in local PostgreSQL (`docker compose`) in standalone backend mode. No third-party analytics, no telemetry.
 
 ---
 
@@ -300,13 +305,14 @@ tukangkilat/
 ## Testing
 
 ```bash
-./gradlew :shared:test :backend:test :app:assembleDebug
+./gradlew :shared:test :backend:test :app:testDebugUnitTest :app:assembleDebug
 ```
 
 | Check | Requirement |
 |-------|-------------|
 | Unit tests (`shared`) | All valid and invalid `OrderStateMachine` transitions, and price/promo calculation |
 | Integration tests (`backend`) | Full flow: register, login, order, pay (simulation), offer accepted, technician actions, confirm, rate, RBAC, IDOR access checks |
+| Unit tests (`app`) | WCAG contrast tests for the light and dark theme color tokens |
 | Android build (`app`) | `assembleDebug` is green |
 
 ---
@@ -338,13 +344,13 @@ Each device gets its own tokens. Refresh tokens are single-use and rotated; logg
 <details>
 <summary><b>How do I unlock the demo accounts after too many failed logins?</b></summary>
 
-Wait 5 minutes, or reset the local database (`docker compose down -v && docker compose up -d db`, then `./gradlew :backend:run`) to reseed the demo accounts.
+Wait 5 minutes, or reseed the demo accounts: in embedded mode clear the app data in Android Settings and reopen the app; in standalone mode reset the local database (`docker compose down -v && docker compose up -d db`, then `./gradlew :backend:run`).
 </details>
 
 <details>
 <summary><b>The app cannot reach the backend. What now?</b></summary>
 
-Make sure the backend is running (`http://localhost:8080/health` answers `{"status":"ok"}`), the emulator uses `10.0.2.2` or a LAN IP via `-PbaseUrl=`, and the cleartext config in `app/src/main/res/xml/network_security_config.xml` covers it.
+Normal mode needs no server at all (embedded backend). For standalone mode: make sure the backend is running (`http://localhost:8080/health` answers `{"status":"ok"}`), the emulator uses `10.0.2.2` or a LAN IP via `-PbaseUrl=`, and the cleartext config in `app/src/main/res/xml/network_security_config.xml` covers it.
 </details>
 
 ---

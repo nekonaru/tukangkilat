@@ -36,14 +36,14 @@ Desain berisi 12 layar konsumen: 9 layar jalur utama dan 3 layar kegagalan. Pale
 | --- | --- | --- | --- |
 | 01 | Masuk | Logo, tagline "Ahlinya rumah, siap membantu", kolom Username dan Password, tombol LOGIN | 02, atau 09 bila gagal |
 | 02 | Beranda | Lokasi "Rumah · Tebet, Jakarta Selatan", pencarian, 3 layanan (Listrik Rp125.000, Pipa Bocor Rp100.000, Servis AC Rp85.000), kartu pesanan aktif TK-271026 "Terjadwal", bottom nav Beranda/Pesanan/Akun | 03 |
-| 03 | Pemesanan | Layanan terpilih, cerita masalah, foto opsional, tanggal, slot 09.00 / 10.00–11.00 / 13.00, alamat + peta + "Gunakan lokasi saya" | 04 |
+| 03 | Pemesanan | Layanan terpilih, cerita masalah, foto opsional, tanggal, slot 09.00 / 10.00-11.00 / 13.00, alamat + peta + "Gunakan lokasi saya" | 04 |
 | 04 | Pembayaran | Ringkasan, biaya jasa Rp125.000, biaya kunjungan Rp25.000, metode (Transfer bank BCA, Dompet digital, Tunai), kolom kode promo, "Bayar sekarang" | 05, atau 10 bila gagal |
 | 05 | Status pesanan | Peta posisi tukang, estimasi tiba, kartu tukang (Budi Santoso, 4,9, 128 pekerjaan, Telepon, Pesan), linimasa 4 langkah, "Batalkan pesanan" | 06, atau 11 bila ditolak |
 | 06 | Pekerjaan selesai | Bukti foto hasil kerja, waktu selesai, catatan tukang | 07 |
 | 07 | Konfirmasi hasil | "Sudah beres" atau "Belum, lapor masalah" | 08 atau 12 |
-| 08 | Penilaian | Bintang 1–5, tag cepat, komentar, struk lunas Rp150.000 | 02 |
+| 08 | Penilaian | Bintang 1-5, tag cepat, komentar, struk lunas Rp150.000 | 02 |
 | 09 | Masuk gagal | "Nomor belum terdaftar", kolom Nomor HP, "Coba lagi", "Daftar" | 01 |
-| 10 | Pembayaran gagal | Rincian pesanan, info dana kembali 1–3 hari kerja, "Coba lagi", "Ganti metode pembayaran" | 04 |
+| 10 | Pembayaran gagal | Rincian pesanan, info dana kembali 1-3 hari kerja, "Coba lagi", "Ganti metode pembayaran" | 04 |
 | 11 | Teknisi menolak | "Mencari teknisi lain", jadwal dan total tidak berubah, "Jadwal ulang" | 05 saat pengganti ditemukan |
 | 12 | Lapor masalah | 3 alasan, keterangan, maksimal 3 foto, "Minta kunjungan ulang" | 05 |
 
@@ -101,7 +101,7 @@ Status pesanan adalah tulang punggung sistem: konsumen, tukang, dan admin membac
 | DILAPORKAN | 12 | Konsumen menekan "Belum, lapor masalah" | KUNJUNGAN\_ULANG |
 | KUNJUNGAN\_ULANG | 05 | Admin atau sistem menjadwalkan ulang, tukang menerima | kembali ke alur TEKNISI\_DITEMUKAN |
 | SELESAI | 08 | Konsumen menekan "Sudah beres", atau otomatis 24 jam setelah MENUNGGU\_KONFIRMASI | (akhir) |
-| DIBATALKAN | — | Konsumen membatalkan, atau tidak ada tukang | (akhir) |
+| DIBATALKAN | - | Konsumen membatalkan, atau tidak ada tukang | (akhir) |
 
 **Aturan bisnis**
 
@@ -121,7 +121,7 @@ Prioritas: **M** wajib, **S** sebaiknya ada, **C** bila waktu cukup.
 | K-02 | Registrasi konsumen: nama, username, password, nomor HP, alamat awal | M |
 | K-03 | Beranda: sapaan lokasi dari alamat utama, kolom cari yang menyaring layanan, daftar layanan dan harga "Mulai Rp…" dari server | M |
 | K-04 | Kartu pesanan aktif di Beranda (kode, status, nama layanan, jadwal); ketuk membuka layar 05 | M |
-| K-05 | Pemesanan: deskripsi masalah wajib, 0–3 foto dari kamera atau galeri, pilih tanggal (tidak boleh lampau), pilih slot yang masih tersedia | M |
+| K-05 | Pemesanan: deskripsi masalah wajib, 0-3 foto dari kamera atau galeri, pilih tanggal (tidak boleh lampau), pilih slot yang masih tersedia | M |
 | K-06 | Alamat kunjungan: tampil alamat tersimpan, "Ubah" membuka daftar alamat, "Gunakan lokasi saya" mengambil GPS dan geocoding balik, peta menunjukkan pin | M |
 | K-07 | Pembayaran: rincian biaya, 3 metode (transfer bank dengan nomor pembayaran otomatis, dompet digital, tunai), kode promo, "Bayar sekarang" | M |
 | K-08 | Pembayaran gagal (layar 10): "Coba lagi" dan "Ganti metode pembayaran" kembali ke layar 04 dengan data tetap | M |
@@ -131,7 +131,7 @@ Prioritas: **M** wajib, **S** sebaiknya ada, **C** bila waktu cukup.
 | K-12 | Pekerjaan selesai (layar 06): foto bukti, jam selesai, catatan tukang, "Konfirmasi hasil pekerjaan" | M |
 | K-13 | Konfirmasi (layar 07): "Sudah beres" lanjut ke penilaian; "Belum, lapor masalah" lanjut ke layar 12 | M |
 | K-14 | Lapor masalah (layar 12): 3 alasan, keterangan, maksimal 3 foto JPG atau PNG, kirim sebagai permintaan kunjungan ulang | M |
-| K-15 | Penilaian (layar 08): bintang 1–5 dengan label (5 = Sangat puas), tag cepat, komentar, kirim; struk ringkas tampil sesudahnya; "Kembali ke Beranda" | M |
+| K-15 | Penilaian (layar 08): bintang 1-5 dengan label (5 = Sangat puas), tag cepat, komentar, kirim; struk ringkas tampil sesudahnya; "Kembali ke Beranda" | M |
 | K-16 | Tab Pesanan: daftar aktif dan riwayat, ketuk menampilkan rincian atau struk | M |
 | K-17 | Tab Akun: profil, ubah password, kelola alamat, keluar | M |
 | K-18 | Notifikasi push untuk setiap perubahan status (FCM) | S |
@@ -149,7 +149,7 @@ Desain tukang belum ada, jadi bagian ini sekaligus menjadi arahan desainnya. Ide
 | T1 Beranda | Sakelar Online/Offline, ringkasan hari ini (pekerjaan selesai, pendapatan), kartu pekerjaan aktif, daftar jadwal berikutnya |
 | T2 Tawaran masuk | Bottom sheet dengan hitung mundur 60 detik: layanan, deskripsi masalah, foto, jarak, jadwal, estimasi pendapatan, tombol Terima dan Tolak (dengan pilihan alasan) |
 | T3 Detail pekerjaan | Data konsumen, alamat, peta dengan rute dan tombol "Buka navigasi", Telepon, Pesan, deskripsi dan foto masalah, satu tombol aksi sesuai status |
-| T4 Selesaikan pekerjaan | Unggah foto bukti (1–5), catatan pekerjaan, untuk pembayaran tunai: kotak centang "Uang tunai Rp… sudah diterima" |
+| T4 Selesaikan pekerjaan | Unggah foto bukti (1-5), catatan pekerjaan, untuk pembayaran tunai: kotak centang "Uang tunai Rp… sudah diterima" |
 | T5 Daftar pekerjaan | Tab Tawaran, Terjadwal, Riwayat |
 | T6 Pendapatan | Saldo, rincian per pekerjaan (tarif, potongan platform, bersih), tarik saldo (simulasi) |
 | T7 Akun | Profil, keahlian, radius layanan, rating dan ulasan yang diterima, ubah password, keluar |
@@ -164,7 +164,7 @@ Desain tukang belum ada, jadi bagian ini sekaligus menjadi arahan desainnya. Ide
 | T-04 | Terima tawaran lewat push atau WebSocket; hitung mundur 60 detik; Terima mengubah status ke TEKNISI\_DITEMUKAN | M |
 | T-05 | Tolak tawaran dengan alasan; server meneruskan ke tukang lain dan konsumen melihat layar 11 | M |
 | T-06 | Tombol aksi berurutan: Berangkat, Saya sudah tiba, Mulai bekerja, Selesaikan. Tiap ketukan mengubah status dan jamnya tampil di linimasa konsumen | M |
-| T-07 | Selama DALAM\_PERJALANAN, lokasi dikirim tiap 5–10 detik dan dipakai konsumen di layar 05 | M |
+| T-07 | Selama DALAM\_PERJALANAN, lokasi dikirim tiap 5-10 detik dan dipakai konsumen di layar 05 | M |
 | T-08 | Selesaikan wajib minimal 1 foto bukti dan catatan; isi tampil di layar 06 konsumen | M |
 | T-09 | Pembayaran tunai: tukang menandai uang diterima, status bayar menjadi lunas | M |
 | T-10 | Kunjungan ulang muncul sebagai tawaran khusus, diprioritaskan ke tukang yang sama bila tersedia | S |
@@ -231,7 +231,7 @@ tukangkilat/
 | technician\_profiles | user\_id, skills, ktp\_photo, selfie\_photo, verification\_status, is\_online, last\_lat, last\_lng, rating\_avg, jobs\_count, service\_radius\_km |
 | addresses | id, user\_id, label, full\_address, lat, lng, is\_primary |
 | services | id, name, icon, base\_price, visit\_fee, is\_active |
-| time\_slots | id, label (09.00, 10.00–11.00, 13.00), capacity |
+| time\_slots | id, label (09.00, 10.00-11.00, 13.00), capacity |
 | orders | id, code (TK-ddMMyy-NN), consumer\_id, technician\_id, service\_id, description, address\_id, scheduled\_date, slot\_id, status, service\_fee, visit\_fee, discount, total, payment\_method, payment\_status |
 | order\_photos | id, order\_id, kind (MASALAH, BUKTI, LAPORAN), url |
 | order\_events | id, order\_id, status, actor\_id, created\_at (sumber linimasa layar 05) |
@@ -305,9 +305,9 @@ Semua endpoint selain `/auth/*` publik memerlukan JWT dan diperiksa perannya di 
 
 | Fase | Hasil | Perkiraan |
 | --- | --- | --- |
-| 1 Fondasi | Repositori, database, autentikasi, validasi peran, kerangka navigasi tiga peran | Minggu 1–2 |
-| 2 Alur konsumen | Layar 01–08 dan layar kegagalan 09–12 terhubung ke server | Minggu 3–4 |
-| 3 Alur tukang | Tawaran, aksi pekerjaan, lokasi langsung, bukti kerja, pendapatan | Minggu 5–6 |
+| 1 Fondasi | Repositori, database, autentikasi, validasi peran, kerangka navigasi tiga peran | Minggu 1-2 |
+| 2 Alur konsumen | Layar 01-08 dan layar kegagalan 09-12 terhubung ke server | Minggu 3-4 |
+| 3 Alur tukang | Tawaran, aksi pekerjaan, lokasi langsung, bukti kerja, pendapatan | Minggu 5-6 |
 | 4 Admin dan pembayaran | Verifikasi, laporan, simulator pembayaran, promo | Minggu 7 |
 | 5 Penyempurnaan | Chat, notifikasi, pengujian, dokumentasi, rekaman demo | Minggu 8 |
 
@@ -319,3 +319,16 @@ Semua endpoint selain `/auth/*` publik memerlukan JWT dan diperiksa perannya di 
 - [ ] Posisi tukang di layar 05 berasal dari ponsel tukang, bukan data palsu
 - [ ] Tidak ada data hardcode di layar; seed hanya untuk akun demo dan layanan
 - [ ] Dokumen skripsi memuat diagram ERD, alur status, dan hasil pengujian
+
+## Ekstensi pasca-PRD (implementasi v8.x)
+
+PRD ini adalah spesifikasi baseline. Fitur berikut ditambahkan setelahnya dan terdokumentasi di `CHANGELOG.md`/`CHANGELOG.en.md` per rilis; bila berbeda dengan bagian di atas, ekstensi ini yang berlaku untuk perilaku sekarang:
+
+- **Backend tertanam (sejak v2.0.0)**: backend Ktor berjalan di dalam proses aplikasi (H2 mode PostgreSQL di penyimpanan perangkat, loopback `127.0.0.1:8080`); PostgreSQL via Docker hanya untuk mode backend standalone/development.
+- **Harga berdasarkan tingkat kerusakan**: Ringan x1.0, Sedang x1.3, Berat x1.6 untuk biaya jasa.
+- **Escrow**: pembayaran ditahan (`payout_status = DITAHAN`) sampai konsumen menandatangani dan mengonfirmasi hasil; lalu dilepas ke dompet teknisi dikurangi komisi, atau dikembalikan saat refund/batal.
+- **Dompet dan langganan**: top-up, bayar dari saldo, cashback, top-up otomatis, dan pesanan langganan yang diperpanjang otomatis (dibatalkan bila gagal bayar).
+- **Kunci aplikasi (PIN)** dan ikon mata tampil/sembunyi password di formulir.
+- **Cadangan database hanya terenkripsi**: ekspor/impor database plaintext dihapus di v8.24.0; snapshot hanya lewat cadangan AES-GCM berkata sandi.
+- **Hardening jalur uang (v8.21.0)**: mutasi dompet, escrow/refund, pembayaran, dan dispatch dikunci baris/CAS agar tahan konkurensi.
+- **Token teks semantik + uji kontras (v8.22.0)** dan **secret JWT tertanam terenkripsi (v8.23.0)**.

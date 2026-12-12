@@ -1,5 +1,7 @@
 # Master Prompt Tukang Kilat
 
+> Dokumen historis pembangunan awal (18 Nov 2026). Potongan prompt di bawah adalah arsip proses; kondisi terkini project ada di `docs/PRD.md` (termasuk ekstensi pasca-PRD), `CHANGELOG.md`, dan kode. Jangan jadikan isi prompt ini sebagai acuan fitur saat ini.
+
 Nov 18, 2026 · @Nico
 
 Master prompt ini dipakai bersama PRD Tukang Kilat untuk meminta agen AI pengkode (Claude Code atau sejenisnya) membangun sistemnya bertahap. Jalankan Prompt 0 sekali di awal sesi, lalu Prompt 1 sampai 5 berurutan; mulai prompt berikutnya hanya setelah yang sebelumnya lulus build dan tes.
@@ -61,7 +63,7 @@ Kerjakan berurutan:
    - Password di-hash BCrypt atau Argon2. Access token JWT 15 menit dengan klaim userId dan role. Refresh token 14 hari, disimpan sebagai hash, bisa dicabut.
    - Login memberi pesan umum "Username atau password salah" untuk semua kegagalan kredensial. Setelah 5 kali gagal beruntun, kunci akun 5 menit. Akun tukang yang MENUNGGU_VERIFIKASI, DITOLAK, atau DITANGGUHKAN ditolak dengan kode galat berbeda dan pesan jelas.
    - Pasang pembantu RBAC, misalnya authorize(Role.KONSUMEN), dan terapkan pada grup rute /consumer, /technician, /admin (atau awalan yang kamu pilih, selama sesuai PRD).
-   - Seed (hanya bila tabel kosong): 1 admin; 1 konsumen demo (username rina); 2 tukang demo terverifikasi (username budi dan satu lagi); layanan Perbaikan Listrik Rp125.000, Pipa Bocor Rp100.000, Servis AC Rp85.000 dengan biaya kunjungan Rp25.000; slot 09.00, 10.00–11.00, 13.00. Password demo dibaca dari env, bukan ditulis di kode.
+   - Seed (hanya bila tabel kosong): 1 admin; 1 konsumen demo (username rina); 2 tukang demo terverifikasi (username budi dan satu lagi); layanan Perbaikan Listrik Rp125.000, Pipa Bocor Rp100.000, Servis AC Rp85.000 dengan biaya kunjungan Rp25.000; slot 09.00, 10.00-11.00, 13.00. Password demo dibaca dari env, bukan ditulis di kode.
 
 3. shared: DTO auth, enum Role dan OrderStatus (nilai sesuai PRD bagian 4), dan fungsi murni canTransition(from, to, actor). Tulis tes unit untuk setiap transisi sah dan beberapa yang tidak sah.
 

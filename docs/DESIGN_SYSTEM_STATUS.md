@@ -35,3 +35,9 @@
 - Banyak tombol dan jalur aksi yang sebelumnya mati kini tersambung, termasuk notifikasi, chat, pengaturan, teknisi pengganti, dan pendapatan.
 - Unggah foto pendaftaran teknisi, pemuatan foto bertoken, lokasi teknisi segar, dan refresh token single-flight diperbaiki.
 - Masih belum: sebagian layar detail tidak punya tombol kembali pada keadaan gagal, dan uji interaktif penuh di perangkat belum tersedia.
+
+## Pembaruan v8.24.0
+
+- Token teks semantik (`TextPrimary`, `TextSecondary`, `TextOnAccent`, `TextOnCream`, `TextOnRed`, `TextOnGreen`, `TextAccent`) ditambahkan di `ui/theme/Color.kt` dan dipakai di semua layar; pasangan warna teks/latar kini dijaga unit test kontras WCAG AA (`app/src/test/.../ContrastTest.kt`) untuk tema terang dan gelap.
+- Uji interaktif terang/gelap penuh kini tersedia dan rutin dijalankan di emulator (sapuan screenshot login, beranda, form, pembayaran, pencarian, teknisi, admin) setiap rilis UI. Catatan "belum tersedia" di atas sudah tidak berlaku.
+- Masih terbuka: uji font scaling ekstrem tetap manual (ellipsis per layar), dan komposisi akhir tiap layar terhadap mockup Figma belum diverifikasi satu per satu.

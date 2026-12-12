@@ -602,32 +602,8 @@ object OrderService {
         return count
     }
 
-    /** System cancellation after the dispatcher exhausts all technicians. Refunds a paid order. */
-    suspend fun autoCancelNoTechnician(orderId: Long) {
-        val changed = transaction {
-            val row = OrderQueries.loadOrderRow(orderId)
-            if (OrderStatus.valueOf(row[OrdersTable.status]) != OrderStatus.MENCARI_TEKNISI) {
-                return@transaction false
-            }
-            if (row[OrdersTable.paymentStatus] == PaymentStatus.LUNAS.name) {
-                val paymentIds = PaymentsTable.selectAll().where {
-                    (PaymentsTable.orderId eq orderId) and (PaymentsTable.status eq PaymentStatus.LUNAS.name)
-                }.map { it[PaymentsTable.id] }
-                paymentIds.forEach { pid ->
-                    PaymentsTable.update({ PaymentsTable.id eq pid }) { it[PaymentsTable.status] = PaymentStatus.KEMBALI.name }
-                }
-                OrdersTable.update({ OrdersTable.id eq orderId }) {
-                    it[OrdersTable.paymentStatus] = PaymentStatus.KEMBALI.name
-                    it[payoutStatus] = "DIKEMBALIKAN"
-                }
-                CoreWiringService.recordRefund(orderId, row[OrdersTable.total])
-            }
-            expireOffersForOrder(orderId)
-            transitionInTx(orderId, OrderStatus.DIBATALKAN, null, OrderStateMachine.Actor.SYSTEM)
-            true
-        }
-        if (changed) notifyOrderParties(orderId)
-    }
+    // No auto-cancel when dispatch exhausts its technicians: the consumer is notified
+    // (TIDAK_ADA_TEKNISI) and chooses reschedule or cancel; refunds then go through cancel().
 
     // ---------- Cancel / reschedule ----------
 

@@ -67,6 +67,10 @@
 |-------|-----------|
 | **Pesan dalam menit** | Dari Beranda sampai pembayaran selesai dalam beberapa langkah |
 | **Harga transparan** | Total = biaya jasa + biaya kunjungan, terlihat sebelum bayar |
+| **Tingkat kerusakan** | Ringan/Sedang/Berat mengubah biaya jasa (x1.0/x1.3/x1.6), terlihat di rincian biaya sebelum bayar |
+| **Dana ditahan (escrow)** | Pembayaran ditahan sampai konsumen menandatangani dan mengonfirmasi pekerjaan selesai; batal atau refund mengembalikan dana ke dompet |
+| **Dompet** | Isi saldo, bayar pesanan dari saldo dompet, dengan cashback dan top-up otomatis sesuai pengaturan |
+| **Kunci PIN** | PIN opsional mengunci aplikasi saat dibuka kembali |
 | **Pelacakan langsung** | Peta posisi teknisi bergerak, estimasi tiba, dan linimasa |
 | **Bukti kerja** | Foto bukti dan catatan teknisi tampil sebelum konfirmasi |
 | **Penilaian** | Bintang 1-5, tag cepat, dan komentar setelah pekerjaan selesai |
@@ -85,6 +89,7 @@
 | **Keahlian dan radius** | Atur keahlian (listrik, pipa, AC) dan radius layanan |
 | **Aksi pekerjaan berurutan** | Berangkat, tiba, mulai bekerja, selesaikan dengan foto bukti |
 | **Pendapatan** | Rincian per pekerjaan: tarif, komisi platform 15%, biaya kunjungan penuh |
+| **Penarikan saldo** | Tarik saldo pendapatan; penarikan tercatat sebagai simulasi |
 | **Ratings dan ulasan** | Profil menampilkan rating rata-rata, jumlah pekerjaan, dan daftar ulasan (bintang, tag, komentar, tanggal) |
 
 ### Untuk admin
@@ -97,13 +102,13 @@
 | **Kelola layanan** | Ubah nama, harga, biaya kunjungan, dan status aktif |
 | **Kelola kode promo** | Buat, aktifkan, dan nonaktifkan kode promo dari panel admin |
 | **Tangguhkan akun** | Tangguhkan atau aktifkan kembali akun tukang dan konsumen |
-| **Ekspor/impor database** | Simpan seluruh data dan foto ke file zip, lalu pulihkannya di perangkat lain lewat panel admin |
+| **Cadangan terenkripsi** | Ekspor database hanya lewat cadangan berkata sandi (AES-GCM); pemulihan hanya dari cadangan terenkripsi |
 
 ---
 
 ## Arsitektur
 
-Sejak v2.0.0 seluruh backend (Ktor, Exposed, H2 dalam mode PostgreSQL) berjalan di dalam proses aplikasi. Data disimpan di penyimpanan internal perangkat. Aplikasi memanggil API lokal di `127.0.0.1:8080`, jadi tidak memerlukan server, Docker, atau koneksi internet untuk alur demo. Karena tiap perangkat punya database sendiri, perpindahan data antarperangkat dilakukan lewat ekspor dan impor file zip, bukan sinkronisasi langsung.
+Sejak v2.0.0 seluruh backend (Ktor, Exposed, H2 dalam mode PostgreSQL) berjalan di dalam proses aplikasi. Data disimpan di penyimpanan internal perangkat. Aplikasi memanggil API lokal di `127.0.0.1:8080`, jadi tidak memerlukan server, Docker, atau koneksi internet untuk alur demo. Karena tiap perangkat punya database sendiri, perpindahan data antarperangkat dilakukan lewat file cadangan terenkripsi (.tkbk), bukan sinkronisasi langsung.
 
 ---
 
@@ -145,7 +150,7 @@ Sejak v2.0.0 seluruh backend (Ktor, Exposed, H2 dalam mode PostgreSQL) berjalan 
 > [!NOTE]
 > Sejak v2.0.0 backend berjalan di dalam APK. Tidak perlu Docker, PostgreSQL, atau server terpisah untuk memakai aplikasi. Data disimpan di perangkat. Menu **Atur alamat server** tetap tersedia hanya untuk pengembangan dengan backend jarak jauh.
 
-Akun demo (di-seed, password dari `.env`; default ditampilkan untuk pengembangan lokal):
+Akun demo (di-seed otomatis; mode backend standalone memakai `DEMO_*_PASSWORD` dari `.env`):
 
 | Peran | Username | Password |
 |-------|----------|----------|
@@ -221,7 +226,7 @@ Akun demo (di-seed, password dari `.env`; default ditampilkan untuk pengembangan
 2. Buka aplikasi dan masuk dengan akun demo.
 
 > [!IMPORTANT]
-> Emulator mengakses backend di host melalui `10.0.2.2`. `BASE_URL` yang dipakai aplikasi default ke `http://10.0.2.2:8080` dan bisa di-override: `./gradlew :app:assembleDebug -PbaseUrl=http://<ip-lan-kamu>:8080`.
+> `BASE_URL` aplikasi default ke `http://127.0.0.1:8080` (backend tertanam). Untuk backend standalone di mesin host yang diakses emulator, override ke `10.0.2.2`: `./gradlew :app:assembleDebug -PbaseUrl=http://10.0.2.2:8080`.
 
 ---
 
@@ -250,7 +255,7 @@ Akun demo (di-seed, password dari `.env`; default ditampilkan untuk pengembangan
 | Data demo | Di-seed backend dari `.env` (`DEMO_*_PASSWORD`) |
 
 > [!NOTE]
-> Semua data operasional (pengguna, pesanan, layanan, pembayaran) tersimpan di PostgreSQL lokal yang dibuat oleh `docker compose`. Tidak ada analitik pihak ketiga, tidak ada telemetri.
+> Semua data operasional (pengguna, pesanan, layanan, pembayaran) tersimpan di database H2 tertanam di perangkat pada mode biasa, atau PostgreSQL lokal (`docker compose`) pada mode backend standalone. Tidak ada analitik pihak ketiga, tidak ada telemetri.
 
 ---
 
@@ -262,7 +267,7 @@ tukangkilat/
   backend/         Backend Ktor: routes, services, tabel Exposed, migrasi Flyway
   shared/          Modul Kotlin bersama: DTO, enum, OrderStateMachine
   docker-compose.yml   Layanan PostgreSQL
-  docs/            PRD, ERD, diagram status, audit desain, tangkapan layar
+  docs/            PRD, ERD, diagram status, audit desain, panduan demo dan deploy, tangkapan layar
   assets/          Aset merek untuk dokumentasi (logo README)
   scripts/         verify.sh (gerbang CI lokal)
   README.en.md     Versi Inggris
@@ -298,13 +303,14 @@ tukangkilat/
 ## Pengujian
 
 ```bash
-./gradlew :shared:test :backend:test :app:assembleDebug
+./gradlew :shared:test :backend:test :app:testDebugUnitTest :app:assembleDebug
 ```
 
 | Pemeriksaan | Kebutuhan |
 |-------------|-----------|
 | Unit test (`shared`) | Semua transisi OrderStateMachine yang sah dan tidak sah, serta perhitungan biaya dan promo |
 | Integrasi (`backend`) | Alur lengkap: register, login, pesan, bayar (simulasi), terima tawaran, aksi tukang, konfirmasi, nilai, RBAC, akses IDOR |
+| Unit test (`app`) | Test kontras WCAG untuk token warna tema terang dan gelap |
 | Build Android (`app`) | `assembleDebug` hijau |
 
 ---
@@ -336,13 +342,13 @@ Setiap perangkat mendapat token sendiri. Refresh token bersifat single-use dan d
 <details>
 <summary><b>Bagaimana cara membuka kunci akun demo setelah terlalu banyak gagal login?</b></summary>
 
-Tunggu 5 menit, atau reset database lokal (`docker compose down -v && docker compose up -d db`, lalu `./gradlew :backend:run`) untuk men-seed ulang akun demo.
+Tunggu 5 menit, atau seed ulang akun demo: mode tertanam dengan menghapus data aplikasi dari Pengaturan Android lalu buka lagi; mode standalone dengan reset database lokal (`docker compose down -v && docker compose up -d db`, lalu `./gradlew :backend:run`).
 </details>
 
 <details>
 <summary><b>Aplikasi tidak bisa terhubung ke backend. Kenapa?</b></summary>
 
-Pastikan backend berjalan (`http://localhost:8080/health` menjawab `{"status":"ok"}`), emulator memakai `10.0.2.2` atau IP LAN lewat `-PbaseUrl=`, dan konfigurasi cleartext di `app/src/main/res/xml/network_security_config.xml` mencakupnya.
+Mode biasa tidak butuh server apa pun (backend tertanam). Untuk mode standalone: pastikan backend berjalan (`http://localhost:8080/health` menjawab `{"status":"ok"}`), emulator memakai `10.0.2.2` atau IP LAN lewat `-PbaseUrl=`, dan konfigurasi cleartext di `app/src/main/res/xml/network_security_config.xml` mencakupnya.
 </details>
 
 ---
