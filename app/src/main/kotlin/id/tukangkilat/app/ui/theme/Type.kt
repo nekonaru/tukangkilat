@@ -21,24 +21,24 @@ private fun style(size: Int, weight: FontWeight) = TextStyle(
     fontFamily = PlusJakartaSans,
     fontWeight = weight,
     fontSize = size.sp,
-    lineHeight = (size * 1.35).sp
+    lineHeight = (size * if (size <= 16) 1.4 else 1.25).sp
 )
 
-/** Type scale from the Figma foundation: Display 36, Headline 28, Title 20/16, Body 14/12, Label 12 bold. */
+/** Calmer scale (clean modern): screen title 22, section title 15-17, body 14, caption 12. */
 val TukangKilatTypography = Typography(
-    displayLarge = style(36, FontWeight.W800),
-    displayMedium = style(36, FontWeight.W700),
-    displaySmall = style(36, FontWeight.W600),
-    headlineLarge = style(28, FontWeight.W700),
-    headlineMedium = style(28, FontWeight.W600),
-    headlineSmall = style(28, FontWeight.W500),
-    titleLarge = style(20, FontWeight.W700),
-    titleMedium = style(20, FontWeight.W600),
-    titleSmall = style(16, FontWeight.W600),
-    bodyLarge = style(16, FontWeight.W500),
-    bodyMedium = style(15, FontWeight.W400),
+    displayLarge = style(32, FontWeight.W800),
+    displayMedium = style(30, FontWeight.W700),
+    displaySmall = style(28, FontWeight.W700),
+    headlineLarge = style(24, FontWeight.W700),
+    headlineMedium = style(22, FontWeight.W700),
+    headlineSmall = style(20, FontWeight.W600),
+    titleLarge = style(22, FontWeight.W700),
+    titleMedium = style(17, FontWeight.W600),
+    titleSmall = style(15, FontWeight.W600),
+    bodyLarge = style(15, FontWeight.W500),
+    bodyMedium = style(14, FontWeight.W400),
     bodySmall = style(13, FontWeight.W400),
     labelLarge = style(14, FontWeight.W700),
     labelMedium = style(13, FontWeight.W600),
-    labelSmall = style(12, FontWeight.W500)
+    labelSmall = style(12, FontWeight.W600)
 )
