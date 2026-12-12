@@ -1,6 +1,7 @@
 package id.tukangkilat.app.ui.consumer
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -11,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -133,6 +135,10 @@ fun CatalogScreen(
         topBar = { TKTopAppBar("Katalog Layanan", onBack = onBack, showBell = false) }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
+            Column(
+                Modifier.padding(horizontal = TKSpacing.Sm),
+                verticalArrangement = Arrangement.spacedBy(TKSpacing.Xs)
+            ) {
             TKOutlinedField(state.query, { viewModel.onField("query", it) }, label = "Cari layanan")
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = TKSpacing.Xs)) {
                 listOf(null, "LISTRIK", "PIPA", "AC").forEach { skill ->
@@ -152,9 +158,10 @@ fun CatalogScreen(
                     ChoiceFilterChip(label = label, selected = state.sort == key, onClick = { viewModel.filter("sort", key) })
                 }
             }
-            TKButton("Terapkan filter", viewModel::refresh)
+            TKButton("Terapkan filter", viewModel::refresh, modifier = Modifier.fillMaxWidth())
             TKOutlinedField(state.promoCode, { viewModel.onField("promoCode", it) }, label = "Kode promo")
             TKOutlinedField(state.voucherCode, { viewModel.onField("voucherCode", it) }, label = "Kode voucher")
+            }
             LazyColumn(Modifier.fillMaxSize().padding(horizontal = TKSpacing.Sm)) {
                 if (state.bundles.isNotEmpty()) {
                     item { SectionLabel("Paket bundling") }
@@ -169,19 +176,20 @@ fun CatalogScreen(
                 item { SectionLabel("Layanan") }
                 items(state.services, key = { it.id }) { service ->
                     Column(
-                        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer, TKShape.Card)
+                        Modifier.fillMaxWidth().clip(TKShape.Card).border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Card).background(MaterialTheme.colorScheme.surfaceContainer)
                             .clickable { onOpenService(service.id) }.padding(TKSpacing.Sm)
                     ) {
                         Text(service.name, fontWeight = FontWeight.Bold)
-                        Text("${service.skill} · ${service.durationMinutes} menit · rating ${service.ratingAvg}", style = MaterialTheme.typography.bodySmall)
-                        Text("Rp${service.basePrice + service.visitFee}")
+                        Text("${service.skill} · ${service.durationMinutes} menit · ${if (service.ratingAvg > 0) "Rating " + String.format(java.util.Locale.ROOT, "%.1f", service.ratingAvg) else "Belum ada rating"}", style = MaterialTheme.typography.bodySmall)
+                        Text(Format.rupiah(service.basePrice + service.visitFee))
                         TextButton(onClick = { viewModel.estimate(service) }) { Text("Estimasi harga") }
                     }
+                    Spacer(Modifier.height(TKSpacing.Xs))
                 }
                 state.estimate?.let { estimate ->
                     item {
                         TKCard {
-                            Text("Estimasi total Rp${estimate.total}", fontWeight = FontWeight.Bold)
+                            Text("Estimasi total ${Format.rupiah(estimate.total)}", fontWeight = FontWeight.Bold)
                             estimate.notes.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
                         }
                     }

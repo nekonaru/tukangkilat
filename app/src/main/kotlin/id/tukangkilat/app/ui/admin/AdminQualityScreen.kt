@@ -102,8 +102,7 @@ fun AdminQualityScreen(onBack: () -> Unit, viewModel: AdminQualityViewModel = hi
         topBar = { TKTopAppBar("Kualitas Platform", onBack = onBack, showBell = false) }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            ScrollableTabRow(selectedTabIndex = 0) { Tab(selected = true, onClick = {}, text = { Text("Pengaturan") }) }
-            LazyColumn(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
+                    LazyColumn(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
                 item { SectionLabel("Batas laju") }
                 item {
                     TKOutlinedField(state.code, { viewModel.field("code", it) }, label = "Kode")

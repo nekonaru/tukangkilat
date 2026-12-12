@@ -179,11 +179,11 @@ fun TKOutlinedField(
 private data class StatusStyle(val label: String, val icon: ImageVector, val container: Color, val content: Color)
 
 @Composable
-private fun statusStyle(status: OrderStatus): StatusStyle {
+private fun statusStyle(status: OrderStatus, technicianView: Boolean = false): StatusStyle {
     val scheme = MaterialTheme.colorScheme
     val extended = tukangKilatColors()
     val neutral = StatusStyle(
-        label = statusLabel(status),
+        label = statusLabel(status, technicianView),
         icon = Icons.Filled.Schedule,
         container = scheme.surfaceVariant,
         content = scheme.onSurfaceVariant
@@ -218,7 +218,18 @@ private fun statusStyle(status: OrderStatus): StatusStyle {
     }
 }
 
-private fun statusLabel(status: OrderStatus) = when (status) {
+private fun statusLabel(status: OrderStatus, technicianView: Boolean = false): String {
+    if (technicianView) {
+        when (status) {
+            OrderStatus.TEKNISI_DITEMUKAN -> return "Kamu ditugaskan"
+            OrderStatus.DALAM_PERJALANAN -> return "Kamu berangkat"
+            OrderStatus.TIBA -> return "Kamu tiba di lokasi"
+            OrderStatus.SEDANG_BEKERJA -> return "Kamu bekerja"
+            OrderStatus.MENUNGGU_KONFIRMASI -> return "Menunggu konfirmasi konsumen"
+            else -> Unit
+        }
+    }
+    return when (status) {
     OrderStatus.MENUNGGU_PEMBAYARAN -> "Menunggu pembayaran"
     OrderStatus.PEMBAYARAN_GAGAL -> "Pembayaran gagal"
     OrderStatus.MENCARI_TEKNISI -> "Mencari teknisi"
@@ -231,12 +242,13 @@ private fun statusLabel(status: OrderStatus) = when (status) {
     OrderStatus.KUNJUNGAN_ULANG -> "Kunjungan ulang"
     OrderStatus.SELESAI -> "Selesai"
     OrderStatus.DIBATALKAN -> "Dibatalkan"
+    }
 }
 
 /** Status is always communicated by an icon and a label, never by color alone. */
 @Composable
-fun StatusChip(status: OrderStatus, modifier: Modifier = Modifier) {
-    val style = statusStyle(status)
+fun StatusChip(status: OrderStatus, modifier: Modifier = Modifier, technicianView: Boolean = false) {
+    val style = statusStyle(status, technicianView)
     Surface(
         modifier = modifier,
         shape = TKShape.Pill,

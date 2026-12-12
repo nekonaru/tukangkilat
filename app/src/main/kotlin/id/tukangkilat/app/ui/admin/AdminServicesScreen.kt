@@ -105,7 +105,6 @@ class AdminServicesViewModel @Inject constructor(
 
 @Composable
 fun AdminServicesScreen(
-    onBack: () -> Unit,
     viewModel: AdminServicesViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -130,7 +129,7 @@ fun AdminServicesScreen(
                     .padding(padding)
                     .background(TKColor.Ink)
             ) {
-                ScreenHeader("Layanan", onBack = onBack)
+                ScreenHeader("Layanan")
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = TKSpacing.Sm)) {
                     Button(
                         onClick = { showCreate = true },

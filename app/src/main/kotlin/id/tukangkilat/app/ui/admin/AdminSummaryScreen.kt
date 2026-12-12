@@ -37,6 +37,7 @@ import id.tukangkilat.app.data.repository.AdminRepository
 import id.tukangkilat.app.data.local.LocalBackend
 import id.tukangkilat.app.data.local.SessionManager
 import id.tukangkilat.app.data.repository.AuthRepository
+import id.tukangkilat.app.ui.components.ConfirmDialog
 import id.tukangkilat.app.ui.components.tkPressScale
 import id.tukangkilat.app.ui.components.tkScreenEnter
 import id.tukangkilat.app.ui.components.ErrorView
@@ -121,6 +122,23 @@ class AdminViewModel @Inject constructor(
 
 }
 
+
+private fun friendlyOrderStatus(key: String): String = when (key) {
+    "MENUNGGU_PEMBAYARAN" -> "Menunggu pembayaran"
+    "PEMBAYARAN_GAGAL" -> "Pembayaran gagal"
+    "MENCARI_TEKNISI" -> "Mencari teknisi"
+    "TEKNISI_DITEMUKAN" -> "Teknisi ditemukan"
+    "DALAM_PERJALANAN" -> "Dalam perjalanan"
+    "TIBA" -> "Teknisi tiba"
+    "SEDANG_BEKERJA" -> "Sedang bekerja"
+    "MENUNGGU_KONFIRMASI" -> "Menunggu konfirmasi"
+    "DILAPORKAN" -> "Dilaporkan"
+    "KUNJUNGAN_ULANG" -> "Kunjungan ulang"
+    "SELESAI" -> "Selesai"
+    "DIBATALKAN" -> "Dibatalkan"
+    else -> key
+}
+
 @Composable
 fun AdminSummaryScreen(
     onVerify: () -> Unit,
@@ -172,6 +190,7 @@ fun AdminSummaryScreen(
         }
     }
 
+    var showLogoutConfirm by remember { mutableStateOf(false) }
     val secureImportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -219,9 +238,18 @@ fun AdminSummaryScreen(
                         Text("Panel Admin", color = TKColor.White, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
                         Text("Mode Admin", color = TKColor.AccentText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
-                    IconButton(onClick = { viewModel.logout() }) {
+                    IconButton(onClick = { showLogoutConfirm = true }) {
                         Icon(Icons.Filled.Logout, "Keluar", tint = TKColor.Red)
                     }
+                }
+                if (showLogoutConfirm) {
+                    ConfirmDialog(
+                        title = "Keluar dari Tukang Kilat?",
+                        message = "Kamu akan keluar dari akun ini. Kamu bisa masuk lagi kapan saja.",
+                        confirmLabel = "Keluar",
+                        onConfirm = { showLogoutConfirm = false; viewModel.logout() },
+                        onDismiss = { showLogoutConfirm = false }
+                    )
                 }
                 LazyColumn(
                     modifier = Modifier.fillMaxSize().padding(horizontal = TKSpacing.Screen),
@@ -282,7 +310,7 @@ fun AdminSummaryScreen(
                                     ) {
                                         Column {
                                             Text("$count", color = TKColor.White, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
-                                            Text(status, color = TKColor.Mist, fontSize = 11.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                            Text(friendlyOrderStatus(status), color = TKColor.Mist, fontSize = 11.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                         }
                                     }
                                 }

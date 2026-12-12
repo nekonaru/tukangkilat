@@ -1,6 +1,7 @@
 package id.tukangkilat.app.ui.consumer
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -12,6 +13,8 @@ import androidx.compose.runtime.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -81,22 +84,28 @@ fun ChatListScreen(
     onOpenChat: (Long) -> Unit,
     onOpenTechnicianChat: (Long) -> Unit,
     onOpenNotifications: () -> Unit,
-    onBack: () -> Unit,
     viewModel: ChatListViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
-        TKTopAppBar("Chat", onBack = onBack, onBell = onOpenNotifications)
+        TKTopAppBar("Chat", onBell = onOpenNotifications)
         when {
             state.isLoading -> {
                 repeat(3) { SkeletonCard() }
             }
             state.error != null && state.orders.isEmpty() ->
                 ErrorView(message = state.error ?: "Ada kendala sebentar", onRetry = viewModel::refresh)
-            state.orders.isEmpty() -> StateView(
-                kind = StateViewKind.Empty,
+            state.orders.isEmpty() -> EmptyView(
                 title = "Belum ada percakapan",
-                description = "Percakapan dengan teknisi akan muncul di sini."
+                subtitle = "Percakapan dengan teknisi akan muncul di sini.",
+                icon = {
+                    Icon(
+                        Icons.Filled.Chat,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(48.dp)
+                    )
+                }
             )
             else -> LazyColumn(
                 Modifier.fillMaxSize().padding(horizontal = TKSpacing.Sm),
@@ -106,7 +115,7 @@ fun ChatListScreen(
                 items(state.proposals, key = { it.id }) { proposal ->
                     Column(
                         Modifier.fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.surfaceContainer, TKShape.Card)
+                            .clip(TKShape.Card).border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Card).background(MaterialTheme.colorScheme.surfaceContainer)
                             .clickable { onOpenTechnicianChat(proposal.technicianId) }
                             .padding(TKSpacing.Sm)
                     ) {
@@ -128,7 +137,7 @@ fun ChatListScreen(
                                 )
                             }
                         } else {
-                            Text("Status: ${proposal.status}", style = MaterialTheme.typography.bodySmall)
+                            Text("Status: ${when (proposal.status) { "DITERIMA" -> "sudah diterima"; "DITOLAK" -> "ditolak"; else -> proposal.status.lowercase() }}", style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
@@ -136,7 +145,7 @@ fun ChatListScreen(
                 items(state.orders, key = { it.id }) { order ->
                     Row(
                         Modifier.fillMaxWidth().clickable { onOpenChat(order.id) }
-                            .background(MaterialTheme.colorScheme.surfaceContainer, TKShape.Card)
+                            .clip(TKShape.Card).border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Card).background(MaterialTheme.colorScheme.surfaceContainer)
                             .padding(TKSpacing.Sm),
                         verticalAlignment = Alignment.CenterVertically
                     ) {

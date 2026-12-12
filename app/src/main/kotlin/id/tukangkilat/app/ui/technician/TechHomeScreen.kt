@@ -38,6 +38,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import id.tukangkilat.app.data.repository.TechnicianRepository
 import id.tukangkilat.app.data.repository.OrderRepository
 import id.tukangkilat.app.data.ws.WsManager
+import id.tukangkilat.app.ui.components.TKRowDivider
+import id.tukangkilat.app.ui.components.TKListRow
+import id.tukangkilat.app.ui.components.TKGroupedSection
 import id.tukangkilat.app.ui.components.StatusChip
 import id.tukangkilat.app.ui.components.TKTextButton
 import id.tukangkilat.app.ui.components.ModeTukangChip
@@ -315,14 +318,21 @@ fun TechHomeScreen(
                             SectionLabel("Ringkasan hari ini")
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 SummaryCard("Selesai", "${state.todayCount}", Modifier.weight(1f))
-                                SummaryCard("Pendapatan hari ini", Format.rupiah(state.todayEarnings), Modifier.weight(1f))
+                                SummaryCard("Pendapatan", Format.rupiah(state.todayEarnings), Modifier.weight(1f))
                                 SummaryCard("Tawaran", "${state.offerCount}", Modifier.weight(1f))
                             }
-                            TKTextButton("Lihat pendapatan", onGoEarnings)
-                            TKTextButton("Percakapan konsumen", onOpenChats)
-                            TKTextButton("Ruang kerja teknisi", onWorkbench)
-                            TKTextButton("Operasional teknisi", onOperations)
-                            TKTextButton("Ekonomi teknisi", onEconomy)
+                            Spacer(Modifier.height(TKSpacing.Xs))
+                            TKGroupedSection("Menu teknisi") {
+                                TKListRow("Lihat pendapatan", icon = Icons.Filled.Payments, onClick = onGoEarnings)
+                                TKRowDivider()
+                                TKListRow("Percakapan konsumen", icon = Icons.Filled.Chat, onClick = onOpenChats)
+                                TKRowDivider()
+                                TKListRow("Ruang kerja teknisi", icon = Icons.Filled.Build, onClick = onWorkbench)
+                                TKRowDivider()
+                                TKListRow("Operasional teknisi", icon = Icons.Filled.Assignment, onClick = onOperations)
+                                TKRowDivider()
+                                TKListRow("Ekonomi teknisi", icon = Icons.Filled.AccountBalanceWallet, onClick = onEconomy)
+                            }
                             Spacer(Modifier.height(TKSpacing.Sm))
                         }
 
@@ -393,7 +403,7 @@ private fun ActiveJobCard(order: OrderSummaryDto, onClick: () -> Unit) {
         Row {
             Text(order.code, color = TKColor.Mist, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
-            StatusChip(order.status)
+            StatusChip(order.status, technicianView = true)
         }
         Text(order.serviceName, color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
         Text("${order.scheduledDate} · ${order.slotLabel}", color = TKColor.Mist, fontSize = 12.sp)

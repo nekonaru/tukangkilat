@@ -32,6 +32,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.tukangkilat.app.data.repository.TechnicianRepository
 import id.tukangkilat.app.data.ws.WsManager
+import id.tukangkilat.app.ui.components.TKUnderlineTabs
 import id.tukangkilat.app.ui.components.StatusChip
 import id.tukangkilat.app.ui.components.AvatarCircle
 import id.tukangkilat.app.ui.components.EmptyView
@@ -174,19 +175,11 @@ fun TechJobsScreen(
                 .background(TKColor.Ink)
         ) {
             ScreenHeader("Pekerjaan")
-            TabRow(
-                selectedTabIndex = state.tab,
-                containerColor = TKColor.Ink,
-                contentColor = TKColor.TextAccent
-            ) {
-                listOf("Tawaran (${state.offers.size})", "Terjadwal (${state.active.size})", "Riwayat (${state.history.size})").forEachIndexed { index, title ->
-                    Tab(
-                        selected = state.tab == index,
-                        onClick = { viewModel.onTab(index) },
-                        text = { Text(title, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
-                    )
-                }
-            }
+            TKUnderlineTabs(
+                options = listOf("Tawaran (${state.offers.size})", "Terjadwal (${state.active.size})", "Riwayat (${state.history.size})"),
+                selectedIndex = state.tab,
+                onSelect = { viewModel.onTab(it) }
+            )
 
             when (state.tab) {
                 0 -> OffersTab(state, viewModel::acceptOffer, viewModel::rejectOffer, onOpenJob)
@@ -423,7 +416,7 @@ private fun JobListCard(order: OrderSummaryDto, onClick: () -> Unit) {
         Row {
             Text(order.code, color = TKColor.Mist, fontSize = 12.sp)
             Spacer(Modifier.weight(1f))
-            StatusChip(order.status)
+            StatusChip(order.status, technicianView = true)
         }
         Spacer(Modifier.height(6.dp))
         Text(order.serviceName, color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)

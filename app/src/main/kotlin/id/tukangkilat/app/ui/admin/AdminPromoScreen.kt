@@ -107,7 +107,6 @@ class AdminPromoViewModel @Inject constructor(
 
 @Composable
 fun AdminPromoScreen(
-    onBack: () -> Unit,
     viewModel: AdminPromoViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -135,8 +134,7 @@ fun AdminPromoScreen(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "Kembali", tint = TKColor.White) }
-                    Text(
+                            Text(
                         "Kelola promo",
                         color = TKColor.White,
                         fontWeight = FontWeight.ExtraBold,

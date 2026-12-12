@@ -45,6 +45,7 @@ import id.tukangkilat.app.ui.components.AvatarCircle
 import id.tukangkilat.app.ui.components.TKGroupedSection
 import id.tukangkilat.app.ui.components.TKListRow
 import id.tukangkilat.app.ui.components.TKRowDivider
+import id.tukangkilat.app.ui.components.ConfirmDialog
 import id.tukangkilat.app.ui.theme.TKColor
 import id.tukangkilat.app.ui.theme.TKShape
 import id.tukangkilat.app.ui.util.cleanApiError
@@ -209,6 +210,7 @@ fun AccountScreen(
     var showAddressEditor by remember { mutableStateOf(false) }
     var addressBeingEdited by remember { mutableStateOf<AddressDto?>(null) }
     var showFavorites by remember { mutableStateOf(false) }
+    var showLogoutConfirm by remember { mutableStateOf(false) }
 
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(state.snackbar) {
@@ -327,7 +329,7 @@ fun AccountScreen(
                                 icon = Icons.Filled.Logout,
                                 subtitle = "Kamu bisa masuk lagi kapan saja",
                                 destructive = true,
-                                onClick = { viewModel.logout() }
+                                onClick = { showLogoutConfirm = true }
                             )
                         }
                     }
@@ -366,6 +368,17 @@ fun AccountScreen(
                 }
             },
             confirmButton = { TextButton(onClick = { showFavorites = false }) { Text("Tutup", color = TKColor.AccentText) } }
+        )
+    }
+
+
+    if (showLogoutConfirm) {
+        ConfirmDialog(
+            title = "Keluar dari Tukang Kilat?",
+            message = "Kamu akan keluar dari akun ini. Kamu bisa masuk lagi kapan saja.",
+            confirmLabel = "Keluar",
+            onConfirm = { showLogoutConfirm = false; viewModel.logout() },
+            onDismiss = { showLogoutConfirm = false }
         )
     }
 

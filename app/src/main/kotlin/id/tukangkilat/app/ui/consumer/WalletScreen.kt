@@ -1,6 +1,7 @@
 package id.tukangkilat.app.ui.consumer
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -8,6 +9,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -130,10 +133,11 @@ fun WalletScreen(onBack: () -> Unit, promoCode: String? = null, viewModel: Walle
                     Text("Gunakan kode ini saat memesan layanan.", style = MaterialTheme.typography.bodySmall)
                 }
             }
-            TabRow(selectedTabIndex = state.tab) {
-                Tab(selected = state.tab == 0, onClick = { viewModel.tab(0) }, text = { Text("Dompet") })
-                Tab(selected = state.tab == 1, onClick = { viewModel.tab(1) }, text = { Text("Langganan") })
-            }
+            TKUnderlineTabs(
+                options = listOf("Dompet", "Langganan"),
+                selectedIndex = state.tab,
+                onSelect = { viewModel.tab(it) }
+            )
             when {
                 state.isLoading -> SkeletonCard()
                 state.error != null && state.wallet == null -> ErrorView(message = state.error ?: "Ada kendala sebentar", onRetry = viewModel::refresh)
@@ -161,10 +165,13 @@ fun WalletScreen(onBack: () -> Unit, promoCode: String? = null, viewModel: Walle
                         TKButton("Rp100.000", { viewModel.topUp(100_000) }, modifier = Modifier.weight(1f), variant = TKButtonVariant.Tonal)
                     }
                     Text(
-                        "Poin kamu: ${state.loyalty.points} (total ${state.loyalty.lifetime})",
+                        if (state.loyalty.lifetime > state.loyalty.points)
+                            "Poin kamu: ${state.loyalty.points} (total ${state.loyalty.lifetime})"
+                        else
+                            "Poin kamu: ${state.loyalty.points}",
                         style = MaterialTheme.typography.bodyMedium
                     )
-                    TKButton("Tukar 100 poin", viewModel::redeem, variant = TKButtonVariant.Outlined)
+                    TKButton("Tukar 100 poin", viewModel::redeem, variant = TKButtonVariant.Outlined, enabled = state.loyalty.points >= 100)
                 }
                 else -> LazyColumn(
                     Modifier.fillMaxSize().padding(horizontal = TKSpacing.Sm),
@@ -172,12 +179,12 @@ fun WalletScreen(onBack: () -> Unit, promoCode: String? = null, viewModel: Walle
                 ) {
                     items(state.subscriptions, key = { it.id }) { sub ->
                         Row(
-                            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer, TKShape.Card).padding(TKSpacing.Sm),
+                            Modifier.fillMaxWidth().clip(TKShape.Card).border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Card).background(MaterialTheme.colorScheme.surfaceContainer).padding(TKSpacing.Sm),
                             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                         ) {
                             Column(Modifier.weight(1f)) {
                                 Text(sub.serviceName, style = MaterialTheme.typography.titleSmall)
-                                Text("Tiap ${sub.intervalDays} hari · ${sub.nextDate} · ${sub.status}", style = MaterialTheme.typography.bodySmall)
+                                Text("Tiap ${sub.intervalDays} hari · ${sub.nextDate} · ${when (sub.status) { "AKTIF" -> "Aktif"; "DIJEDA" -> "Dijeda"; else -> sub.status.lowercase() }}", style = MaterialTheme.typography.bodySmall)
                             }
                             if (sub.status == "AKTIF") {
                                 TextButton(onClick = { viewModel.subscriptionAction(sub.id, "pause") }) { Text("Jeda") }

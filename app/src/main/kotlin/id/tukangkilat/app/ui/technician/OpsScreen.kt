@@ -273,11 +273,12 @@ fun OpsScreen(onBack: () -> Unit, viewModel: OpsViewModel = hiltViewModel()) {
         topBar = { TKTopAppBar("Operasional Teknisi", onBack = onBack, showBell = false) }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            ScrollableTabRow(selectedTabIndex = state.tab) {
-                listOf("Dokumen", "Wilayah", "Otomatis", "Rute", "Alat", "Jurnal", "Chat", "Libur", "Prestasi", "Lelang").forEachIndexed { i, title ->
-                    Tab(selected = state.tab == i, onClick = { viewModel.tab(i) }, text = { Text(title) })
-                }
-            }
+            TKUnderlineTabs(
+                options = listOf("Dokumen", "Wilayah", "Otomatis", "Rute", "Alat", "Jurnal", "Chat", "Libur", "Prestasi", "Lelang"),
+                selectedIndex = state.tab,
+                onSelect = { viewModel.tab(it) },
+                scrollable = true
+            )
             when (state.tab) {
                 0 -> Column(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
                     TKOutlinedField(state.docType, { viewModel.field("docType", it) }, label = "Jenis (KTP, SERTIFIKAT)")

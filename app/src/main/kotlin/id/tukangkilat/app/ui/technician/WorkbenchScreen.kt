@@ -209,11 +209,12 @@ fun WorkbenchScreen(onBack: () -> Unit, viewModel: WorkbenchViewModel = hiltView
         topBar = { TKTopAppBar("Ruang Kerja", onBack = onBack, showBell = false) }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            TabRow(selectedTabIndex = state.tab) {
-                listOf("Kalender", "Portofolio", "Performa", "Ulasan", "Rekening").forEachIndexed { i, title ->
-                    Tab(selected = state.tab == i, onClick = { viewModel.tab(i) }, text = { Text(title) })
-                }
-            }
+            TKUnderlineTabs(
+                options = listOf("Kalender", "Portofolio", "Performa", "Ulasan", "Rekening"),
+                selectedIndex = state.tab,
+                onSelect = { viewModel.tab(it) },
+                scrollable = true
+            )
             when (state.tab) {
                 0 -> Column(Modifier.fillMaxSize().padding(TKSpacing.Sm), verticalArrangement = Arrangement.spacedBy(TKSpacing.Xs)) {
                     TKOutlinedField(state.date, { viewModel.onField("date", it) }, label = "Tanggal (YYYY-MM-DD)")
