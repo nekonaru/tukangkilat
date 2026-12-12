@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.1] - 2026-12-12
+
+### Changed
+
+- **Labels on every remaining form.** Admin promo and service dialogs, address coordinates, cancellation reason, promo code, rating comment and technician password fields now keep a persistent label above the field.
+- **Bordered custom cards.** Hand-built admin and technician list cards now use the same hairline border as the shared cards.
+- **Named search and description fields.** Order and report descriptions, finish notes, technician search and orders search expose their purpose to TalkBack and voice control without duplicating their visible headings.
+
 ## [8.25.0] - 2026-12-12
 
 ### Changed

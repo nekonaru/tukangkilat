@@ -4,6 +4,14 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.1] - 2026-12-12
+
+### Diubah
+
+- **Label di semua form yang tersisa.** Dialog promo dan layanan admin, koordinat alamat, alasan pembatalan, kode promo, komentar penilaian, dan field password teknisi kini mempertahankan label di atas field.
+- **Kartu kustom berborder.** Kartu daftar admin dan teknisi yang dibangun manual kini memakai border halus yang sama dengan kartu bersama.
+- **Field pencarian dan deskripsi bernama.** Deskripsi pesanan dan laporan, catatan penyelesaian, pencarian teknisi, dan pencarian pesanan menyebutkan tujuannya untuk TalkBack dan kontrol suara tanpa menggandakan judul yang terlihat.
+
 ## [8.25.0] - 2026-12-12
 
 ### Diubah
