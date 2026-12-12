@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.2] - 2026-12-13
+
+### Changed
+
+- **Catalog and search fixes.** The catalog filter section now uses the standard screen margin with bordered service cards, prices are formatted with thousand separators, a zero rating reads "Belum ada rating", and technician search filters live while typing.
+- **Consistent tabs everywhere.** Wallet, jobs, reports, workbench, commerce, marketplace, trust, ops, economy and the admin tab screens now use the shared underline tabs, root screens no longer show a misleading back arrow, and the segmented control's selected segment stays visible in dark mode.
+- **Grouped technician menu.** Technician home shortcuts are icon rows in a titled group, the daily summary cards are equal height, and technician status chips read from the technician's perspective ("Kamu ditugaskan", "Kamu berangkat").
+- **Safer destructive actions.** Logout on the consumer, technician and admin screens now asks for confirmation first, and withdraw and points redemption are disabled when the balance or points are insufficient.
+
 ## [8.25.1] - 2026-12-12
 
 ### Changed
