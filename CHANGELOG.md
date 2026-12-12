@@ -4,6 +4,19 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.0] - 2026-12-12
+
+### Diubah
+
+- **Redesain clean modern.** Seluruh aplikasi kini memakai satu sistem visual: kartu datar berborder halus menggantikan bayangan campuran, field dan tombol seragam 12dp, kartu 16dp, chip pill, skala tipografi lebih tenang, dan oranye hanya untuk aksi utama serta status aktif.
+- **Menu pengaturan dan akun bergrup.** Pengaturan dan kedua layar akun disusun menjadi grup berjudul berisi baris ikon dengan subjudul (tema kini segmented control, keluar akun berdiri sendiri sebagai aksi destruktif), dan baris Tentang duplikat yang membuka Pengaturan dihapus.
+- **Form berlabel.** Field login, daftar, dan pendaftaran teknisi mempertahankan label di atas field (placeholder kini menjadi contoh), dan dialog akun memakai field berlabel yang sama.
+- **Status dan tab standar.** Setiap kartu pesanan menampilkan chip status yang sama menggantikan teks status mentah berwarna, daftar pesanan memakai tab underline, dan semua dialog memakai radius sheet 24dp.
+
+### Diperbaiki
+
+- **Dukungan pembaca layar untuk kontrol baru.** Label field tetap terasosiasi dengan inputnya untuk TalkBack dan kontrol suara, kontrol tema segmented mengumumkan tab terpilih dengan target sentuh 48dp, dan baris FAQ memenuhi target sentuh yang sama.
+
 ## [8.24.0] - 2026-12-12
 
 ### Diperbaiki
