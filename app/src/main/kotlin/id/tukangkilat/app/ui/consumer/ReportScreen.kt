@@ -212,6 +212,7 @@ fun ReportScreen(
                 value = state.description,
                 onValueChange = viewModel::onDescription,
                 placeholder = "Contoh: Stopkontak ruang tamu masih tidak menyala saat digunakan untuk lampu.",
+                accessibilityLabel = "Keterangan masalah",
                 minLines = 3,
                 singleLine = false,
                 isError = state.error == "Keterangan masalah wajib diisi"
@@ -237,6 +238,7 @@ fun ReportScreen(
                             modifier = Modifier
                                 .size(92.dp)
                                 .clip(TKShape.Media)
+                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Media)
                                 .background(TKColor.InkSoft)
                         )
                         IconButton(onClick = { viewModel.removePhoto(url) }, modifier = Modifier.align(Alignment.TopEnd)) {
@@ -253,6 +255,7 @@ fun ReportScreen(
                         .fillMaxWidth()
                         .height(88.dp)
                         .clip(TKShape.Media)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Media)
                         .background(TKColor.InkSoft)
                         .drawBehind {
                             drawRoundRect(

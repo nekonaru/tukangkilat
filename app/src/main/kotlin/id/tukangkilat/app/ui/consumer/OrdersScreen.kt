@@ -20,6 +20,8 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -132,7 +134,7 @@ fun OrdersScreen(
         OutlinedTextField(
             value = state.query,
             onValueChange = { viewModel.onQuery(it) },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = TKSpacing.Sm).height(56.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = TKSpacing.Sm).height(56.dp).semantics { contentDescription = "Cari kode atau layanan" },
             placeholder = { Text("Cari kode atau layanan", color = TKColor.Mist, fontSize = 13.sp) },
             singleLine = true,
             shape = TKShape.Field

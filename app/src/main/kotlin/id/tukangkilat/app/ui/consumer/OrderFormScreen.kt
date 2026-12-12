@@ -412,6 +412,7 @@ fun OrderFormScreen(
                 value = state.description,
                 onValueChange = viewModel::onDescription,
                 placeholder = "Contoh: Stopkontak di ruang tamu tidak menyala.",
+                accessibilityLabel = "Ceritakan masalahnya",
                 minLines = 3,
                 singleLine = false,
                 isError = state.error == "Ceritakan masalahnya"
@@ -482,7 +483,7 @@ fun OrderFormScreen(
                         AsyncImage(
                             model = uri,
                             contentDescription = "Pratinjau foto yang dipilih",
-                            modifier = Modifier.size(96.dp).clip(TKShape.Media).background(TKColor.InkSoft)
+                            modifier = Modifier.size(96.dp).clip(TKShape.Media).border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Media).background(TKColor.InkSoft)
                         )
                     }
                 }
@@ -494,6 +495,7 @@ fun OrderFormScreen(
                             modifier = Modifier
                                 .size(96.dp)
                                 .clip(TKShape.Media)
+                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Media)
                                 .background(TKColor.InkSoft)
                                 .clickable {
                                     zoomModel = "${id.tukangkilat.app.BuildConfig.BASE_URL}$url"

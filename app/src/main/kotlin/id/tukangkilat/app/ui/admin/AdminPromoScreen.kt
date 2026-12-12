@@ -4,6 +4,7 @@ import id.tukangkilat.app.ui.theme.TKShape
 import id.tukangkilat.app.ui.theme.TKSpacing
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -184,6 +185,7 @@ private fun PromoRow(promo: PromoCodeDto, onToggle: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
             .background(TKColor.InkSoft)
             .padding(14.dp)
     ) {
@@ -270,7 +272,7 @@ private fun PromoFormDialog(
         title = { Text("Kode promo baru", color = TKColor.White) },
         text = {
             Column {
-                TextFieldDark(code, { code = it; error = null }, placeholder = "Kode promo (mis. HEMAT25)")
+                TextFieldDark(code, { code = it; error = null }, placeholder = "Contoh: HEMAT25", label = "Kode promo")
                 Spacer(Modifier.height(10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Diskon:", color = TKColor.Mist, fontSize = 12.sp)
@@ -292,17 +294,18 @@ private fun PromoFormDialog(
                     value,
                     { value = it; error = null },
                     placeholder = if (type == "PERSEN") "Persentase (1-100)" else "Nominal (Rp)",
+                    label = "Nilai diskon",
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number)
                 )
                 Spacer(Modifier.height(10.dp))
                 TextFieldDark(
                     quota,
                     { quota = it; error = null },
-                    placeholder = "Kuota",
+                    placeholder = "Contoh: 100", label = "Kuota",
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number)
                 )
                 Spacer(Modifier.height(10.dp))
-                TextFieldDark(validUntil, { validUntil = it; error = null }, placeholder = "Berlaku sampai (YYYY-MM-DD)")
+                TextFieldDark(validUntil, { validUntil = it; error = null }, placeholder = "Contoh: 2026-12-31", label = "Berlaku sampai")
                 error?.let { Spacer(Modifier.height(TKSpacing.Xs)); Text(it, color = TKColor.Red, fontSize = 13.sp) }
             }
         }

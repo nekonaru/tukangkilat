@@ -285,7 +285,7 @@ private fun RatingForm(
             TextFieldDark(
                 value = state.comment,
                 onValueChange = onComment,
-                placeholder = "Tulis ulasan (opsional)"
+                placeholder = "Tulis ulasan (opsional)", label = "Ulasan (opsional)"
             )
             Spacer(Modifier.height(TKSpacing.Sm))
             Text("Foto ulasan (opsional, maksimal 5)", color = TKColor.Mist, fontSize = 12.sp)

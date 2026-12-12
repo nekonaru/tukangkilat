@@ -270,7 +270,7 @@ private fun ServerDialog(
                     fontSize = 12.sp
                 )
                 Spacer(Modifier.height(10.dp))
-                TextFieldDark(value = value, onValueChange = { value = it }, placeholder = "http://alamat:8080")
+                TextFieldDark(value = value, onValueChange = { value = it }, placeholder = "http://alamat:8080", label = "Alamat server")
                 Spacer(Modifier.height(6.dp))
                 Text(
                     "Kosongkan untuk kembali ke alamat bawaan emulator.",

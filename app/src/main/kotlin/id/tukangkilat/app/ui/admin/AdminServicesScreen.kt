@@ -4,6 +4,7 @@ import id.tukangkilat.app.ui.theme.TKShape
 import id.tukangkilat.app.ui.theme.TKSpacing
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -185,6 +186,7 @@ private fun ServiceRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
             .background(TKColor.InkSoft)
             .padding(14.dp)
     ) {
@@ -248,11 +250,11 @@ private fun CreateServiceDialog(
         title = { Text("Layanan baru", color = TKColor.White, fontWeight = FontWeight.Bold) },
         text = {
             Column {
-                TextFieldDark(name, { name = it }, placeholder = "Nama layanan")
+                TextFieldDark(name, { name = it }, placeholder = "Contoh: Perbaikan listrik", label = "Nama layanan")
                 Spacer(Modifier.height(TKSpacing.Xs))
-                TextFieldDark(basePrice, { basePrice = it }, placeholder = "Harga mulai (Rp)")
+                TextFieldDark(basePrice, { basePrice = it }, placeholder = "Contoh: 100000", label = "Harga mulai (Rp)")
                 Spacer(Modifier.height(TKSpacing.Xs))
-                TextFieldDark(visitFee, { visitFee = it }, placeholder = "Biaya kunjungan (Rp)")
+                TextFieldDark(visitFee, { visitFee = it }, placeholder = "Contoh: 25000", label = "Biaya kunjungan (Rp)")
                 error?.let { Text(it, color = TKColor.Red, fontSize = 12.sp) }
             }
         },
@@ -304,19 +306,19 @@ private fun EditServiceDialog(
         title = { Text("Ubah layanan", color = TKColor.White) },
         text = {
             Column {
-                TextFieldDark(name, { name = it; error = null }, placeholder = "Nama layanan")
+                TextFieldDark(name, { name = it; error = null }, placeholder = "Contoh: Perbaikan listrik", label = "Nama layanan")
                 Spacer(Modifier.height(10.dp))
                 TextFieldDark(
                     basePrice,
                     { basePrice = it; error = null },
-                    placeholder = "Harga mulai (Rupiah)",
+                    placeholder = "Contoh: 100000", label = "Harga mulai (Rp)",
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number)
                 )
                 Spacer(Modifier.height(10.dp))
                 TextFieldDark(
                     visitFee,
                     { visitFee = it; error = null },
-                    placeholder = "Biaya kunjungan (Rupiah)",
+                    placeholder = "Contoh: 25000", label = "Biaya kunjungan (Rp)",
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number)
                 )
                 error?.let { Spacer(Modifier.height(TKSpacing.Xs)); Text(it, color = TKColor.Red, fontSize = 13.sp) }
