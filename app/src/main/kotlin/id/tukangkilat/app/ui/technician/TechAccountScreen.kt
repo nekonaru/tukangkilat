@@ -39,6 +39,7 @@ import id.tukangkilat.app.ui.components.ErrorView
 import id.tukangkilat.app.ui.components.TKGroupedSection
 import id.tukangkilat.app.ui.components.TKListRow
 import id.tukangkilat.app.ui.components.TKRowDivider
+import id.tukangkilat.app.ui.components.ConfirmDialog
 import id.tukangkilat.app.ui.theme.TKColor
 import id.tukangkilat.app.ui.util.cleanApiError
 import id.tukangkilat.shared.TechnicianProfileDto
@@ -143,6 +144,7 @@ fun TechAccountScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showPasswordDialog by remember { mutableStateOf(false) }
+    var showLogoutConfirm by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(state.snackbar) {
@@ -290,7 +292,7 @@ fun TechAccountScreen(
                                 icon = Icons.Filled.Logout,
                                 subtitle = "Kamu bisa masuk lagi kapan saja",
                                 destructive = true,
-                                onClick = { viewModel.logout() }
+                                onClick = { showLogoutConfirm = true }
                             )
                         }
                     }
@@ -298,6 +300,17 @@ fun TechAccountScreen(
                 }
             }
         }
+    }
+
+
+    if (showLogoutConfirm) {
+        ConfirmDialog(
+            title = "Keluar dari Tukang Kilat?",
+            message = "Kamu akan keluar dari akun ini. Kamu bisa masuk lagi kapan saja.",
+            confirmLabel = "Keluar",
+            onConfirm = { showLogoutConfirm = false; viewModel.logout() },
+            onDismiss = { showLogoutConfirm = false }
+        )
     }
 
     if (showPasswordDialog) {

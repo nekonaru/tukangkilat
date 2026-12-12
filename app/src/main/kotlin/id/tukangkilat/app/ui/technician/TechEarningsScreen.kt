@@ -151,6 +151,7 @@ fun TechEarningsScreen(
                         Spacer(Modifier.height(12.dp))
                         Button(
                             onClick = { viewModel.requestPayout() },
+                            enabled = earnings.balance > 0,
                             colors = ButtonDefaults.buttonColors(containerColor = TKColor.Card, contentColor = TKColor.TextPrimary),
                             shape = TKShape.Media
                         ) {

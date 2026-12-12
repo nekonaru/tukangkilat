@@ -682,15 +682,16 @@ private fun DateSelector(date: String, onDate: (String) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(TKColor.Orange)
+            .clip(TKShape.Card)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Card)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
             .clickable { showPicker = true }
             .padding(TKSpacing.Sm),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(Icons.Filled.CalendarMonth, "Tanggal", tint = TKColor.TextOnAccent)
+        Icon(Icons.Filled.CalendarMonth, "Tanggal", tint = TKColor.TextAccent)
         Spacer(Modifier.width(12.dp))
-        Text(label.replaceFirstChar { it.uppercase() }, color = TKColor.TextOnAccent, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+        Text(label.replaceFirstChar { it.uppercase() }, color = TKColor.TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
     }
 }
 
