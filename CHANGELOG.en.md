@@ -4,6 +4,19 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.0] - 2026-12-12
+
+### Changed
+
+- **Clean modern redesign.** The whole app now uses one visual system: flat cards with a hairline border instead of mixed shadows, uniform 12dp fields and buttons, 16dp cards, pill chips, a calmer type scale, and orange reserved for primary actions and active states.
+- **Grouped settings and account menus.** Settings and both account screens are organized into titled groups of icon rows with subtitles (theme is now a segmented control, logout sits alone as a destructive action), and the duplicate About row that opened Settings is gone.
+- **Labeled forms.** Login, register and technician registration fields keep a persistent label above the field (the placeholder is now an example), and account dialogs use the same labeled fields.
+- **Standard statuses and tabs.** Every order card shows the shared status chip instead of colored raw status text, the orders list uses underline tabs, and all dialogs use the 24dp sheet radius.
+
+### Fixed
+
+- **Screen reader support for new controls.** Field labels stay associated with their inputs for TalkBack and voice control, the segmented theme control announces its selected tab with a 48dp touch target, and FAQ rows meet the same touch target.
+
 ## [8.24.0] - 2026-12-12
 
 ### Fixed
