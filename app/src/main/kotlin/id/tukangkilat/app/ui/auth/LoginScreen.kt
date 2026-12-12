@@ -176,15 +176,15 @@ fun LoginScreen(
             TextFieldDark(
                 value = state.username,
                 onValueChange = viewModel::onUsername,
-                placeholder = "Username",
+                placeholder = "Contoh: rina", label = "Username",
                 isError = state.fieldError
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(TKSpacing.Sm))
             Box {
                 TextFieldDark(
                     value = state.password,
                     onValueChange = viewModel::onPassword,
-                    placeholder = "Password",
+                    placeholder = "Password akun kamu", label = "Password",
                     isError = state.fieldError,
                     visualTransformation = if (state.passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
@@ -195,7 +195,7 @@ fun LoginScreen(
                 IconButton(
                     onClick = viewModel::togglePasswordVisibility,
                     modifier = Modifier
-                        .align(Alignment.CenterEnd)
+                        .align(Alignment.BottomEnd)
                         .padding(end = 10.dp)
                 ) {
                     Icon(
@@ -207,7 +207,7 @@ fun LoginScreen(
             }
 
             if (state.error != null) {
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(TKSpacing.Sm))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Error, "Galat", tint = TKColor.Red, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(TKSpacing.Xs))

@@ -37,6 +37,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import id.tukangkilat.app.data.repository.TechnicianRepository
 import id.tukangkilat.app.data.repository.OrderRepository
 import id.tukangkilat.app.data.ws.WsManager
+import id.tukangkilat.app.ui.components.StatusChip
 import id.tukangkilat.app.ui.components.TKTextButton
 import id.tukangkilat.app.ui.components.ModeTukangChip
 import id.tukangkilat.app.ui.components.SectionLabel
@@ -257,7 +258,7 @@ fun TechHomeScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = TKSpacing.Screen)
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .background(if (state.profile?.isOnline == true) TKColor.OrangeSoft else TKColor.InkSoft)
                             .padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -367,7 +368,7 @@ fun TechHomeScreen(
 private fun SummaryCard(label: String, value: String, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(TKColor.InkSoft)
             .padding(14.dp)
     ) {
@@ -390,14 +391,14 @@ private fun ActiveJobCard(order: OrderSummaryDto, onClick: () -> Unit) {
         Row {
             Text(order.code, color = TKColor.Mist, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
-            Text(statusLabel(order.status), color = TKColor.TextOnCream, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            StatusChip(order.status)
         }
         Text(order.serviceName, color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
         Text("${order.scheduledDate} · ${order.slotLabel}", color = TKColor.Mist, fontSize = 12.sp)
         Button(
             onClick = onClick,
             colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange, contentColor = TKColor.OnAccent),
-            shape = RoundedCornerShape(10.dp),
+            shape = RoundedCornerShape(12.dp),
             modifier = Modifier.align(Alignment.End).heightIn(min = 48.dp)
         ) {
             Text("Buka pekerjaan", fontWeight = FontWeight.Bold)
@@ -405,14 +406,6 @@ private fun ActiveJobCard(order: OrderSummaryDto, onClick: () -> Unit) {
     }
 }
 
-private fun statusLabel(status: OrderStatus): String = when (status) {
-    OrderStatus.TEKNISI_DITEMUKAN -> "Terjadwal"
-    OrderStatus.DALAM_PERJALANAN -> "Dalam perjalanan"
-    OrderStatus.TIBA -> "Sudah tiba"
-    OrderStatus.SEDANG_BEKERJA -> "Sedang bekerja"
-    OrderStatus.MENUNGGU_KONFIRMASI -> "Menunggu konfirmasi"
-    else -> status.name
-}
 
 @Composable
 private fun UpcomingJobCard(order: OrderSummaryDto, onClick: () -> Unit) {

@@ -6,6 +6,7 @@ import id.tukangkilat.app.ui.theme.TKSpacing
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -31,6 +32,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.tukangkilat.app.data.repository.TechnicianRepository
 import id.tukangkilat.app.data.ws.WsManager
+import id.tukangkilat.app.ui.components.StatusChip
 import id.tukangkilat.app.ui.components.AvatarCircle
 import id.tukangkilat.app.ui.components.EmptyView
 import id.tukangkilat.app.ui.components.ModeTukangChip
@@ -411,7 +413,8 @@ private fun JobListCard(order: OrderSummaryDto, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(TKShape.Card)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Card)
             .background(TKColor.InkSoft)
             .clickable(onClick = onClick)
             .padding(TKSpacing.Sm)
@@ -419,7 +422,7 @@ private fun JobListCard(order: OrderSummaryDto, onClick: () -> Unit) {
         Row {
             Text(order.code, color = TKColor.Mist, fontSize = 12.sp)
             Spacer(Modifier.weight(1f))
-            Text(order.status.name.replace('_', ' '), color = TKColor.AccentText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            StatusChip(order.status)
         }
         Spacer(Modifier.height(6.dp))
         Text(order.serviceName, color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
