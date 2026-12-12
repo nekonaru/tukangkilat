@@ -176,11 +176,12 @@ fun MarketplaceScreen(onBack: () -> Unit, viewModel: MarketViewModel = hiltViewM
         topBar = { TKTopAppBar("Pasar", onBack = onBack, showBell = false) }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            ScrollableTabRow(selectedTabIndex = state.tab) {
-                listOf("Promo", "Bersama", "Wishlist", "Hadiah", "Poin", "Lelang").forEachIndexed { i, title ->
-                    Tab(selected = state.tab == i, onClick = { viewModel.tab(i) }, text = { Text(title) })
-                }
-            }
+            TKUnderlineTabs(
+                options = listOf("Promo", "Bersama", "Wishlist", "Hadiah", "Poin", "Lelang"),
+                selectedIndex = state.tab,
+                onSelect = { viewModel.tab(it) },
+                scrollable = true
+            )
             when (state.tab) {
                 0 -> LazyColumn(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
                     items(state.bundles, key = { it.id }) { bundle ->

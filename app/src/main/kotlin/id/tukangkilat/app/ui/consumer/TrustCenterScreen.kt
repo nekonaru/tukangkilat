@@ -255,11 +255,12 @@ fun TrustCenterScreen(onBack: () -> Unit, viewModel: TrustViewModel = hiltViewMo
         topBar = { TKTopAppBar("Pusat Kepercayaan", onBack = onBack, showBell = false) }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            ScrollableTabRow(selectedTabIndex = state.tab) {
-                listOf("Perangkat", "Sesi", "Privasi", "Keamanan", "Darurat").forEachIndexed { i, title ->
-                    Tab(selected = state.tab == i, onClick = { viewModel.tab(i) }, text = { Text(title) })
-                }
-            }
+            TKUnderlineTabs(
+                options = listOf("Perangkat", "Sesi", "Privasi", "Keamanan", "Darurat"),
+                selectedIndex = state.tab,
+                onSelect = { viewModel.tab(it) },
+                scrollable = true
+            )
             when (state.tab) {
                 0 -> Column(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
                     TKOutlinedField(state.deviceName, { viewModel.field("deviceName", it) }, label = "Nama perangkat")

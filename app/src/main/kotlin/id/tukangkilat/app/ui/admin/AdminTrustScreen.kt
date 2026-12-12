@@ -153,11 +153,12 @@ fun AdminTrustScreen(onBack: () -> Unit, viewModel: AdminTrustViewModel = hiltVi
         topBar = { TKTopAppBar("Kepercayaan Admin", onBack = onBack, showBell = false) }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            ScrollableTabRow(selectedTabIndex = state.tab) {
-                listOf("SOS", "Insiden", "Peran", "Retensi", "Cadangan").forEachIndexed { i, title ->
-                    Tab(selected = state.tab == i, onClick = { viewModel.tab(i) }, text = { Text(title) })
-                }
-            }
+            TKUnderlineTabs(
+                options = listOf("SOS", "Insiden", "Peran", "Retensi", "Cadangan"),
+                selectedIndex = state.tab,
+                onSelect = { viewModel.tab(it) },
+                scrollable = true
+            )
             when (state.tab) {
                 0 -> LazyColumn(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
                     items(state.sos, key = { it.id }) { alert ->

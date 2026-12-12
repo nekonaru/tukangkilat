@@ -310,7 +310,7 @@ private fun ActionBar(
     ) {
         Column(modifier = Modifier.fillMaxWidth().background(TKColor.Ink).padding(TKSpacing.Sm)) {
             if (spec == null) {
-                StatusChip(status)
+                StatusChip(status, technicianView = true)
             } else if (isActing) {
                 Box(Modifier.fillMaxWidth().height(56.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = TKColor.AccentText)

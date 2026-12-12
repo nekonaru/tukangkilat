@@ -145,11 +145,12 @@ fun AdminMarketScreen(onBack: () -> Unit, viewModel: AdminMarketViewModel = hilt
         topBar = { TKTopAppBar("Pasar Admin", onBack = onBack, showBell = false) }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            ScrollableTabRow(selectedTabIndex = state.tab) {
-                listOf("Ringkasan", "Komisi", "Buku Besar", "Promo").forEachIndexed { i, title ->
-                    Tab(selected = state.tab == i, onClick = { viewModel.tab(i) }, text = { Text(title) })
-                }
-            }
+            TKUnderlineTabs(
+                options = listOf("Ringkasan", "Komisi", "Buku Besar", "Promo"),
+                selectedIndex = state.tab,
+                onSelect = { viewModel.tab(it) },
+                scrollable = true
+            )
             when (state.tab) {
                 0 -> Column(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
                     state.summary?.let { s ->

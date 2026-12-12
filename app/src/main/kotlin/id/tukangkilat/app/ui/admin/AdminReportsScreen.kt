@@ -106,7 +106,6 @@ class AdminReportsViewModel @Inject constructor(
 
 @Composable
 fun AdminReportsScreen(
-    onBack: () -> Unit,
     viewModel: AdminReportsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -126,20 +125,12 @@ fun AdminReportsScreen(
                 .padding(padding)
                 .background(TKColor.Ink)
         ) {
-            ScreenHeader("Laporan masalah", onBack = onBack)
-            TabRow(
-                selectedTabIndex = state.tab,
-                containerColor = TKColor.Ink,
-                contentColor = TKColor.TextAccent
-            ) {
-                listOf("Terbuka", "Semua").forEachIndexed { index, title ->
-                    Tab(
-                        selected = state.tab == index,
-                        onClick = { viewModel.onTab(index) },
-                        text = { Text(title, fontWeight = FontWeight.SemiBold) }
-                    )
-                }
-            }
+            ScreenHeader("Laporan masalah")
+            TKUnderlineTabs(
+                options = listOf("Terbuka", "Semua"),
+                selectedIndex = state.tab,
+                onSelect = { viewModel.onTab(it) }
+            )
             when {
                 state.isLoading -> LoadingView()
                 state.error != null && state.reports.isEmpty() -> ErrorView(message = state.error!!, onRetry = { viewModel.refresh() })

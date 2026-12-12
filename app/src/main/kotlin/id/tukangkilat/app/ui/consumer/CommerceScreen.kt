@@ -133,11 +133,12 @@ fun CommerceScreen(onBack: () -> Unit, viewModel: CommerceViewModel = hiltViewMo
         topBar = { TKTopAppBar("Dompet & Manfaat", onBack = onBack, showBell = false) }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            ScrollableTabRow(selectedTabIndex = state.tab) {
-                listOf("Dompet", "Manfaat", "Voucher", "Cicilan", "Refund", "Keuangan").forEachIndexed { i, title ->
-                    Tab(selected = state.tab == i, onClick = { viewModel.tab(i) }, text = { Text(title) })
-                }
-            }
+            TKUnderlineTabs(
+                options = listOf("Dompet", "Manfaat", "Voucher", "Cicilan", "Refund", "Keuangan"),
+                selectedIndex = state.tab,
+                onSelect = { viewModel.tab(it) },
+                scrollable = true
+            )
             when (state.tab) {
                 0 -> Column(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
                     state.wallet?.let { TKCard { Text("Saldo Rp${it.balance}", fontWeight = FontWeight.Bold) } }

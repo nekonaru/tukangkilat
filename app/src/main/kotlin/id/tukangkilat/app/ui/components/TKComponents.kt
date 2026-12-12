@@ -381,7 +381,7 @@ fun TKSegmentedControl(
             val selected = index == selectedIndex
             Box(
                 Modifier.weight(1f).heightIn(min = TKSpacing.MinTouch).clip(TKShape.Pill)
-                    .background(if (selected) scheme.surfaceContainer else scheme.surfaceVariant)
+                    .background(if (selected) scheme.primaryContainer else scheme.surfaceVariant)
                     .clickable { onSelect(index) }
                     .semantics { this.selected = selected; this.role = Role.Tab }
                     .padding(horizontal = TKSpacing.Xs, vertical = TKSpacing.Xs),
@@ -390,7 +390,7 @@ fun TKSegmentedControl(
                 Text(
                     label,
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (selected) scheme.onSurface else scheme.onSurfaceVariant,
+                    color = if (selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.W600,
                     maxLines = 1
                 )
@@ -406,16 +406,11 @@ fun TKUnderlineTabs(
     options: List<String>,
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    scrollable: Boolean = false
 ) {
     val scheme = MaterialTheme.colorScheme
-    TabRow(
-        selectedTabIndex = selectedIndex,
-        modifier = modifier.fillMaxWidth(),
-        containerColor = scheme.surface,
-        contentColor = scheme.onSurface,
-        divider = { HorizontalDivider(color = scheme.outlineVariant) }
-    ) {
+    val tabs: @Composable () -> Unit = {
         options.forEachIndexed { index, label ->
             Tab(
                 selected = index == selectedIndex,
@@ -431,5 +426,24 @@ fun TKUnderlineTabs(
                 unselectedContentColor = scheme.onSurfaceVariant
             )
         }
+    }
+    if (scrollable) {
+        ScrollableTabRow(
+            selectedTabIndex = selectedIndex,
+            modifier = modifier.fillMaxWidth(),
+            containerColor = scheme.surface,
+            contentColor = scheme.onSurface,
+            divider = { HorizontalDivider(color = scheme.outlineVariant) },
+            tabs = tabs
+        )
+    } else {
+        TabRow(
+            selectedTabIndex = selectedIndex,
+            modifier = modifier.fillMaxWidth(),
+            containerColor = scheme.surface,
+            contentColor = scheme.onSurface,
+            divider = { HorizontalDivider(color = scheme.outlineVariant) },
+            tabs = tabs
+        )
     }
 }

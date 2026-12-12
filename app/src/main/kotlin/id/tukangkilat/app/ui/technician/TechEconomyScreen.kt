@@ -206,11 +206,12 @@ fun TechEconomyScreen(onBack: () -> Unit, viewModel: TechEconomyViewModel = hilt
         topBar = { TKTopAppBar("Ekonomi Teknisi", onBack = onBack, showBell = false) }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            ScrollableTabRow(selectedTabIndex = state.tab) {
-                listOf("Reputasi", "Sertifikat", "Akademi", "Alat", "Tim", "Pajak", "Toko", "Jadwal", "Kualitas").forEachIndexed { i, title ->
-                    Tab(selected = state.tab == i, onClick = { viewModel.tab(i) }, text = { Text(title) })
-                }
-            }
+            TKUnderlineTabs(
+                options = listOf("Reputasi", "Sertifikat", "Akademi", "Alat", "Tim", "Pajak", "Toko", "Jadwal", "Kualitas"),
+                selectedIndex = state.tab,
+                onSelect = { viewModel.tab(it) },
+                scrollable = true
+            )
             when (state.tab) {
                 0 -> Column(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
                     state.reputation?.let { r ->

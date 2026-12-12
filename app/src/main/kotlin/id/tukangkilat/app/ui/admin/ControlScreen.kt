@@ -203,11 +203,12 @@ fun ControlScreen(onBack: () -> Unit, viewModel: ControlViewModel = hiltViewMode
         topBar = { TKTopAppBar("Pusat Kendali", onBack = onBack, showBell = false) }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            ScrollableTabRow(selectedTabIndex = state.tab) {
-                listOf("Sengketa", "Peringkat", "Audit", "Siaran", "Konfigurasi", "Laporan", "Ekspor", "Voucher", "Dokumen").forEachIndexed { i, title ->
-                    Tab(selected = state.tab == i, onClick = { viewModel.tab(i) }, text = { Text(title) })
-                }
-            }
+            TKUnderlineTabs(
+                options = listOf("Sengketa", "Peringkat", "Audit", "Siaran", "Konfigurasi", "Laporan", "Ekspor", "Voucher", "Dokumen"),
+                selectedIndex = state.tab,
+                onSelect = { viewModel.tab(it) },
+                scrollable = true
+            )
             when {
                 state.isLoading -> SkeletonCard()
                 state.error != null -> ErrorView(message = state.error ?: "Ada kendala sebentar", onRetry = viewModel::refresh)
