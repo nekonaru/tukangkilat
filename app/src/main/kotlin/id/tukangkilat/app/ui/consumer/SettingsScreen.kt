@@ -126,64 +126,99 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
                 .background(MaterialTheme.colorScheme.surface)
         ) {
             TKTopAppBar("Pengaturan", onBack = onBack, showBell = false)
-            Column(Modifier.padding(TKSpacing.Sm), verticalArrangement = Arrangement.spacedBy(TKSpacing.Xs)) {
-                SectionLabel("Tampilan")
-                ThemeOption("Mengikuti sistem", ThemeMode.System, state.themeMode) { viewModel.setTheme(it) }
-                ThemeOption("Terang", ThemeMode.Light, state.themeMode) { viewModel.setTheme(it) }
-                ThemeOption("Gelap", ThemeMode.Dark, state.themeMode) { viewModel.setTheme(it) }
+            Column(Modifier.padding(TKSpacing.Sm), verticalArrangement = Arrangement.spacedBy(TKSpacing.Md)) {
+                TKGroupedSection("Tampilan") {
+                    Column(Modifier.padding(TKSpacing.Sm)) {
+                        TKSegmentedControl(
+                            options = listOf("Sistem", "Terang", "Gelap"),
+                            selectedIndex = ThemeMode.values().indexOf(state.themeMode).coerceAtLeast(0),
+                            onSelect = { viewModel.setTheme(ThemeMode.values()[it]) }
+                        )
+                    }
+                }
 
-                Spacer(Modifier.height(TKSpacing.Sm))
-                SectionLabel("Server")
-                TKOutlinedField(
-                    value = serverInput,
-                    onValueChange = { serverInput = it },
-                    label = "Alamat server",
-                    placeholder = "Kosongkan untuk backend di dalam aplikasi"
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(TKSpacing.Xs)) {
-                    TKButton("Simpan", { viewModel.setServer(serverInput.trim()) }, modifier = Modifier.weight(1f))
-                    TKButton(
-                        "Pakai lokal",
-                        { serverInput = ""; viewModel.setServer("") },
-                        modifier = Modifier.weight(1f),
-                        variant = TKButtonVariant.Tonal
+                TKGroupedSection("Server") {
+                    Column(Modifier.padding(TKSpacing.Sm), verticalArrangement = Arrangement.spacedBy(TKSpacing.Xs)) {
+                        TKOutlinedField(
+                            value = serverInput,
+                            onValueChange = { serverInput = it },
+                            label = "Alamat server",
+                            placeholder = "Kosongkan untuk backend di dalam aplikasi"
+                        )
+                        Text(
+                            "Kosongkan untuk memakai backend di dalam aplikasi (default).",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(TKSpacing.Xs)) {
+                            TKButton("Simpan", { viewModel.setServer(serverInput.trim()) }, modifier = Modifier.weight(1f))
+                            TKButton(
+                                "Pakai lokal",
+                                { serverInput = ""; viewModel.setServer("") },
+                                modifier = Modifier.weight(1f),
+                                variant = TKButtonVariant.Tonal
+                            )
+                        }
+                    }
+                    TKRowDivider()
+                    TKListRow(
+                        "Cek koneksi server",
+                        icon = Icons.Filled.Wifi,
+                        subtitle = state.connection ?: "Periksa sambungan ke server",
+                        onClick = { viewModel.checkConnection() }
+                    )
+                    TKRowDivider()
+                    TKListRow(
+                        "Info server",
+                        icon = Icons.Filled.Info,
+                        subtitle = if (state.serverInfo.isEmpty()) "Muat versi dan status server" else "Ketuk untuk memuat ulang",
+                        onClick = { viewModel.loadServerInfo() }
+                    )
+                    if (state.serverInfo.isNotEmpty()) {
+                        Column(Modifier.padding(horizontal = TKSpacing.Sm, vertical = TKSpacing.Xs)) {
+                            state.serverInfo.forEach { (key, value) ->
+                                Text("$key: $value", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+
+                TKGroupedSection("Bantuan") {
+                    Column(Modifier.padding(TKSpacing.Sm)) {
+                        TKButton(
+                            "Muat FAQ dari server",
+                            { viewModel.loadFaq(); showFaq = true },
+                            modifier = Modifier.fillMaxWidth(),
+                            variant = TKButtonVariant.Tonal
+                        )
+                    }
+                    TKRowDivider()
+                    FaqItem("Bagaimana cara memesan teknisi?", "Pilih layanan di Beranda, isi detail dan alamat, lalu bayar. Teknisi akan ditemukan otomatis.")
+                    TKRowDivider()
+                    FaqItem("Teknisi tidak ditemukan?", "Pastikan HP teknisi online, izin lokasi aktif, dan kedua perangkat memakai server yang sama.")
+                    TKRowDivider()
+                    FaqItem("Bagaimana memakai server LAN?", "Jalankan start-lan-server.bat di laptop, lalu isi alamat http://IP_LAPTOP:8080 di layar ini.")
+                }
+
+                TKGroupedSection("Tentang") {
+                    Text(
+                        "Tukang Kilat v${BuildConfig.VERSION_NAME}.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(TKSpacing.Sm)
                     )
                 }
-
-                Spacer(Modifier.height(TKSpacing.Xs))
-                TKButton("Cek koneksi server", { viewModel.checkConnection() }, variant = TKButtonVariant.Outlined)
-                state.connection?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                TKButton("Muat info server", viewModel::loadServerInfo, variant = TKButtonVariant.Outlined)
-                state.serverInfo.forEach { (key, value) ->
-                    Text("$key: $value", style = MaterialTheme.typography.bodySmall)
-                }
-
-                Spacer(Modifier.height(TKSpacing.Sm))
-                SectionLabel("Bantuan")
-                TKButton("Muat FAQ dari server", { viewModel.loadFaq(); showFaq = true }, variant = TKButtonVariant.Tonal)
-                FaqItem("Bagaimana cara memesan teknisi?", "Pilih layanan di Beranda, isi detail dan alamat, lalu bayar. Teknisi akan diispatch otomatis.")
-                FaqItem("Teknisi tidak ditemukan?", "Pastikan HP teknisi online, izin lokasi aktif, dan kedua perangkat memakai server yang sama.")
-                FaqItem("Bagaimana memakai server LAN?", "Jalankan start-lan-server.bat di laptop, lalu isi alamat http://IP_LAPTOP:8080 di layar ini.")
-
-                Spacer(Modifier.height(TKSpacing.Sm))
-                SectionLabel("Tentang")
-                Text(
-                    "Tukang Kilat v${BuildConfig.VERSION_NAME}. Tampilan mengikuti design system Figma.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(TKSpacing.Md))
             }
         }
     }
 
     if (showFaq) {
-        androidx.compose.material3.AlertDialog(
+        AlertDialog(
             onDismissRequest = { showFaq = false },
+            shape = TKShape.Sheet,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
             confirmButton = { TextButton(onClick = { showFaq = false }) { Text("Tutup") } },
-            title = { Text(state.faq?.title ?: "FAQ") },
+            title = { Text(state.faq?.title ?: "FAQ", style = MaterialTheme.typography.titleMedium) },
             text = { Text(state.faq?.body ?: "Memuat...") }
         )
     }
@@ -194,31 +229,20 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
 private fun FaqItem(question: String, answer: String) {
     var expanded by remember { mutableStateOf(false) }
     Column(
-        Modifier.fillMaxWidth().heightIn(min = TKSpacing.MinTouch)
-            .background(MaterialTheme.colorScheme.surfaceContainer, TKShape.Card)
-            .clickable { expanded = !expanded }.padding(horizontal = TKSpacing.Sm, vertical = TKSpacing.Xs)
+        Modifier.fillMaxWidth().heightIn(min = TKSpacing.MinTouch).clickable { expanded = !expanded }
+            .padding(horizontal = TKSpacing.Sm, vertical = TKSpacing.Xs)
     ) {
-        Text(question, style = MaterialTheme.typography.titleSmall)
-        if (expanded) {
-            Spacer(Modifier.height(4.dp))
-            Text(answer, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(question, style = MaterialTheme.typography.bodyMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.W600, modifier = Modifier.weight(1f))
+            Icon(
+                if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                contentDescription = if (expanded) "Tutup" else "Buka",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
-    }
-    Spacer(Modifier.height(TKSpacing.Xs))
-}
-
-@Composable
-private fun ThemeOption(label: String, mode: ThemeMode, selected: ThemeMode, onSelect: (ThemeMode) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = TKSpacing.MinTouch)
-            .background(MaterialTheme.colorScheme.surfaceContainer, TKShape.Card)
-            .clickable { onSelect(mode) }.padding(horizontal = TKSpacing.Sm),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        RadioButton(selected = mode == selected, onClick = { onSelect(mode) })
-        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        if (mode == selected) {
-            Icon(Icons.Filled.Check, "Terpilih", tint = MaterialTheme.colorScheme.tertiary)
+        if (expanded) {
+            Spacer(Modifier.height(TKSpacing.Xxs))
+            Text(answer, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

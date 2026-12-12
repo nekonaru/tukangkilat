@@ -135,7 +135,7 @@ fun TechEarningsScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = TKSpacing.Screen)
-                            .clip(RoundedCornerShape(18.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .background(TKColor.Orange)
                             .padding(18.dp)
                     ) {
@@ -217,7 +217,7 @@ private fun EarningRow(entry: EarningEntryDto) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(TKColor.InkSoft)
             .padding(14.dp)
     ) {

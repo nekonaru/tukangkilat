@@ -443,7 +443,7 @@ fun OrderStatusScreen(
                                 onClick = { showCancelDialog = true },
                                 enabled = !state.isCancelling,
                                 modifier = Modifier.fillMaxWidth().height(52.dp),
-                                shape = RoundedCornerShape(14.dp),
+                                shape = RoundedCornerShape(16.dp),
                                 border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.Red),
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.Red)
                             ) {
@@ -566,6 +566,7 @@ private fun CancelDialog(
     val quickReasons = listOf("Berubah pikiran", "Teknisi terlalu lama", "Menemukan teknisi lain")
 
     AlertDialog(
+        shape = TKShape.Sheet,
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(

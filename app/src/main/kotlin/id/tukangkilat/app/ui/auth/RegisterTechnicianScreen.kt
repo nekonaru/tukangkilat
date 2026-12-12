@@ -185,31 +185,31 @@ fun RegisterTechnicianScreen(
             .verticalScroll(rememberScrollState())
     ) {
         ScreenHeader("Daftar jadi tukang", onBack = onBack)
-        Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
+        Column(modifier = Modifier.padding(horizontal = TKSpacing.Sm, vertical = TKSpacing.Xs)) {
             Text(
                 "Isi data diri. Akun kamu diaktifkan setelah diverifikasi admin.",
                 color = TKColor.Mist,
                 fontSize = 13.sp
             )
-            Spacer(Modifier.height(20.dp))
-            TextFieldDark(state.fullName, { v -> viewModel.onChange { copy(fullName = v) } }, placeholder = "Nama lengkap")
-            Spacer(Modifier.height(12.dp))
-            TextFieldDark(state.username, { v -> viewModel.onChange { copy(username = v) } }, placeholder = "Username")
-            Spacer(Modifier.height(12.dp))
-            TextFieldDark(state.phone, { v -> viewModel.onChange { copy(phone = v) } }, placeholder = "Nomor HP (08...)")
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(TKSpacing.Md))
+            TextFieldDark(state.fullName, { v -> viewModel.onChange { copy(fullName = v) } }, placeholder = "Sesuai KTP", label = "Nama lengkap")
+            Spacer(Modifier.height(TKSpacing.Sm))
+            TextFieldDark(state.username, { v -> viewModel.onChange { copy(username = v) } }, placeholder = "Contoh: budi", label = "Username")
+            Spacer(Modifier.height(TKSpacing.Sm))
+            TextFieldDark(state.phone, { v -> viewModel.onChange { copy(phone = v) } }, placeholder = "08xxxxxxxxxx", label = "Nomor HP")
+            Spacer(Modifier.height(TKSpacing.Sm))
             var passwordVisible by remember { mutableStateOf(false) }
             Box {
                 TextFieldDark(
                     state.password,
                     { v -> viewModel.onChange { copy(password = v) } },
-                    placeholder = "Password (min 8 karakter)",
+                    placeholder = "Minimal 8 karakter", label = "Password",
                     visualTransformation = if (passwordVisible) androidx.compose.ui.text.input.VisualTransformation.None
                         else androidx.compose.ui.text.input.PasswordVisualTransformation()
                 )
                 IconButton(
                     onClick = { passwordVisible = !passwordVisible },
-                    modifier = Modifier.align(Alignment.CenterEnd).padding(end = 10.dp)
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 8.dp)
                 ) {
                     Icon(
                         if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
@@ -218,19 +218,19 @@ fun RegisterTechnicianScreen(
                     )
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(TKSpacing.Sm))
             var confirmVisible by remember { mutableStateOf(false) }
             Box {
                 TextFieldDark(
                     state.confirmPassword,
                     { v -> viewModel.onChange { copy(confirmPassword = v) } },
-                    placeholder = "Ulangi password",
+                    placeholder = "Ketik ulang password", label = "Konfirmasi password",
                     visualTransformation = if (confirmVisible) androidx.compose.ui.text.input.VisualTransformation.None
                         else androidx.compose.ui.text.input.PasswordVisualTransformation()
                 )
                 IconButton(
                     onClick = { confirmVisible = !confirmVisible },
-                    modifier = Modifier.align(Alignment.CenterEnd).padding(end = 10.dp)
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 8.dp)
                 ) {
                     Icon(
                         if (confirmVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
@@ -240,7 +240,7 @@ fun RegisterTechnicianScreen(
                 }
             }
 
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(TKSpacing.Md))
             Text("Keahlian", color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
             Spacer(Modifier.height(TKSpacing.Xs))
             SKILLS.forEach { (key, label) ->
@@ -289,7 +289,7 @@ fun RegisterTechnicianScreen(
                 preview = state.ktpLocalUri,
                 label = "Unggah foto KTP"
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(TKSpacing.Sm))
             Text("Selfie", color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
             Spacer(Modifier.height(TKSpacing.Xs))
             PhotoUploadBox(
@@ -301,10 +301,10 @@ fun RegisterTechnicianScreen(
             )
 
             if (state.error != null) {
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(TKSpacing.Sm))
                 Text(state.error!!, color = TKColor.Red, fontSize = 13.sp, fontWeight = FontWeight.Medium)
             }
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(TKSpacing.Md))
             if (state.isLoading) {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = TKColor.AccentText)
@@ -328,6 +328,7 @@ private fun PhotoUploadBox(
     var zoom by remember { mutableStateOf(false) }
     if (zoom && preview != null) {
         AlertDialog(
+        shape = TKShape.Sheet,
             onDismissRequest = { zoom = false },
             confirmButton = { TextButton(onClick = { zoom = false }) { Text("Tutup") } },
             text = {
@@ -342,7 +343,7 @@ private fun PhotoUploadBox(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(if (done) TKColor.GreenSoft else TKColor.InkSoft)
             .clickable {
                 if (preview != null && !uploading) zoom = true else onClick()

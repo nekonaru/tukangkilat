@@ -25,6 +25,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.tukangkilat.app.data.repository.AdminRepository
+import id.tukangkilat.app.ui.components.StatusChip
 import id.tukangkilat.app.ui.components.*
 import id.tukangkilat.app.ui.theme.TKColor
 import id.tukangkilat.app.ui.util.cleanApiError
@@ -197,14 +198,14 @@ private fun AdminOrderRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(TKColor.InkSoft)
             .padding(14.dp)
     ) {
         Row {
             Text(order.code, color = TKColor.Mist, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
-            Text(statusLabel(order.status), color = TKColor.AccentText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            StatusChip(order.status)
         }
         Spacer(Modifier.height(6.dp))
         Text(order.serviceName, color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
@@ -215,14 +216,14 @@ private fun AdminOrderRow(
                 OutlinedButton(
                     onClick = onSimulateFail,
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(12.dp),
                     border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.Red),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.Red)
                 ) { Text("Simulasikan gagal", fontSize = 12.sp) }
                 Button(
                     onClick = onSimulateSuccess,
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange, contentColor = TKColor.OnAccent)
                 ) { Text("Simulasikan berhasil", fontSize = 12.sp) }
             }
@@ -230,17 +231,3 @@ private fun AdminOrderRow(
     }
 }
 
-private fun statusLabel(status: OrderStatus): String = when (status) {
-    OrderStatus.MENUNGGU_PEMBAYARAN -> "Menunggu bayar"
-    OrderStatus.PEMBAYARAN_GAGAL -> "Gagal bayar"
-    OrderStatus.MENCARI_TEKNISI -> "Mencari teknisi"
-    OrderStatus.TEKNISI_DITEMUKAN -> "Ada teknisi"
-    OrderStatus.DALAM_PERJALANAN -> "Dalam perjalanan"
-    OrderStatus.TIBA -> "Tiba"
-    OrderStatus.SEDANG_BEKERJA -> "Sedang bekerja"
-    OrderStatus.MENUNGGU_KONFIRMASI -> "Menunggu konfirmasi"
-    OrderStatus.SELESAI -> "Selesai"
-    OrderStatus.DILAPORKAN -> "Dilaporkan"
-    OrderStatus.KUNJUNGAN_ULANG -> "Kunjungan ulang"
-    OrderStatus.DIBATALKAN -> "Batal"
-}

@@ -258,6 +258,7 @@ private fun RejectDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
     var reason by remember { mutableStateOf("Data tidak valid") }
 
     AlertDialog(
+        shape = TKShape.Sheet,
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = { onConfirm(reason) }) { Text("Tolak", color = TKColor.Red) }

@@ -23,6 +23,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.tukangkilat.app.data.repository.AuthRepository
 import id.tukangkilat.app.ui.components.ScreenHeader
+import id.tukangkilat.app.ui.theme.TKSpacing
 import id.tukangkilat.app.ui.components.TKPrimaryButton
 import id.tukangkilat.app.ui.components.TextFieldDark
 import id.tukangkilat.app.ui.theme.TKColor
@@ -110,33 +111,33 @@ fun RegisterScreen(
             .verticalScroll(rememberScrollState())
     ) {
         ScreenHeader("Buat akun", onBack = onBack)
-        Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
+        Column(modifier = Modifier.padding(horizontal = TKSpacing.Sm, vertical = TKSpacing.Xs)) {
             Text(
                 "Daftar untuk pesan teknisi tepercaya ke rumah kamu.",
                 color = TKColor.Mist,
                 fontSize = 13.sp
             )
-            Spacer(Modifier.height(20.dp))
-            TextFieldDark(state.fullName, { v -> viewModel.onChange { copy(fullName = v) } }, placeholder = "Nama lengkap")
-            Spacer(Modifier.height(12.dp))
-            TextFieldDark(state.username, { v -> viewModel.onChange { copy(username = v) } }, placeholder = "Username")
-            Spacer(Modifier.height(12.dp))
-            TextFieldDark(state.phone, { v -> viewModel.onChange { copy(phone = v) } }, placeholder = "Nomor HP (08...)")
-            Spacer(Modifier.height(12.dp))
-            TextFieldDark(state.address, { v -> viewModel.onChange { copy(address = v) } }, placeholder = "Alamat awal (opsional)")
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(TKSpacing.Md))
+            TextFieldDark(state.fullName, { v -> viewModel.onChange { copy(fullName = v) } }, placeholder = "Contoh: Rina Amelia", label = "Nama lengkap")
+            Spacer(Modifier.height(TKSpacing.Sm))
+            TextFieldDark(state.username, { v -> viewModel.onChange { copy(username = v) } }, placeholder = "Contoh: rina", label = "Username")
+            Spacer(Modifier.height(TKSpacing.Sm))
+            TextFieldDark(state.phone, { v -> viewModel.onChange { copy(phone = v) } }, placeholder = "08xxxxxxxxxx", label = "Nomor HP")
+            Spacer(Modifier.height(TKSpacing.Sm))
+            TextFieldDark(state.address, { v -> viewModel.onChange { copy(address = v) } }, placeholder = "Jalan dan nomor rumah", label = "Alamat awal (opsional)")
+            Spacer(Modifier.height(TKSpacing.Sm))
             var passwordVisible by remember { mutableStateOf(false) }
             Box {
                 TextFieldDark(
                     state.password,
                     { v -> viewModel.onChange { copy(password = v) } },
-                    placeholder = "Password (min 8 karakter)",
+                    placeholder = "Minimal 8 karakter", label = "Password",
                     visualTransformation = if (passwordVisible) androidx.compose.ui.text.input.VisualTransformation.None
                         else androidx.compose.ui.text.input.PasswordVisualTransformation()
                 )
                 IconButton(
                     onClick = { passwordVisible = !passwordVisible },
-                    modifier = Modifier.align(Alignment.CenterEnd).padding(end = 10.dp)
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 8.dp)
                 ) {
                     Icon(
                         if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
@@ -145,19 +146,19 @@ fun RegisterScreen(
                     )
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(TKSpacing.Sm))
             var confirmVisible by remember { mutableStateOf(false) }
             Box {
                 TextFieldDark(
                     state.confirmPassword,
                     { v -> viewModel.onChange { copy(confirmPassword = v) } },
-                    placeholder = "Ulangi password",
+                    placeholder = "Ketik ulang password", label = "Konfirmasi password",
                     visualTransformation = if (confirmVisible) androidx.compose.ui.text.input.VisualTransformation.None
                         else androidx.compose.ui.text.input.PasswordVisualTransformation()
                 )
                 IconButton(
                     onClick = { confirmVisible = !confirmVisible },
-                    modifier = Modifier.align(Alignment.CenterEnd).padding(end = 10.dp)
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 8.dp)
                 ) {
                     Icon(
                         if (confirmVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
@@ -167,10 +168,10 @@ fun RegisterScreen(
                 }
             }
             if (state.error != null) {
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(TKSpacing.Sm))
                 Text(state.error!!, color = TKColor.Red, fontSize = 13.sp, fontWeight = FontWeight.Medium)
             }
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(TKSpacing.Md))
             if (state.isLoading) {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = TKColor.AccentText)

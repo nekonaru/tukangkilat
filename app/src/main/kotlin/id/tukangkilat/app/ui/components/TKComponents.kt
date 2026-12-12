@@ -2,6 +2,7 @@ package id.tukangkilat.app.ui.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -19,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -27,6 +29,10 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.tukangkilat.app.R
@@ -73,12 +79,13 @@ fun TKCard(
     val shape = when (cornerRadius) {
         8 -> TKShape.Field
         12 -> TKShape.Media
-        24 -> TKShape.Button
+        24 -> TKShape.Sheet
         else -> TKShape.Card
     }
     Column(
         modifier = modifier
             .clip(shape)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
             .background(color)
             .let { if (onClick != null) it.clickable(onClick = onClick) else it }
             .padding(TKSpacing.Sm),
@@ -112,8 +119,8 @@ fun LoadingView(
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
                 if (onTimeout != null) {
-                    Spacer(Modifier.height(12.dp))
-                    Button(onClick = { timedOut = false; onTimeout() }) { Text("Coba lagi") }
+                    Spacer(Modifier.height(TKSpacing.Sm))
+                    TKButton("Coba lagi", { timedOut = false; onTimeout() }, variant = TKButtonVariant.Tonal)
                 }
             }
         }
@@ -181,17 +188,20 @@ fun ScreenHeader(
     trailing: @Composable (RowScope.() -> Unit)? = null
 ) {
     Surface(modifier = modifier, color = MaterialTheme.colorScheme.surface) {
-        Row(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = TKSpacing.Sm),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (onBack != null) {
-                IconButton(onClick = onBack, modifier = Modifier.size(TKSpacing.MinTouch)) {
-                    Icon(Icons.Filled.ArrowBack, contentDescription = "Kembali", tint = MaterialTheme.colorScheme.onSurface)
+        Column {
+            Row(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = TKSpacing.Sm),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (onBack != null) {
+                    IconButton(onClick = onBack, modifier = Modifier.size(TKSpacing.MinTouch)) {
+                        Icon(Icons.Filled.ArrowBack, contentDescription = "Kembali", tint = MaterialTheme.colorScheme.onSurface)
+                    }
                 }
+                Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                trailing?.invoke(this)
             }
-            Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
-            trailing?.invoke(this)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
     }
 }
@@ -200,7 +210,7 @@ fun ScreenHeader(
 fun ModeTukangChip(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .clip(TKShape.Button)
+            .clip(TKShape.Pill)
             .background(MaterialTheme.colorScheme.primary)
             .padding(horizontal = TKSpacing.Xs, vertical = 3.dp)
     ) {
@@ -279,4 +289,145 @@ fun TKWordmark(
         fontSize = fontSize,
         style = MaterialTheme.typography.titleMedium
     )
+}
+
+/** One settings/account row: icon in a soft tile, title, subtitle, optional chevron or trailing slot. */
+@Composable
+fun TKListRow(
+    title: String,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    subtitle: String? = null,
+    onClick: (() -> Unit)? = null,
+    destructive: Boolean = false,
+    trailing: (@Composable () -> Unit)? = null
+) {
+    val scheme = MaterialTheme.colorScheme
+    val tint = if (destructive) scheme.error else scheme.onSurface
+    Row(
+        modifier = modifier.fillMaxWidth().heightIn(min = 56.dp)
+            .let { if (onClick != null) it.clickable(onClick = onClick) else it }
+            .padding(horizontal = TKSpacing.Sm, vertical = TKSpacing.Xs),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (icon != null) {
+            Box(
+                Modifier.size(40.dp).clip(TKShape.Media)
+                    .background(if (destructive) scheme.errorContainer else scheme.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    icon, contentDescription = null,
+                    tint = if (destructive) scheme.error else scheme.onPrimaryContainer,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            Spacer(Modifier.width(TKSpacing.Sm))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyMedium, color = tint, fontWeight = FontWeight.W600)
+            if (subtitle != null) {
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 2)
+            }
+        }
+        if (trailing != null) {
+            trailing()
+        } else if (onClick != null) {
+            Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = scheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** Titled group card for settings/account lists: flat surface, 1dp border, rows divided by hairlines. */
+@Composable
+fun TKGroupedSection(
+    title: String,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column(modifier) {
+        SectionLabel(title)
+        Column(
+            Modifier.fillMaxWidth().clip(TKShape.Card)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Card)
+                .background(MaterialTheme.colorScheme.surfaceContainer),
+            content = content
+        )
+    }
+}
+
+/** Hairline used between rows inside a TKGroupedSection. */
+@Composable
+fun TKRowDivider() {
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(start = TKSpacing.Sm))
+}
+
+/** Segmented control for in-screen filters: one row, selected segment raised on a white pill. */
+@Composable
+fun TKSegmentedControl(
+    options: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        modifier.fillMaxWidth().clip(TKShape.Pill).background(scheme.surfaceVariant).padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        options.forEachIndexed { index, label ->
+            val selected = index == selectedIndex
+            Box(
+                Modifier.weight(1f).heightIn(min = TKSpacing.MinTouch).clip(TKShape.Pill)
+                    .background(if (selected) scheme.surfaceContainer else scheme.surfaceVariant)
+                    .clickable { onSelect(index) }
+                    .semantics { this.selected = selected; this.role = Role.Tab }
+                    .padding(horizontal = TKSpacing.Xs, vertical = TKSpacing.Xs),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (selected) scheme.onSurface else scheme.onSurfaceVariant,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.W600,
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+/** Underline tabs for top-level sections of a screen. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TKUnderlineTabs(
+    options: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val scheme = MaterialTheme.colorScheme
+    TabRow(
+        selectedTabIndex = selectedIndex,
+        modifier = modifier.fillMaxWidth(),
+        containerColor = scheme.surface,
+        contentColor = scheme.onSurface,
+        divider = { HorizontalDivider(color = scheme.outlineVariant) }
+    ) {
+        options.forEachIndexed { index, label ->
+            Tab(
+                selected = index == selectedIndex,
+                onClick = { onSelect(index) },
+                text = {
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (index == selectedIndex) scheme.onSurface else scheme.onSurfaceVariant
+                    )
+                },
+                selectedContentColor = scheme.onSurface,
+                unselectedContentColor = scheme.onSurfaceVariant
+            )
+        }
+    }
 }

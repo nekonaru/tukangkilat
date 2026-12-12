@@ -276,7 +276,7 @@ private fun ChatBubble(message: MessageDto, mine: Boolean) {
         Column(
             modifier = Modifier
                 .widthIn(max = 280.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(16.dp))
                 .background(if (mine) TKColor.Orange else TKColor.Card)
                 .padding(10.dp)
         ) {
@@ -292,7 +292,7 @@ private fun ChatBubble(message: MessageDto, mine: Boolean) {
                         .crossfade(true)
                         .build(),
                     contentDescription = "Foto dari chat",
-                    modifier = Modifier.size(180.dp).clip(RoundedCornerShape(10.dp))
+                    modifier = Modifier.size(180.dp).clip(RoundedCornerShape(12.dp))
                 )
                 Spacer(Modifier.height(4.dp))
             }

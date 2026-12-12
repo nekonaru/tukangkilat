@@ -1,6 +1,7 @@
 package id.tukangkilat.app.ui.components
 
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,6 +19,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -85,7 +88,7 @@ fun TKButton(
         TKButtonVariant.Filled, TKButtonVariant.Tonal -> Button(
             onClick = onClick,
             enabled = enabled && !loading,
-            modifier = modifier.heightIn(min = TKSpacing.MinTouch),
+            modifier = modifier.heightIn(min = 52.dp),
             shape = TKShape.Button,
             colors = colors,
             content = { button() }
@@ -93,7 +96,7 @@ fun TKButton(
         TKButtonVariant.Outlined -> OutlinedButton(
             onClick = onClick,
             enabled = enabled && !loading,
-            modifier = modifier.heightIn(min = TKSpacing.MinTouch),
+            modifier = modifier.heightIn(min = 52.dp),
             shape = TKShape.Button,
             colors = colors,
             border = ButtonDefaults.outlinedButtonBorder(enabled = enabled && !loading),
@@ -102,7 +105,7 @@ fun TKButton(
         TKButtonVariant.Text -> TextButton(
             onClick = onClick,
             enabled = enabled && !loading,
-            modifier = modifier.heightIn(min = TKSpacing.MinTouch),
+            modifier = modifier.heightIn(min = 52.dp),
             shape = TKShape.Button,
             colors = colors,
             content = { button() }
@@ -129,37 +132,47 @@ fun TKOutlinedField(
         androidx.compose.foundation.text.KeyboardOptions.Default
 ) {
     val scheme = MaterialTheme.colorScheme
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = modifier.fillMaxWidth(),
-        label = if (label.isNullOrBlank()) null else { { Text(label) } },
-        placeholder = placeholder?.let {
-            { Text(it, color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
-        },
-        isError = error,
-        singleLine = singleLine,
-        maxLines = maxLines,
-        visualTransformation = visualTransformation,
-        keyboardOptions = keyboardOptions,
-        shape = TKShape.Field,
-        leadingIcon = leadingIcon?.let { { Icon(it, contentDescription = null, modifier = Modifier.size(18.dp)) } },
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = scheme.onSurface,
-            unfocusedBorderColor = scheme.outline,
-            focusedLabelColor = scheme.onSurface,
-            unfocusedLabelColor = scheme.onSurfaceVariant,
-            cursorColor = scheme.onSurface,
-            errorBorderColor = scheme.error,
-            errorLabelColor = scheme.error,
-            errorCursorColor = scheme.error,
-            focusedContainerColor = scheme.surface,
-            unfocusedContainerColor = scheme.surface
-        ),
-        supportingText = if (error) {
-            { Text(errorMessage ?: "Periksa lagi isian kamu", color = scheme.error, style = MaterialTheme.typography.bodySmall) }
-        } else null
-    )
+    // Label sits above the field (never floating inside) so the field
+    // stays readable while typing; error text sits below the field.
+    Column(modifier.fillMaxWidth()) {
+        if (!label.isNullOrBlank()) {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelMedium,
+                color = scheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = TKSpacing.Xxs)
+            )
+        }
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier.fillMaxWidth().heightIn(min = TKSpacing.FieldHeight)
+                .semantics { if (!label.isNullOrBlank()) contentDescription = label },
+            label = null,
+            placeholder = placeholder?.let {
+                { Text(it, color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
+            },
+            isError = error,
+            singleLine = singleLine,
+            maxLines = maxLines,
+            visualTransformation = visualTransformation,
+            keyboardOptions = keyboardOptions,
+            shape = TKShape.Field,
+            leadingIcon = leadingIcon?.let { { Icon(it, contentDescription = null, modifier = Modifier.size(18.dp)) } },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = scheme.onSurface,
+                unfocusedBorderColor = scheme.outline,
+                cursorColor = scheme.onSurface,
+                errorBorderColor = scheme.error,
+                errorCursorColor = scheme.error,
+                focusedContainerColor = scheme.surfaceContainer,
+                unfocusedContainerColor = scheme.surfaceContainer
+            ),
+            supportingText = if (error) {
+                { Text(errorMessage ?: "Periksa lagi isian kamu", color = scheme.error, style = MaterialTheme.typography.bodySmall) }
+            } else null
+        )
+    }
 }
 
 private data class StatusStyle(val label: String, val icon: ImageVector, val container: Color, val content: Color)
@@ -225,7 +238,7 @@ fun StatusChip(status: OrderStatus, modifier: Modifier = Modifier) {
     val style = statusStyle(status)
     Surface(
         modifier = modifier,
-        shape = TKShape.Button,
+        shape = TKShape.Pill,
         color = style.container,
         contentColor = style.content
     ) {
@@ -248,7 +261,8 @@ fun ServiceCard(icon: ImageVector, name: String, startingPrice: Long, onClick: (
         modifier = Modifier.fillMaxWidth().heightIn(min = TKSpacing.MinTouch),
         shape = TKShape.Card,
         colors = CardDefaults.cardColors(containerColor = scheme.surfaceContainer, contentColor = scheme.onSurface),
-        elevation = CardDefaults.cardElevation(defaultElevation = TKElevation.Level1)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = TKElevation.Level0)
     ) {
         Row(Modifier.padding(TKSpacing.Sm), verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -283,7 +297,8 @@ fun TechnicianCard(
         modifier = Modifier.fillMaxWidth(),
         shape = TKShape.Card,
         colors = CardDefaults.cardColors(containerColor = scheme.surfaceContainer, contentColor = scheme.onSurface),
-        elevation = CardDefaults.cardElevation(defaultElevation = TKElevation.Level1)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = TKElevation.Level0)
     ) {
         Row(Modifier.padding(TKSpacing.Sm), verticalAlignment = Alignment.CenterVertically) {
             if (photoUrl.isNullOrBlank()) {
@@ -329,7 +344,8 @@ fun OrderCard(
         modifier = Modifier.fillMaxWidth(),
         shape = TKShape.Card,
         colors = CardDefaults.cardColors(containerColor = scheme.surfaceContainer, contentColor = scheme.onSurface),
-        elevation = CardDefaults.cardElevation(defaultElevation = TKElevation.Level1)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = TKElevation.Level0)
     ) {
         Column(Modifier.padding(TKSpacing.Sm)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -356,7 +372,7 @@ fun PriceSummary(serviceFee: Long, visitFee: Long, discount: Long, total: Long) 
         if (discount > 0) SummaryRow("Diskon", "-${Format.rupiah(discount)}", color = tukangKilatColors().success)
         HorizontalDivider(color = scheme.outlineVariant, modifier = Modifier.padding(vertical = TKSpacing.Xs))
         Row(
-            Modifier.fillMaxWidth().background(scheme.primaryContainer, TKShape.Button).padding(TKSpacing.Xs),
+            Modifier.fillMaxWidth().background(scheme.primaryContainer, TKShape.Media).padding(TKSpacing.Xs),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -532,7 +548,8 @@ fun JobOfferCard(
         modifier = Modifier.fillMaxWidth(),
         shape = TKShape.Card,
         colors = CardDefaults.cardColors(containerColor = scheme.surfaceContainer, contentColor = scheme.onSurface),
-        elevation = CardDefaults.cardElevation(defaultElevation = TKElevation.Level1)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = TKElevation.Level0)
     ) {
         Column(Modifier.padding(TKSpacing.Sm)) {
             Text(countdown, style = MaterialTheme.typography.titleLarge, color = scheme.tertiary)
@@ -602,7 +619,7 @@ fun ChoiceFilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
         selected = selected,
         onClick = onClick,
         label = { Text(label, style = MaterialTheme.typography.labelLarge) },
-        shape = TKShape.Button,
+        shape = TKShape.Pill,
         colors = FilterChipDefaults.filterChipColors(
             selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
             selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -701,7 +718,8 @@ fun TKTopAppBar(
     homeVariant: Boolean = false
 ) {
     val scheme = MaterialTheme.colorScheme
-    Surface(color = scheme.surface, shadowElevation = TKElevation.Level2) {
+    Surface(color = scheme.surface, shadowElevation = TKElevation.Level0) {
+        Column {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = TKSpacing.Sm),
             verticalAlignment = Alignment.CenterVertically
@@ -728,6 +746,8 @@ fun TKTopAppBar(
                     Icon(Icons.Filled.Notifications, contentDescription = "Notifikasi", tint = scheme.onSurface)
                 }
             }
+        }
+        HorizontalDivider(color = scheme.outlineVariant)
         }
     }
 }
@@ -820,6 +840,15 @@ private fun DesignCatalog() {
         item { ChoiceFilterChip("AC", false) {} }
         item { SkeletonCard() }
         item { AvailabilitySwitch(true) {} }
+        item { TKSegmentedControl(listOf("Semua", "Aktif", "Selesai"), 1, {}) }
+        item {
+            TKGroupedSection("Pengaturan") {
+                TKListRow("Notifikasi", icon = Icons.Filled.Notifications, subtitle = "Aktif", onClick = {})
+                TKRowDivider()
+                TKListRow("Keluar akun", icon = Icons.Filled.ExitToApp, destructive = true, onClick = {})
+            }
+        }
+        item { TKUnderlineTabs(listOf("Ringkasan", "Pesanan", "Lainnya"), 0, {}) }
         item { TKTopAppBar("Judul layar", homeVariant = false) }
         item { TKNavigationBar("KONSUMEN", "c_home") {} }
     }

@@ -1,4 +1,5 @@
 package id.tukangkilat.app.ui.admin
+import id.tukangkilat.app.ui.theme.TKShape
 
 import id.tukangkilat.app.ui.theme.TKSpacing
 
@@ -182,7 +183,7 @@ private fun PromoRow(promo: PromoCodeDto, onToggle: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(TKColor.InkSoft)
             .padding(14.dp)
     ) {
@@ -237,6 +238,7 @@ private fun PromoFormDialog(
     var error by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
+        shape = TKShape.Sheet,
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = {

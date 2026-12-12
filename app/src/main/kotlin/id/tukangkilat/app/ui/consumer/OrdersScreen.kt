@@ -6,6 +6,7 @@ import id.tukangkilat.app.ui.util.cleanApiError
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -33,6 +34,9 @@ import id.tukangkilat.app.ui.components.EmptyView
 import id.tukangkilat.app.ui.components.ErrorView
 import id.tukangkilat.app.ui.components.LoadingView
 import id.tukangkilat.app.ui.components.ScreenHeader
+import id.tukangkilat.app.ui.components.StatusChip
+import id.tukangkilat.app.ui.components.TKUnderlineTabs
+import id.tukangkilat.app.ui.theme.TKShape
 import id.tukangkilat.app.ui.theme.TKColor
 import id.tukangkilat.shared.Format
 import id.tukangkilat.shared.OrderStatus
@@ -131,22 +135,14 @@ fun OrdersScreen(
             modifier = Modifier.fillMaxWidth().padding(horizontal = TKSpacing.Sm).height(56.dp),
             placeholder = { Text("Cari kode atau layanan", color = TKColor.Mist, fontSize = 13.sp) },
             singleLine = true,
-            shape = RoundedCornerShape(14.dp)
+            shape = TKShape.Field
         )
         Spacer(Modifier.height(TKSpacing.Xs))
-        TabRow(
-            selectedTabIndex = state.tab,
-            containerColor = TKColor.Ink,
-            contentColor = TKColor.Orange
-        ) {
-            listOf("Aktif (${state.active.size})", "Riwayat (${state.history.size})").forEachIndexed { index, title ->
-                Tab(
-                    selected = state.tab == index,
-                    onClick = { viewModel.onTab(index) },
-                    text = { Text(title, fontWeight = FontWeight.SemiBold) }
-                )
-            }
-        }
+        TKUnderlineTabs(
+            options = listOf("Aktif (${state.active.size})", "Riwayat (${state.history.size})"),
+            selectedIndex = state.tab,
+            onSelect = { viewModel.onTab(it) }
+        )
 
         when {
             state.isLoading -> LoadingView()
@@ -176,7 +172,8 @@ private fun OrderListCard(order: OrderSummaryDto, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(TKShape.Card)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Card)
             .background(TKColor.InkSoft)
             .clickable(onClick = onClick)
             .padding(TKSpacing.Sm)
@@ -184,7 +181,7 @@ private fun OrderListCard(order: OrderSummaryDto, onClick: () -> Unit) {
         Row {
             Text(order.code, color = TKColor.Mist, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
-            Text(statusLabel(order.status), color = TKColor.AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            StatusChip(order.status)
         }
         Spacer(Modifier.height(6.dp))
         Text(order.serviceName, color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)

@@ -273,9 +273,9 @@ private fun RatingForm(
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(20.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .background(if (selected) TKColor.Orange else TKColor.Card)
-                            .border(1.dp, TKColor.AccentText, RoundedCornerShape(20.dp))
+                            .border(1.dp, TKColor.AccentText, RoundedCornerShape(16.dp))
                             .clickable { onToggleTag(tag) }
                             .padding(horizontal = TKSpacing.Screen, vertical = 9.dp)
                     )
@@ -312,6 +312,7 @@ private fun RatingForm(
             }
             preview?.let { url ->
                 AlertDialog(
+        shape = TKShape.Sheet,
                     onDismissRequest = { preview = null },
                     confirmButton = { TextButton(onClick = { preview = null }) { Text("Tutup") } },
                     text = {

@@ -35,6 +35,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import id.tukangkilat.app.BuildConfig
 import id.tukangkilat.app.data.repository.TechnicianRepository
 import id.tukangkilat.app.data.repository.OrderRepository
+import id.tukangkilat.app.ui.components.StatusChip
 import id.tukangkilat.app.ui.components.*
 import id.tukangkilat.app.ui.map.MapMarker
 import id.tukangkilat.app.ui.map.OsmMap
@@ -209,7 +210,7 @@ fun TechJobScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
+                                .clip(RoundedCornerShape(16.dp))
                                 .background(TKColor.InkSoft)
                                 .padding(14.dp)
                         ) {
@@ -252,7 +253,7 @@ fun TechJobScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
+                                .clip(RoundedCornerShape(16.dp))
                                 .background(TKColor.Card)
                                 .padding(14.dp)
                         ) {
@@ -306,11 +307,7 @@ private fun ActionBar(
     ) {
         Column(modifier = Modifier.fillMaxWidth().background(TKColor.Ink).padding(TKSpacing.Sm)) {
             if (spec == null) {
-                Text(
-                    "Status: ${status.name.replace('_', ' ')}",
-                    color = TKColor.Mist,
-                    modifier = Modifier.padding(vertical = TKSpacing.Xs)
-                )
+                StatusChip(status)
             } else if (isActing) {
                 Box(Modifier.fillMaxWidth().height(56.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = TKColor.AccentText)

@@ -41,6 +41,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.tukangkilat.app.R
 import id.tukangkilat.app.data.repository.OrderRepository
+import id.tukangkilat.app.ui.components.StatusChip
 import id.tukangkilat.app.ui.components.tkPressScale
 import id.tukangkilat.app.ui.components.tkScreenEnter
 import id.tukangkilat.app.ui.components.EmptyView
@@ -164,20 +165,6 @@ private fun serviceIcon(icon: String) = when (icon) {
     else -> Icons.Filled.ElectricBolt
 }
 
-internal fun statusLabel(status: OrderStatus): String = when (status) {
-    OrderStatus.MENUNGGU_PEMBAYARAN -> "Menunggu pembayaran"
-    OrderStatus.PEMBAYARAN_GAGAL -> "Pembayaran gagal"
-    OrderStatus.MENCARI_TEKNISI -> "Mencari teknisi"
-    OrderStatus.TEKNISI_DITEMUKAN -> "Teknisi ditemukan"
-    OrderStatus.DALAM_PERJALANAN -> "Dalam perjalanan"
-    OrderStatus.TIBA -> "Teknisi tiba"
-    OrderStatus.SEDANG_BEKERJA -> "Sedang bekerja"
-    OrderStatus.MENUNGGU_KONFIRMASI -> "Menunggu konfirmasi"
-    OrderStatus.DILAPORKAN -> "Dilaporkan"
-    OrderStatus.KUNJUNGAN_ULANG -> "Kunjungan ulang"
-    OrderStatus.SELESAI -> "Selesai"
-    OrderStatus.DIBATALKAN -> "Dibatalkan"
-}
 
 @Composable
 fun HomeScreen(
@@ -396,7 +383,7 @@ private fun ActiveOrderCard(order: OrderSummaryDto, onClick: () -> Unit, onCance
         Row {
             Text(order.code, color = TKColor.CreamText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             Spacer(Modifier.weight(1f))
-            Text(statusLabel(order.status), color = TKColor.AccentText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            StatusChip(order.status)
         }
         Spacer(Modifier.height(TKSpacing.Xs))
         Text(order.serviceName, color = TKColor.CreamText, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)

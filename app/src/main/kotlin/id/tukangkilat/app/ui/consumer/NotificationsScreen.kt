@@ -108,7 +108,7 @@ fun NotificationsScreen(
             ) {
                 items(announcements, key = { "a${it.id}" }) { announcement ->
                     Column(
-                        Modifier.fillMaxWidth().background(TKColor.Cream, RoundedCornerShape(14.dp)).padding(14.dp)
+                        Modifier.fillMaxWidth().background(TKColor.Cream, RoundedCornerShape(16.dp)).padding(14.dp)
                     ) {
                         Text(announcement.title, color = TKColor.CreamText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         Text(announcement.body, color = TKColor.CreamText, fontSize = 12.sp)
@@ -137,7 +137,7 @@ private fun NotificationCard(
             .fillMaxWidth()
             .heightIn(min = TKSpacing.MinTouch)
             .clickable { onOpen(item) }
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(if (item.read) TKColor.InkSoft else TKColor.Cream)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically

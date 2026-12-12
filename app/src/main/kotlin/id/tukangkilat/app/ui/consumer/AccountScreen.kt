@@ -40,9 +40,11 @@ import id.tukangkilat.app.data.repository.FavoriteRepository
 import id.tukangkilat.app.data.api.ApiService
 import id.tukangkilat.app.data.repository.OrderRepository
 import id.tukangkilat.app.ui.components.ScreenHeader
-import id.tukangkilat.app.ui.components.SectionLabel
 import id.tukangkilat.app.ui.components.TextFieldDark
 import id.tukangkilat.app.ui.components.AvatarCircle
+import id.tukangkilat.app.ui.components.TKGroupedSection
+import id.tukangkilat.app.ui.components.TKListRow
+import id.tukangkilat.app.ui.components.TKRowDivider
 import id.tukangkilat.app.ui.theme.TKColor
 import id.tukangkilat.app.ui.theme.TKShape
 import id.tukangkilat.app.ui.util.cleanApiError
@@ -256,22 +258,79 @@ fun AccountScreen(
                     Spacer(Modifier.height(TKSpacing.Sm))
                 }
                 item {
-                    SectionRow(Icons.Filled.AccountBalanceWallet, "Dompet & langganan", onClick = onWallet)
-                    SectionRow(Icons.Filled.Lock, "Pusat kepercayaan", onClick = onTrust)
-                    SectionLabel("Akun")
-                    SectionRow(Icons.Filled.Lock, "Ubah password") { showPasswordDialog = true }
-                    SectionRow(Icons.Filled.Place, "Kelola alamat (${state.addresses.size})") { showAddressDialog = true }
-                    SectionRow(Icons.Filled.Notifications, "Notifikasi", onClick = onNotifications)
-                    SectionRow(Icons.Filled.Settings, "Pengaturan", onClick = onSettings)
-                    SectionRow(Icons.Filled.Info, "Tentang TukangKilat", onClick = onSettings)
-
-                    Spacer(Modifier.height(TKSpacing.Sm))
-                    SectionLabel("Teknisi")
-                    SectionRow(Icons.Filled.Star, "Teknisi favorit (${state.favorites.size})") { showFavorites = true }
-                    SectionRow(Icons.Filled.Search, "Cari teknisi terverifikasi", onClick = onBrowseTechnicians)
-
-                    Spacer(Modifier.height(TKSpacing.Sm))
-                    SectionRow(Icons.Filled.Logout, "Keluar", danger = true) { viewModel.logout() }
+                    Column(
+                        Modifier.padding(horizontal = TKSpacing.Sm),
+                        verticalArrangement = Arrangement.spacedBy(TKSpacing.Md)
+                    ) {
+                        TKGroupedSection("Layanan") {
+                            TKListRow(
+                                "Dompet dan langganan",
+                                icon = Icons.Filled.AccountBalanceWallet,
+                                subtitle = "Saldo, cashback, dan paket langganan",
+                                onClick = onWallet
+                            )
+                            TKRowDivider()
+                            TKListRow(
+                                "Pusat kepercayaan",
+                                icon = Icons.Filled.Shield,
+                                subtitle = "Keamanan dan perlindungan",
+                                onClick = onTrust
+                            )
+                        }
+                        TKGroupedSection("Akun") {
+                            TKListRow(
+                                "Ubah password",
+                                icon = Icons.Filled.Lock,
+                                subtitle = "Ganti password akun kamu",
+                                onClick = { showPasswordDialog = true }
+                            )
+                            TKRowDivider()
+                            TKListRow(
+                                "Kelola alamat",
+                                icon = Icons.Filled.Place,
+                                subtitle = "${state.addresses.size} alamat tersimpan",
+                                onClick = { showAddressDialog = true }
+                            )
+                            TKRowDivider()
+                            TKListRow(
+                                "Notifikasi",
+                                icon = Icons.Filled.Notifications,
+                                subtitle = "Status pesanan dan promosi",
+                                onClick = onNotifications
+                            )
+                            TKRowDivider()
+                            TKListRow(
+                                "Pengaturan",
+                                icon = Icons.Filled.Settings,
+                                subtitle = "Tampilan dan server",
+                                onClick = onSettings
+                            )
+                        }
+                        TKGroupedSection("Teknisi") {
+                            TKListRow(
+                                "Teknisi favorit",
+                                icon = Icons.Filled.Star,
+                                subtitle = "${state.favorites.size} teknisi tersimpan",
+                                onClick = { showFavorites = true }
+                            )
+                            TKRowDivider()
+                            TKListRow(
+                                "Cari teknisi terverifikasi",
+                                icon = Icons.Filled.Search,
+                                subtitle = "Lihat teknisi di dekat kamu",
+                                onClick = onBrowseTechnicians
+                            )
+                        }
+                        TKGroupedSection("Sesi") {
+                            TKListRow(
+                                "Keluar akun",
+                                icon = Icons.Filled.Logout,
+                                subtitle = "Kamu bisa masuk lagi kapan saja",
+                                destructive = true,
+                                onClick = { viewModel.logout() }
+                            )
+                        }
+                    }
                     Spacer(Modifier.height(TKSpacing.Md))
                 }
             }
@@ -280,6 +339,7 @@ fun AccountScreen(
 
     if (showFavorites) {
         AlertDialog(
+        shape = TKShape.Sheet,
             onDismissRequest = { showFavorites = false },
             containerColor = TKColor.InkSoft,
             title = { Text("Teknisi favorit", color = TKColor.White, fontWeight = FontWeight.Bold) },
@@ -401,6 +461,7 @@ private fun AddressEditorDialog(
     }
 
     AlertDialog(
+        shape = TKShape.Sheet,
         onDismissRequest = onDismiss,
         containerColor = TKColor.InkSoft,
         title = {
@@ -408,9 +469,9 @@ private fun AddressEditorDialog(
         },
         text = {
             Column {
-                TextFieldDark(label, { label = it }, placeholder = "Label, misalnya Rumah")
+                TextFieldDark(label, { label = it }, placeholder = "Contoh: Rumah", label = "Label alamat")
                 Spacer(Modifier.height(TKSpacing.Xs))
-                TextFieldDark(fullAddress, { fullAddress = it }, placeholder = "Alamat lengkap")
+                TextFieldDark(fullAddress, { fullAddress = it }, placeholder = "Jalan dan nomor rumah", label = "Alamat lengkap")
                 Spacer(Modifier.height(TKSpacing.Xs))
                 TextButton(onClick = { useCurrentLocation() }) {
                     Text("Gunakan lokasi saya", color = TKColor.AccentText, fontSize = 12.sp)
@@ -448,28 +509,6 @@ private fun AddressEditorDialog(
 }
 
 @Composable
-private fun SectionRow(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, danger: Boolean = false, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 22.dp, vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(icon, label, tint = if (danger) TKColor.Red else TKColor.Orange)
-        Spacer(Modifier.width(TKSpacing.Sm))
-        Text(
-            label,
-            color = if (danger) TKColor.Red else TKColor.White,
-            fontWeight = FontWeight.Medium,
-            fontSize = 16.sp,
-            modifier = Modifier.weight(1f)
-        )
-        Icon(Icons.Filled.ChevronRight, "Lanjut", tint = TKColor.InkLine)
-    }
-}
-
-@Composable
 private fun ChangePasswordDialog(onDismiss: () -> Unit, onSubmit: (String, String) -> Unit) {
     var oldPassword by remember { mutableStateOf("") }
     var newPassword by remember { mutableStateOf("") }
@@ -477,6 +516,7 @@ private fun ChangePasswordDialog(onDismiss: () -> Unit, onSubmit: (String, Strin
     var error by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
+        shape = TKShape.Sheet,
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = {
@@ -495,11 +535,11 @@ private fun ChangePasswordDialog(onDismiss: () -> Unit, onSubmit: (String, Strin
         title = { Text("Ubah password", color = TKColor.White) },
         text = {
             Column {
-                TextFieldDark(oldPassword, { oldPassword = it }, placeholder = "Password lama", visualTransformation = PasswordVisualTransformation())
+                TextFieldDark(oldPassword, { oldPassword = it }, placeholder = "Password saat ini", label = "Password lama", visualTransformation = PasswordVisualTransformation())
                 Spacer(Modifier.height(10.dp))
-                TextFieldDark(newPassword, { newPassword = it }, placeholder = "Password baru (min 8)", visualTransformation = PasswordVisualTransformation())
+                TextFieldDark(newPassword, { newPassword = it }, placeholder = "Minimal 8 karakter", label = "Password baru", visualTransformation = PasswordVisualTransformation())
                 Spacer(Modifier.height(10.dp))
-                TextFieldDark(confirm, { confirm = it }, placeholder = "Ulangi password baru", visualTransformation = PasswordVisualTransformation())
+                TextFieldDark(confirm, { confirm = it }, placeholder = "Ketik ulang password baru", label = "Konfirmasi password", visualTransformation = PasswordVisualTransformation())
                 error?.let { Spacer(Modifier.height(TKSpacing.Xs)); Text(it, color = TKColor.Red, fontSize = 13.sp) }
             }
         }
@@ -516,6 +556,7 @@ private fun AddressDialog(
     onEdit: (AddressDto) -> Unit
 ) {
     AlertDialog(
+        shape = TKShape.Sheet,
         onDismissRequest = onDismiss,
         confirmButton = {
             Row(horizontalArrangement = Arrangement.Start) {
