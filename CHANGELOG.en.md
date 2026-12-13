@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.7] - 2026-12-14
+
+### Fixed
+
+- **Chat composer text visible again.** The order-chat composer used a background color as its text color, so typed text was effectively invisible in both themes. It now uses the primary text token on the card surface, and the direct-chat search field uses the shared field component.
+
 ## [8.25.6] - 2026-12-14
 
 ### Changed
