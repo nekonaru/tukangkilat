@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.4] - 2026-12-13
+
+### Changed
+
+- **Order form guidance.** A hint above the submit button now names the first missing requirement (description, visit time, or address) instead of leaving the button silently disabled.
+- **Direct chat empty state.** Empty conversations now show a centered icon with a first-message prompt instead of a blank void.
+- **Chart correctness.** Bar chart labels render in full (the accuracy label was truncated), zero values read as empty slots, screen readers hear each label with its value, and the register submit buttons now span the form width.
+
 ## [8.25.3] - 2026-12-13
 
 ### Fixed

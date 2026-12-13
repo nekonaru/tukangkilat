@@ -4,6 +4,14 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.4] - 2026-12-13
+
+### Diubah
+
+- **Panduan form pemesanan.** Petunjuk di atas tombol kirim kini menyebutkan syarat pertama yang belum terpenuhi (deskripsi, jam kunjungan, atau alamat) alih-alih tombol nonaktif tanpa penjelasan.
+- **Empty-state direct chat.** Percakapan kosong kini menampilkan ikon di tengah dengan ajakan pesan pertama alih-alih ruang kosong.
+- **Kebenaran grafik.** Label batang grafik tampil utuh (label ketepatan sebelumnya terpotong), nilai nol terbaca sebagai slot kosong, pembaca layar mendengar label beserta nilainya, dan tombol kirim register kini selebar form.
+
 ## [8.25.3] - 2026-12-13
 
 ### Diperbaiki
