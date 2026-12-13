@@ -349,11 +349,12 @@ fun DirectChatScreen(
                 ErrorView(message = state.error ?: "Ada kendala sebentar", onRetry = { viewModel.load(peerId, technicianSide) })
             } else {
                 if (state.typing) Text("Lawan bicara sedang mengetik...", style = MaterialTheme.typography.bodySmall)
-                OutlinedTextField(
+                TKOutlinedField(
                     value = state.search,
                     onValueChange = viewModel::onSearch,
-                    label = { Text("Cari pesan") },
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = TKSpacing.Sm)
+                    placeholder = "Cari pesan",
+                    accessibilityLabel = "Cari pesan",
+                    modifier = Modifier.padding(horizontal = TKSpacing.Sm)
                 )
                 LazyColumn(
                     Modifier.fillMaxSize().weight(1f).padding(horizontal = TKSpacing.Sm),
