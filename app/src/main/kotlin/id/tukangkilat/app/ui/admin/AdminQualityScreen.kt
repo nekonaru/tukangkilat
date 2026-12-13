@@ -115,14 +115,14 @@ fun AdminQualityScreen(onBack: () -> Unit, viewModel: AdminQualityViewModel = hi
                 item { SectionLabel("Versi API") }
                 items(state.versions, key = { it.version }) { version ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                        Text("${version.version} · ${version.status}", modifier = Modifier.weight(1f))
+                        Text("${version.version} · ${if (version.status == "AKTIF") "Aktif" else version.status.lowercase()}", modifier = Modifier.weight(1f))
                         if (version.status == "AKTIF") TextButton(onClick = { viewModel.deprecate(version.version) }) { Text("Hentikan") }
                     }
                 }
                 item { SectionLabel("Jadwal") }
                 items(state.jobs, key = { it.id }) { job ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                        Text("${job.name} · ${job.intervalMs}ms", modifier = Modifier.weight(1f))
+                        Text("${job.name} · ${if (job.intervalMs % 1000 == 0) "${job.intervalMs / 1000} detik" else "${job.intervalMs}ms"}", modifier = Modifier.weight(1f))
                         TextButton(onClick = { viewModel.runJob(job.code) }) { Text("Jalankan") }
                     }
                 }

@@ -161,6 +161,14 @@ fun AdminTrustScreen(onBack: () -> Unit, viewModel: AdminTrustViewModel = hiltVi
             )
             when (state.tab) {
                 0 -> LazyColumn(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
+                    if (state.sos.isEmpty()) {
+                        item {
+                            EmptyView(
+                                title = "Tidak ada SOS",
+                                subtitle = "Belum ada sinyal darurat dari teknisi atau konsumen."
+                            )
+                        }
+                    }
                     items(state.sos, key = { it.id }) { alert ->
                         TKCard {
                             Text("SOS ${alert.id} · ${alert.status}", fontWeight = FontWeight.Bold)
@@ -174,6 +182,14 @@ fun AdminTrustScreen(onBack: () -> Unit, viewModel: AdminTrustViewModel = hiltVi
                     TKOutlinedField(state.incidentDesc, { viewModel.field("incidentDesc", it) }, label = "Deskripsi")
                     TKButton("Buat insiden", viewModel::createIncident, variant = TKButtonVariant.Tonal)
                     LazyColumn(Modifier.fillMaxSize()) {
+                        if (state.incidents.isEmpty()) {
+                            item {
+                                EmptyView(
+                                    title = "Tidak ada insiden",
+                                    subtitle = "Insiden keamanan yang dibuat akan muncul di sini."
+                                )
+                            }
+                        }
                         items(state.incidents, key = { it.id }) { incident ->
                             Column(Modifier.padding(vertical = 4.dp)) {
                                 Text("${incident.code} · ${incident.title} · ${incident.status}")
@@ -187,12 +203,28 @@ fun AdminTrustScreen(onBack: () -> Unit, viewModel: AdminTrustViewModel = hiltVi
                     TKOutlinedField(state.permissions, { viewModel.field("permissions", it) }, label = "Izin, dipisah koma")
                     TKButton("Simpan peran", { viewModel.saveSubadmin(1L) }, variant = TKButtonVariant.Tonal)
                     LazyColumn(Modifier.fillMaxSize()) {
+                        if (state.subadmins.isEmpty()) {
+                            item {
+                                EmptyView(
+                                    title = "Belum ada subadmin",
+                                    subtitle = "Peran subadmin yang disimpan akan muncul di sini."
+                                )
+                            }
+                        }
                         items(state.subadmins, key = { it.id }) { role ->
                             Text("${role.roleName}: ${role.permissions}", modifier = Modifier.padding(vertical = 4.dp))
                         }
                     }
                 }
                 3 -> LazyColumn(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
+                    if (state.retention.isEmpty()) {
+                        item {
+                            EmptyView(
+                                title = "Belum ada kebijakan retensi",
+                                subtitle = "Kebijakan retensi data akan muncul di sini."
+                            )
+                        }
+                    }
                     items(state.retention, key = { it.code }) { policy ->
                         Text("${policy.code} · ${policy.tableName} · ${policy.days} hari", modifier = Modifier.padding(vertical = 4.dp))
                     }
@@ -201,6 +233,14 @@ fun AdminTrustScreen(onBack: () -> Unit, viewModel: AdminTrustViewModel = hiltVi
                     TKOutlinedField(state.backupName, { viewModel.field("backupName", it) }, label = "Nama jadwal cadangan")
                     TKButton("Buat jadwal", viewModel::saveBackup, variant = TKButtonVariant.Tonal)
                     LazyColumn(Modifier.fillMaxSize()) {
+                        if (state.backups.isEmpty()) {
+                            item {
+                                EmptyView(
+                                    title = "Belum ada jadwal cadangan",
+                                    subtitle = "Jadwal cadangan terenkripsi akan muncul di sini."
+                                )
+                            }
+                        }
                         items(state.backups, key = { it.id }) { job ->
                             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                                 Text("${job.name} · ${job.frequency} · ${job.enabled}", modifier = Modifier.weight(1f))
