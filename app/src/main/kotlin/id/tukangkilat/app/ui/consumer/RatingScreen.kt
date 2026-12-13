@@ -441,7 +441,7 @@ internal fun ReceiptContent(order: OrderDto, onBack: () -> Unit, isFavorite: Boo
             }
             Spacer(Modifier.height(10.dp))
             TextButton(onClick = { onReportReview(order.id) }) { Text("Laporkan ulasan", color = TKColor.Red) }
-            TKPrimaryButton("Kembali ke Beranda", onClick = onBack)
+            TKPrimaryButton("Kembali ke Beranda", onClick = onBack, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(24.dp))
         }
     }
