@@ -122,7 +122,7 @@ fun AdminQualityScreen(onBack: () -> Unit, viewModel: AdminQualityViewModel = hi
                 item { SectionLabel("Jadwal") }
                 items(state.jobs, key = { it.id }) { job ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                        Text("${job.name} · ${if (job.intervalMs % 1000 == 0) "${job.intervalMs / 1000} detik" else "${job.intervalMs}ms"}", modifier = Modifier.weight(1f))
+                        Text("${job.name} · ${if (job.intervalMs % 1000L == 0L) "${job.intervalMs / 1000} detik" else "${job.intervalMs}ms"}", modifier = Modifier.weight(1f))
                         TextButton(onClick = { viewModel.runJob(job.code) }) { Text("Jalankan") }
                     }
                 }
