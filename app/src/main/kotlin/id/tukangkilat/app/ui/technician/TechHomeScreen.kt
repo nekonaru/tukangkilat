@@ -64,6 +64,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.async
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import com.google.android.gms.location.LocationServices
@@ -105,15 +106,12 @@ class TechHomeViewModel @Inject constructor(
     fun refresh() {
         viewModelScope.launch {
             try {
-                val profileDeferred = async { technicianRepository.profile() }
-                val ordersDeferred = async { technicianRepository.myOrders() }
-                val earningsDeferred = async { runCatching { technicianRepository.earnings() }.getOrNull() }
-                val offersDeferred = async { runCatching { technicianRepository.offers().size }.getOrDefault(0) }
-                val profile = profileDeferred.await()
-                val orders = ordersDeferred.await()
+                val profile = technicianRepository.profile()
+                val orders = technicianRepository.myOrders()
+                val earnings = runCatching { technicianRepository.earnings() }.getOrNull()
+                val offers = runCatching { technicianRepository.offers().size }.getOrDefault(0)
                 val today = java.time.LocalDate.now().toString()
                 val todayOrders = orders.filter { it.scheduledDate == today }
-                val earnings = earningsDeferred.await()
                 val active = orders.firstOrNull {
                     it.status in setOf(
                         OrderStatus.TEKNISI_DITEMUKAN,
@@ -133,9 +131,11 @@ class TechHomeViewModel @Inject constructor(
                     upcoming = orders.filter {
                         it.status == OrderStatus.TEKNISI_DITEMUKAN && it.id != active?.id
                     }.sortedBy { it.scheduledDate + it.slotLabel }.take(5),
-                    offerCount = offersDeferred.await(),
+                    offerCount = offers,
                     error = null
                 )
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _state.value = _state.value.copy(isLoading = false, error = e.cleanApiError())
             }

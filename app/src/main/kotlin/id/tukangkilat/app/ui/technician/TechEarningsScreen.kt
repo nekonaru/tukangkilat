@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.async
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -63,13 +64,15 @@ class TechEarningsViewModel @Inject constructor(
 
     fun refresh() = viewModelScope.launch {
         try {
-            val earningsDeferred = async { technicianRepository.earnings() }
-            val withdrawalsDeferred = async { runCatching { technicianRepository.withdrawals() }.getOrDefault(emptyList()) }
+            val earnings = technicianRepository.earnings()
+            val withdrawals = runCatching { technicianRepository.withdrawals() }.getOrDefault(emptyList())
             _state.value = TechEarningsUiState(
                 isLoading = false,
-                earnings = earningsDeferred.await(),
-                withdrawals = withdrawalsDeferred.await()
+                earnings = earnings,
+                withdrawals = withdrawals
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             _state.value = _state.value.copy(isLoading = false, error = e.cleanApiError())
         }

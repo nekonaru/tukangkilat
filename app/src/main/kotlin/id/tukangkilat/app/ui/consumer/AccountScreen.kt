@@ -56,6 +56,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.async
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import java.util.Locale
@@ -101,13 +102,15 @@ class AccountViewModel @Inject constructor(
     fun refresh() {
         viewModelScope.launch {
             try {
-                val addressesDeferred = async { orderRepository.addresses() }
+                val addresses = orderRepository.addresses()
                 favoriteRepository.refresh()
                 _state.value = _state.value.copy(
                     isLoading = false,
-                    addresses = addressesDeferred.await(),
+                    addresses = addresses,
                     favorites = favoriteRepository.items.value
                 )
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _state.value = _state.value.copy(isLoading = false, error = e.cleanApiError())
             }
