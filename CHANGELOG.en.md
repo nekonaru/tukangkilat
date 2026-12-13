@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.5] - 2026-12-13
+
+### Fixed
+
+- **Expired offers are clearly dead.** Offer cards whose acceptance window elapsed now show a "Kedaluwarsa" badge and disable the accept button, instead of a red 00:00 countdown with a still-tappable button.
+
+### Changed
+
+- **Full-width closing actions.** The searching, done and rating screens now use full-width primary and secondary buttons like the rest of the app.
+
 ## [8.25.4] - 2026-12-13
 
 ### Changed
