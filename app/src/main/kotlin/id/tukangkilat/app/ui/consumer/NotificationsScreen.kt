@@ -1,6 +1,7 @@
 package id.tukangkilat.app.ui.consumer
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -88,10 +89,10 @@ fun NotificationsScreen(
                 onClick = { unreadOnly = !unreadOnly },
                 label = { Text(if (unreadOnly) "Belum dibaca" else "Semua") }
             )
-            TextButton(onClick = { viewModel.markAllRead() }) {
-                Text("Tandai dibaca", color = TKColor.AccentText)
+            TextButton(onClick = { viewModel.markAllRead() }, enabled = allItems.isNotEmpty()) {
+                Text("Tandai dibaca", color = if (allItems.isEmpty()) TKColor.Mist else TKColor.AccentText)
             }
-            TextButton(onClick = { viewModel.clear() }) {
+            TextButton(onClick = { viewModel.clear() }, enabled = allItems.isNotEmpty()) {
                 Text("Hapus semua", color = TKColor.Mist)
             }
         }
@@ -108,7 +109,7 @@ fun NotificationsScreen(
             ) {
                 items(announcements, key = { "a${it.id}" }) { announcement ->
                     Column(
-                        Modifier.fillMaxWidth().background(TKColor.Cream, RoundedCornerShape(16.dp)).padding(14.dp)
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).border(1.dp, TKColor.InkLine, RoundedCornerShape(16.dp)).background(TKColor.Cream).padding(14.dp)
                     ) {
                         Text(announcement.title, color = TKColor.CreamText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         Text(announcement.body, color = TKColor.CreamText, fontSize = 12.sp)

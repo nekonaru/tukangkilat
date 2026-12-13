@@ -219,7 +219,7 @@ fun WorkbenchScreen(onBack: () -> Unit, viewModel: WorkbenchViewModel = hiltView
                 0 -> Column(Modifier.fillMaxSize().padding(TKSpacing.Sm), verticalArrangement = Arrangement.spacedBy(TKSpacing.Xs)) {
                     TKOutlinedField(state.date, { viewModel.onField("date", it) }, label = "Tanggal (YYYY-MM-DD)")
                     TKOutlinedField(state.slot, { viewModel.onField("slot", it) }, label = "Slot, misal 09.00")
-                    TKButton("Blokir jadwal", viewModel::addBlock)
+                    TKButton("Blokir jadwal", viewModel::addBlock, enabled = state.date.isNotBlank() && state.slot.isNotBlank())
                     SectionLabel("Jadwal online otomatis")
                     TKOutlinedField(state.dayOfWeek, { viewModel.onField("dayOfWeek", it) }, label = "Hari (1 Senin - 7 Minggu)")
                     Row(horizontalArrangement = Arrangement.spacedBy(TKSpacing.Xs)) {

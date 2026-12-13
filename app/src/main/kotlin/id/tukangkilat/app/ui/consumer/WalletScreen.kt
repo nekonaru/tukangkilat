@@ -17,6 +17,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.tukangkilat.app.data.api.ApiService
+import id.tukangkilat.app.ui.components.EmptyView
 import id.tukangkilat.app.ui.components.*
 import id.tukangkilat.app.ui.theme.TKShape
 import id.tukangkilat.app.ui.theme.TKSpacing
@@ -177,26 +178,35 @@ fun WalletScreen(onBack: () -> Unit, promoCode: String? = null, viewModel: Walle
                     Modifier.fillMaxSize().padding(horizontal = TKSpacing.Sm),
                     verticalArrangement = Arrangement.spacedBy(TKSpacing.Xs)
                 ) {
-                    items(state.subscriptions, key = { it.id }) { sub ->
-                        Row(
-                            Modifier.fillMaxWidth().clip(TKShape.Card).border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Card).background(MaterialTheme.colorScheme.surfaceContainer).padding(TKSpacing.Sm),
-                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(sub.serviceName, style = MaterialTheme.typography.titleSmall)
-                                Text("Tiap ${sub.intervalDays} hari · ${sub.nextDate} · ${when (sub.status) { "AKTIF" -> "Aktif"; "DIJEDA" -> "Dijeda"; else -> sub.status.lowercase() }}", style = MaterialTheme.typography.bodySmall)
-                            }
-                            if (sub.status == "AKTIF") {
-                                TextButton(onClick = { viewModel.subscriptionAction(sub.id, "pause") }) { Text("Jeda") }
-                                TextButton(onClick = { viewModel.subscriptionAction(sub.id, "skip") }) { Text("Lewati") }
-                            } else if (sub.status == "DIJEDA") {
-                                TextButton(onClick = { viewModel.subscriptionAction(sub.id, "resume") }) { Text("Lanjut") }
-                            }
-                            TextButton(onClick = { viewModel.cancelSubscription(sub.id) }) { Text("Hentikan") }
+                    if (state.subscriptions.isEmpty()) {
+                        item {
+                            EmptyView(
+                                title = "Belum ada langganan",
+                                subtitle = "Langganan baru memakai layanan dan alamat utama. Gunakan form pemesanan untuk memilih layanan."
+                            )
                         }
-                    }
-                    item {
-                        Text("Langganan baru memakai layanan dan alamat utama. Gunakan form pemesanan untuk memilih layanan.", style = MaterialTheme.typography.bodySmall)
+                    } else {
+                        items(state.subscriptions, key = { it.id }) { sub ->
+                            Row(
+                                Modifier.fillMaxWidth().clip(TKShape.Card).border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Card).background(MaterialTheme.colorScheme.surfaceContainer).padding(TKSpacing.Sm),
+                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(sub.serviceName, style = MaterialTheme.typography.titleSmall)
+                                    Text("Tiap ${sub.intervalDays} hari · ${sub.nextDate} · ${when (sub.status) { "AKTIF" -> "Aktif"; "DIJEDA" -> "Dijeda"; else -> sub.status.lowercase() }}", style = MaterialTheme.typography.bodySmall)
+                                }
+                                if (sub.status == "AKTIF") {
+                                    TextButton(onClick = { viewModel.subscriptionAction(sub.id, "pause") }) { Text("Jeda") }
+                                    TextButton(onClick = { viewModel.subscriptionAction(sub.id, "skip") }) { Text("Lewati") }
+                                } else if (sub.status == "DIJEDA") {
+                                    TextButton(onClick = { viewModel.subscriptionAction(sub.id, "resume") }) { Text("Lanjut") }
+                                }
+                                TextButton(onClick = { viewModel.cancelSubscription(sub.id) }) { Text("Hentikan") }
+                            }
+                        }
+                        item {
+                            Text("Langganan baru memakai layanan dan alamat utama. Gunakan form pemesanan untuk memilih layanan.", style = MaterialTheme.typography.bodySmall)
+                        }
                     }
                 }
             }
