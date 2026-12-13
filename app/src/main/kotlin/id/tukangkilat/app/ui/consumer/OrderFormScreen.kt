@@ -53,6 +53,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.async
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.util.Locale
 import javax.inject.Inject
@@ -103,10 +104,8 @@ class OrderFormViewModel @Inject constructor(
     fun load(preselectedServiceId: Long?) {
         viewModelScope.launch {
             try {
-                val servicesDeferred = async { orderRepository.services() }
-                val addressesDeferred = async { orderRepository.addresses() }
-                val services = servicesDeferred.await()
-                val addresses = addressesDeferred.await()
+                val services = orderRepository.services()
+                val addresses = orderRepository.addresses()
                 _state.value = _state.value.copy(
                     isLoadingServices = false,
                     services = services,
@@ -118,6 +117,8 @@ class OrderFormViewModel @Inject constructor(
                     it.status == OrderStatus.MENUNGGU_PEMBAYARAN || it.status == OrderStatus.PEMBAYARAN_GAGAL
                 }
                 _state.value = _state.value.copy(blockingOrder = unpaid)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _state.value = _state.value.copy(isLoadingServices = false, error = e.cleanApiError())
             }

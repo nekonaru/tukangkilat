@@ -51,6 +51,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.async
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -80,10 +81,11 @@ class AdminViewModel @Inject constructor(
     fun refresh() {
         viewModelScope.launch {
             try {
-                val summaryDeferred = async { adminRepository.summary() }
-                val analyticsDeferred = async { runCatching { adminRepository.analytics() }.getOrNull() }
-                val summary = summaryDeferred.await()
-                val analytics = analyticsDeferred.await()
+                // Sequential calls: async children that fail while this coroutine is
+                // cancelled (e.g. forced navigation to login after a 401) can escape
+                // to the uncaught handler and crash the app on cold start.
+                val summary = adminRepository.summary()
+                val analytics = runCatching { adminRepository.analytics() }.getOrNull()
                 val fallbackOrders = if (analytics == null) {
                     runCatching { adminRepository.orders(null) }.getOrDefault(emptyList())
                 } else emptyList()
@@ -105,7 +107,12 @@ class AdminViewModel @Inject constructor(
                         ?: fallbackOrders.groupingBy { it.status.name }.eachCount(),
                     dailyCounts = daily
                 )
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
+                if (e is retrofit2.HttpException && e.code() == 401) {
+                    runCatching { authRepository.logout() }
+                }
                 _state.value = _state.value.copy(isLoading = false, error = e.cleanApiError())
             }
         }

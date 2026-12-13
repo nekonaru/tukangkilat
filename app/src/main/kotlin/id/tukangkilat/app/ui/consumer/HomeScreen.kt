@@ -59,6 +59,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.async
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -136,12 +137,9 @@ class HomeViewModel @Inject constructor(
                         primaryAddress = cachedAddresses.firstOrNull { it.isPrimary } ?: cachedAddresses.firstOrNull()
                     )
                 }
-                val servicesDeferred = async { orderRepository.services() }
-                val addressesDeferred = async { orderRepository.addresses() }
-                val ordersDeferred = async { orderRepository.myOrders() }
-                val services = servicesDeferred.await()
-                val addresses = addressesDeferred.await()
-                val orders = ordersDeferred.await()
+                val services = orderRepository.services()
+                val addresses = orderRepository.addresses()
+                val orders = orderRepository.myOrders()
                 _state.value = _state.value.copy(
                     isLoading = false,
                     services = services,
@@ -152,6 +150,8 @@ class HomeViewModel @Inject constructor(
                             it.status != OrderStatus.PEMBAYARAN_GAGAL
                     } ?: orders.firstOrNull { it.status in ACTIVE_ORDER_STATUSES }
                 )
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _state.value = _state.value.copy(isLoading = false, error = e.cleanApiError())
             }
