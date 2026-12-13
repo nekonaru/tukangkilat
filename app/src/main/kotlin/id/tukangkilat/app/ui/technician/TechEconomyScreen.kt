@@ -217,9 +217,10 @@ fun TechEconomyScreen(onBack: () -> Unit, viewModel: TechEconomyViewModel = hilt
                     state.reputation?.let { r ->
                         TKCard {
                             Text("Skor keseluruhan ${r.overall}", fontWeight = FontWeight.Bold)
-                            Text("Kualitas ${r.quality} · respons ${r.response} · ketepatan ${r.punctuality} · kepuasan ${r.satisfaction}")
+                            Text("Kualitas ${r.quality} · Respons ${r.response} · Ketepatan ${r.punctuality} · Kepuasan ${r.satisfaction}")
                         }
-                        TKBarChart(
+                        Spacer(Modifier.height(TKSpacing.Xs))
+                TKBarChart(
                             values = listOf(r.quality, r.response, r.punctuality, r.satisfaction).map { it.toFloat() },
                             labels = listOf("Kualitas", "Respons", "Ketepatan", "Kepuasan")
                         )

@@ -177,7 +177,7 @@ fun RegisterScreen(
                     CircularProgressIndicator(color = TKColor.AccentText)
                 }
             } else {
-                TKPrimaryButton("Daftar", onClick = viewModel::submit)
+                TKPrimaryButton("Daftar", onClick = viewModel::submit, modifier = Modifier.fillMaxWidth())
             }
             Spacer(Modifier.height(24.dp))
         }

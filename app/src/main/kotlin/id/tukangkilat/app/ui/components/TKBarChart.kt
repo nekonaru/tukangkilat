@@ -14,6 +14,8 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 
 /** Lightweight native bar chart. No external chart dependency. */
@@ -31,7 +33,11 @@ fun TKBarChart(
     val textStyle = MaterialTheme.typography.labelSmall
     val max = (values.maxOrNull() ?: 1f).coerceAtLeast(1f)
     Canvas(modifier.fillMaxWidth().height(140.dp)
-        .semantics { contentDescription = labels.joinToString(", ") }) {
+        .semantics {
+            contentDescription = labels.zip(values).joinToString(", ") { (label, value) ->
+                "$label ${if (value % 1f == 0f) value.toInt() else value}"
+            }
+        }) {
         val count = values.size
         val slot = size.width / count
         val barWidth = slot * 0.55f
@@ -39,7 +45,7 @@ fun TKBarChart(
             val left = index * slot + (slot - barWidth) / 2
             val height = (value / max) * (size.height - 28f)
             drawRect(
-                color = track,
+                color = track.copy(alpha = 0.35f),
                 topLeft = Offset(left, 0f),
                 size = Size(barWidth, size.height - 28f)
             )
@@ -49,8 +55,14 @@ fun TKBarChart(
                 size = Size(barWidth, height)
             )
             if (index < labels.size) {
-                val text = labels[index].take(8)
-                val layout = measurer.measure(text, textStyle)
+                val text = labels[index]
+                val layout = measurer.measure(
+                    text = text,
+                    style = textStyle,
+                    constraints = Constraints(maxWidth = slot.toInt().coerceAtLeast(1)),
+                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 1
+                )
                 drawText(
                     textLayoutResult = layout,
                     color = labelColor,

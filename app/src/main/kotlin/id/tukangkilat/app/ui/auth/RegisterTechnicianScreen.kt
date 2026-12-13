@@ -5,6 +5,7 @@ import id.tukangkilat.app.ui.theme.TKSpacing
 
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import coil.compose.AsyncImage
 import androidx.compose.foundation.layout.*
@@ -249,6 +250,7 @@ fun RegisterTechnicianScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(TKShape.Media)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Media)
                         .background(if (checked) TKColor.OrangeSoft else TKColor.InkSoft)
                         .clickable { viewModel.toggleSkill(key) }
                         .padding(14.dp),
@@ -310,7 +312,7 @@ fun RegisterTechnicianScreen(
                     CircularProgressIndicator(color = TKColor.AccentText)
                 }
             } else {
-                TKPrimaryButton("Kirim pendaftaran", onClick = viewModel::submit)
+                TKPrimaryButton("Kirim pendaftaran", onClick = viewModel::submit, modifier = Modifier.fillMaxWidth())
             }
             Spacer(Modifier.height(28.dp))
         }
