@@ -278,12 +278,13 @@ fun SearchingScreen(
                 )
             }
             Spacer(Modifier.height(18.dp))
-            TKPrimaryButton("Jadwal ulang", onClick = { showReschedule = true }, enabled = order != null)
+            TKPrimaryButton("Jadwal ulang", onClick = { showReschedule = true }, modifier = Modifier.fillMaxWidth(), enabled = order != null)
             Spacer(Modifier.height(10.dp))
             if (order != null) {
                 TKButton(
                     "Batalkan pesanan",
                     onClick = { viewModel.cancelOrder(orderId, onFound) },
+                    modifier = Modifier.fillMaxWidth(),
                     variant = TKButtonVariant.Outlined
                 )
                 Spacer(Modifier.height(10.dp))

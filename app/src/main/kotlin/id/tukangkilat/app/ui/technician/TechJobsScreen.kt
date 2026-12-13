@@ -279,7 +279,7 @@ private fun OfferCard(
                     .padding(horizontal = 10.dp, vertical = 5.dp)
             ) {
                 Text(
-                    "%02d:%02d".format(mm, ss),
+                    if (seconds <= 0) "Kedaluwarsa" else "%02d:%02d".format(mm, ss),
                     color = if (seconds <= 15) TKColor.TextOnRed else TKColor.TextOnCream,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 15.sp
@@ -303,6 +303,7 @@ private fun OfferCard(
             ) { Text("Tolak", fontWeight = FontWeight.Bold) }
             Button(
                 onClick = onAccept,
+                enabled = seconds > 0,
                 modifier = Modifier.weight(1.5f).heightIn(min = TKSpacing.MinTouch),
                 shape = TKShape.Media,
                 colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange, contentColor = TKColor.OnAccent)

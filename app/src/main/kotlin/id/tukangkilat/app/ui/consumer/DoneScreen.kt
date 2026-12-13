@@ -197,7 +197,7 @@ fun DoneScreen(
                         Spacer(Modifier.height(TKSpacing.Sm))
                     }
 
-                    TKPrimaryButton("Konfirmasi hasil pekerjaan", onClick = onConfirm)
+                    TKPrimaryButton("Konfirmasi hasil pekerjaan", onClick = onConfirm, modifier = Modifier.fillMaxWidth())
                     Spacer(Modifier.height(24.dp))
                 }
             }
