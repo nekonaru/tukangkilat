@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.*
@@ -358,6 +359,35 @@ fun DirectChatScreen(
                     Modifier.fillMaxSize().weight(1f).padding(horizontal = TKSpacing.Sm),
                     verticalArrangement = Arrangement.spacedBy(TKSpacing.Xs)
                 ) {
+                    if (state.messages.isEmpty() && state.search.isBlank()) {
+                        item {
+                            Column(
+                                Modifier.fillMaxWidth().padding(vertical = TKSpacing.Xl),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Icon(
+                                    Icons.Filled.Chat,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(48.dp)
+                                )
+                                Spacer(Modifier.height(TKSpacing.Sm))
+                                Text(
+                                    "Belum ada pesan",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                )
+                                Spacer(Modifier.height(TKSpacing.Xxs))
+                                Text(
+                                    if (technicianSide) "Sapa konsumen dengan pesan pertama."
+                                    else "Sapa teknisi dengan pesan pertama.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                )
+                            }
+                        }
+                    }
                     items(state.messages.filter {
                         it.pinned && (state.search.isBlank() || it.body.contains(state.search, true))
                     }, key = { "pin${it.id}" }) { message ->

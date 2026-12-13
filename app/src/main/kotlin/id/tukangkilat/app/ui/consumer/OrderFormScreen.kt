@@ -628,6 +628,19 @@ fun OrderFormScreen(
                 Text(it, color = TKColor.Red, fontSize = 13.sp, fontWeight = FontWeight.Medium)
             }
             Spacer(Modifier.height(14.dp))
+            if (!state.canSubmit && !state.isSubmitting && state.blockingOrder == null) {
+                val hint = when {
+                    state.selectedServiceId == null -> "Pilih layanan dulu untuk melanjutkan."
+                    state.description.isBlank() -> "Ceritakan masalahnya dulu untuk melanjutkan."
+                    state.customTime == null -> "Pilih jam kunjungan dulu untuk melanjutkan."
+                    state.selectedAddressId == null -> "Pilih alamat kunjungan dulu untuk melanjutkan."
+                    else -> null
+                }
+                hint?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(TKSpacing.Xs))
+                }
+            }
             if (state.isSubmitting) {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = TKColor.AccentText)
