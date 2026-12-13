@@ -116,14 +116,14 @@ fun QualityScreen(onBack: () -> Unit, viewModel: QualityViewModel = hiltViewMode
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = { TKTopAppBar("Kualitas Platform", onBack = onBack, showBell = false) }
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+        Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = TKSpacing.Sm).verticalScroll(rememberScrollState())) {
             SectionLabel("Diagnostik")
             state.diagnostics.forEach { (key, value) -> Text("$key: $value", style = MaterialTheme.typography.bodySmall) }
             SectionLabel("Sinkronisasi offline")
             TKOutlinedField(state.entity, { viewModel.field("entity", it) }, label = "Entity")
             TKOutlinedField(state.payload, { viewModel.field("payload", it) }, label = "Payload")
-            TKButton("Antrikan operasi", viewModel::queue)
-            TKButton("Proses sinkronisasi", viewModel::process, variant = TKButtonVariant.Tonal)
+            TKButton("Antrikan operasi", viewModel::queue, modifier = Modifier.fillMaxWidth())
+            TKButton("Proses sinkronisasi", viewModel::process, modifier = Modifier.fillMaxWidth(), variant = TKButtonVariant.Tonal)
             state.operations.forEach { op ->
                 Text("${op.entity} · ${op.status} · konflik ${op.conflict}", style = MaterialTheme.typography.bodySmall)
             }
