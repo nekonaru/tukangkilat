@@ -231,14 +231,16 @@ fun ChatScreen(
                 modifier = Modifier
                     .weight(1f)
                     .background(TKColor.Card, TKShape.Button),
-                placeholder = { Text("Tulis pesan...", color = TKColor.CreamText) },
+                placeholder = { Text("Tulis pesan...", color = TKColor.TextSecondary) },
                 shape = TKShape.Button,
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = TKColor.Orange,
                     unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
-                    focusedTextColor = TKColor.Ink,
-                    unfocusedTextColor = TKColor.Ink,
+                    focusedTextColor = TKColor.TextPrimary,
+                    unfocusedTextColor = TKColor.TextPrimary,
+                    focusedContainerColor = TKColor.Card,
+                    unfocusedContainerColor = TKColor.Card,
                     cursorColor = TKColor.Orange
                 )
             )
