@@ -213,6 +213,14 @@ fun ControlScreen(onBack: () -> Unit, viewModel: ControlViewModel = hiltViewMode
                 state.isLoading -> SkeletonCard()
                 state.error != null -> ErrorView(message = state.error ?: "Ada kendala sebentar", onRetry = viewModel::refresh)
                 state.tab == 0 -> LazyColumn(Modifier.fillMaxSize().padding(horizontal = TKSpacing.Sm)) {
+                    if (state.disputes.isEmpty()) {
+                        item {
+                            EmptyView(
+                                title = "Tidak ada sengketa",
+                                subtitle = "Sengketa pembayaran akan muncul di sini."
+                            )
+                        }
+                    }
                     items(state.disputes, key = { it.id }) { dispute ->
                         Column(Modifier.padding(vertical = TKSpacing.Xs)) {
                             Text("Sengketa #${dispute.id} · pesanan ${dispute.orderId}")
@@ -225,6 +233,14 @@ fun ControlScreen(onBack: () -> Unit, viewModel: ControlViewModel = hiltViewMode
                     }
                 }
                 state.tab == 1 -> LazyColumn(Modifier.fillMaxSize().padding(horizontal = TKSpacing.Sm)) {
+                    if (state.leaders.isEmpty()) {
+                        item {
+                            EmptyView(
+                                title = "Belum ada peringkat",
+                                subtitle = "Peringkat teknisi akan muncul di sini."
+                            )
+                        }
+                    }
                     items(state.leaders, key = { it.technicianId }) { leader ->
                         Text(
                             "${leader.name} · ${String.format(java.util.Locale.ROOT, "%.1f", leader.ratingAvg)} · ${leader.jobsCount} job · terima ${leader.acceptRate}%",
@@ -233,6 +249,14 @@ fun ControlScreen(onBack: () -> Unit, viewModel: ControlViewModel = hiltViewMode
                     }
                 }
                 state.tab == 2 -> LazyColumn(Modifier.fillMaxSize().padding(horizontal = TKSpacing.Sm)) {
+                    if (state.audit.isEmpty()) {
+                        item {
+                            EmptyView(
+                                title = "Belum ada audit",
+                                subtitle = "Jejak audit aktivitas admin akan muncul di sini."
+                            )
+                        }
+                    }
                     items(state.audit, key = { it.id }) { log ->
                         Text("${log.action} · ${log.target}", modifier = Modifier.padding(vertical = TKSpacing.Xs))
                     }
@@ -242,12 +266,28 @@ fun ControlScreen(onBack: () -> Unit, viewModel: ControlViewModel = hiltViewMode
                     TKOutlinedField(state.body, { viewModel.onField("body", it) }, label = "Isi pengumuman")
                     TKButton("Kirim ke semua pengguna", viewModel::announce)
                     LazyColumn(Modifier.fillMaxSize()) {
+                        if (state.announcements.isEmpty()) {
+                            item {
+                                EmptyView(
+                                    title = "Belum ada siaran",
+                                    subtitle = "Pengumuman yang dibuat akan muncul di sini."
+                                )
+                            }
+                        }
                         items(state.announcements, key = { it.id }) { item ->
                             Text("${item.title}: ${item.body}", modifier = Modifier.padding(vertical = TKSpacing.Xs))
                         }
                     }
                 }
                 state.tab == 4 -> LazyColumn(Modifier.fillMaxSize().padding(horizontal = TKSpacing.Sm)) {
+                    if (state.configs.isEmpty()) {
+                        item {
+                            EmptyView(
+                                title = "Belum ada konfigurasi",
+                                subtitle = "Konfigurasi platform akan muncul di sini."
+                            )
+                        }
+                    }
                     items(state.configs, key = { it.key }) { config ->
                         var value by remember(config.key) { mutableStateOf(config.value) }
                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -258,6 +298,14 @@ fun ControlScreen(onBack: () -> Unit, viewModel: ControlViewModel = hiltViewMode
                     }
                 }
                 state.tab == 5 -> LazyColumn(Modifier.fillMaxSize().padding(horizontal = TKSpacing.Sm)) {
+                    if (state.messageReports.isEmpty()) {
+                        item {
+                            EmptyView(
+                                title = "Tidak ada laporan pesan",
+                                subtitle = "Laporan pesan dari pengguna akan muncul di sini."
+                            )
+                        }
+                    }
                     items(state.messageReports, key = { it.id }) { report ->
                         Column(Modifier.padding(vertical = TKSpacing.Xs)) {
                             Text("Laporan #${report.id} · ${report.reporterName} · ${report.status}")
@@ -282,6 +330,14 @@ fun ControlScreen(onBack: () -> Unit, viewModel: ControlViewModel = hiltViewMode
                     TKButton("Terbitkan voucher", viewModel::issueVoucher, variant = TKButtonVariant.Tonal)
                 }
                 else -> LazyColumn(Modifier.fillMaxSize().padding(horizontal = TKSpacing.Sm)) {
+                    if (state.documents.isEmpty()) {
+                        item {
+                            EmptyView(
+                                title = "Belum ada dokumen",
+                                subtitle = "Dokumen platform akan muncul di sini."
+                            )
+                        }
+                    }
                     items(state.documents, key = { it.id }) { doc ->
                         Column(Modifier.padding(vertical = TKSpacing.Xs)) {
                             Text("Dokumen #${doc.id} · teknisi ${doc.docType}")
