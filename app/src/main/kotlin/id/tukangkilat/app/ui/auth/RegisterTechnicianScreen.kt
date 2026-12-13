@@ -5,6 +5,7 @@ import id.tukangkilat.app.ui.theme.TKSpacing
 
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import coil.compose.AsyncImage
 import androidx.compose.foundation.layout.*
