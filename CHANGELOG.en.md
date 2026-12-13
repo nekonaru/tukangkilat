@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.6] - 2026-12-14
+
+### Changed
+
+- **Marketplace and quality are reachable.** The account menu gained Pasar and Kualitas platform rows, and the admin panel gained a Pusat kendali card, so those screens are no longer orphaned behind unused callbacks.
+- **Empty states for list tabs.** Trust center, control center, marketplace and commerce list tabs now show a proper empty view with guidance instead of blank bodies.
+- **Formatted amounts everywhere.** Admin, consumer and technician screens now show rupiah with thousand separators instead of raw numbers, quality rows read in seconds and plain status words, and the quality content uses the standard screen margin.
+- **Shared admin order filters.** The admin orders filter chips now use the shared choice chips with standard spacing.
+
 ## [8.25.5] - 2026-12-13
 
 ### Fixed

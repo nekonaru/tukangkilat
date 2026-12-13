@@ -4,6 +4,15 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.6] - 2026-12-14
+
+### Diubah
+
+- **Pasar dan kualitas kini terjangkau.** Menu akun mendapat baris Pasar dan Kualitas platform, dan panel admin mendapat kartu Pusat kendali, sehingga layar-layar itu tidak lagi yatim di balik callback yang tak terpakai.
+- **Empty-state untuk tab daftar.** Tab daftar pusat kepercayaan, pusat kendali, pasar, dan commerce kini menampilkan empty-state yang proper beserta panduan alih-alih badan kosong.
+- **Nominal terformat di semua layar.** Layar admin, konsumen, dan teknisi kini menampilkan rupiah dengan pemisah ribuan menggantikan angka mentah, baris kualitas terbaca dalam detik dan kata status biasa, dan konten kualitas memakai margin layar standar.
+- **Filter pesanan admin bersama.** Chip filter pesanan admin kini memakai choice chip bersama dengan jarak standar.
+
 ## [8.25.5] - 2026-12-13
 
 ### Diperbaiki
