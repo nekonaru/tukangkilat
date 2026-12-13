@@ -4,6 +4,16 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.5] - 2026-12-13
+
+### Diperbaiki
+
+- **Tawaran kedaluwarsa kini jelas mati.** Kartu tawaran yang masa penerimaannya habis kini menampilkan badge "Kedaluwarsa" dan menonaktifkan tombol terima, menggantikan countdown merah 00:00 dengan tombol yang masih bisa diketuk.
+
+### Diubah
+
+- **Aksi penutup selebar layar.** Layar pencarian, selesai, dan penilaian kini memakai tombol utama dan sekunder selebar konten seperti bagian aplikasi lainnya.
+
 ## [8.25.4] - 2026-12-13
 
 ### Diubah
