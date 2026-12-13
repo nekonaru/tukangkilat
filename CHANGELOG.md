@@ -4,6 +4,12 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.7] - 2026-12-14
+
+### Diperbaiki
+
+- **Teks composer chat terlihat lagi.** Composer chat pesanan memakai warna latar sebagai warna teks, sehingga teks ketikan praktis tak terlihat di kedua tema. Kini memakai token teks utama di permukaan kartu, dan field pencarian direct chat memakai komponen field bersama.
+
 ## [8.25.6] - 2026-12-14
 
 ### Diubah
