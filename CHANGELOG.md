@@ -4,6 +4,16 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.3] - 2026-12-13
+
+### Diperbaiki
+
+- **Crash cold-start sesi kedaluwarsa.** Meluncurkan ulang aplikasi setelah token akses kedaluwarsa menyebabkan crash 401 tak tertangani alih-alih kembali ke layar login. Pemuatan refresh layar kini berjalan sekuensial dengan penanganan pembatalan yang benar, dan 401 membersihkan sesi secara bersih.
+
+### Diubah
+
+- **Penyempurnaan empty-state dan penjaga.** Tab langganan menampilkan empty-state yang proper, aksi massal notifikasi nonaktif saat daftar kosong, dan pemblokiran jadwal tetap nonaktif sampai tanggal dan slot diisi.
+
 ## [8.25.2] - 2026-12-13
 
 ### Diubah

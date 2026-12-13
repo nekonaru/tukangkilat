@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.3] - 2026-12-13
+
+### Fixed
+
+- **Expired-session cold-start crash.** Relaunching the app after the access token expired crashed with an uncaught 401 instead of returning to the login screen. Screen refresh loads now run sequentially with proper cancellation handling, and a 401 clears the session cleanly.
+
+### Changed
+
+- **Empty-state and guard polish.** The subscriptions tab shows a proper empty view, notification bulk actions disable while the list is empty, and schedule blocking stays disabled until date and slot are filled.
+
 ## [8.25.2] - 2026-12-13
 
 ### Changed
