@@ -6,7 +6,7 @@ gradle = "8.13"
 # Backend / shared
 ktor = "3.6.1"
 ktor-cio = "3.6.1"
-exposed = "0.60.0"
+exposed = "1.6.1"
 flyway = "13.12.2"
 postgresql = "42.7.14"
 h2 = "2.5.252"
