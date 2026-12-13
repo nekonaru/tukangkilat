@@ -157,7 +157,7 @@ fun AdminMarketScreen(onBack: () -> Unit, viewModel: AdminMarketViewModel = hilt
                         TKCard {
                             Text("Promo aktif ${s.flashSales} · beli bersama ${s.openGroupBuys}", fontWeight = FontWeight.Bold)
                             Text("Penawaran menunggu ${s.pendingBids} · wishlist ${s.activeWishlists}")
-                            Text("Alert terpicu ${s.triggeredAlerts} · saldo buku besar Rp${s.ledgerBalance}")
+                            Text("Alert terpicu ${s.triggeredAlerts} · saldo buku besar ${Format.rupiah(s.ledgerBalance)}")
                         }
                     }
                 }

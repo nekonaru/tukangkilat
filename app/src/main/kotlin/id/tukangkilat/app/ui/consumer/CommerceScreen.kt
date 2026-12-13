@@ -141,7 +141,7 @@ fun CommerceScreen(onBack: () -> Unit, viewModel: CommerceViewModel = hiltViewMo
             )
             when (state.tab) {
                 0 -> Column(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
-                    state.wallet?.let { TKCard { Text("Saldo Rp${it.balance}", fontWeight = FontWeight.Bold) } }
+                    state.wallet?.let { TKCard { Text("Saldo ${Format.rupiah(it.balance)}", fontWeight = FontWeight.Bold) } }
                     state.settings?.let { s ->
                         var auto by remember(s.autoTopupEnabled) { mutableStateOf(s.autoTopupEnabled) }
                         var amount by remember(s.autoTopupAmount) { mutableStateOf(s.autoTopupAmount.toString()) }
@@ -183,7 +183,7 @@ fun CommerceScreen(onBack: () -> Unit, viewModel: CommerceViewModel = hiltViewMo
                 2 -> LazyColumn(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
                     items(state.vouchers, key = { it.id }) { voucher ->
                         TKCard {
-                            Text("${voucher.code} · Rp${voucher.amount}")
+                            Text("${voucher.code} · ${Format.rupiah(voucher.amount)}")
                             Text("Status ${voucher.status}", style = MaterialTheme.typography.bodySmall)
                         }
                     }
@@ -192,7 +192,7 @@ fun CommerceScreen(onBack: () -> Unit, viewModel: CommerceViewModel = hiltViewMo
                     items(state.installments, key = { it.id }) { plan ->
                         TKCard {
                             Text("Pesanan ${plan.orderId} · ${plan.months} bulan")
-                            Text("Rp${plan.monthly}/bulan · sudah ${plan.paidMonths} · ${plan.status}")
+                            Text("${Format.rupiah(plan.monthly)}/bulan · sudah ${plan.paidMonths} · ${plan.status}")
                             if (plan.status == "AKTIF") {
                                 TKButton("Bayar cicilan", { viewModel.payInstallment(plan.id) }, variant = TKButtonVariant.Tonal)
                             }
@@ -202,7 +202,7 @@ fun CommerceScreen(onBack: () -> Unit, viewModel: CommerceViewModel = hiltViewMo
                 4 -> LazyColumn(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
                     items(state.refunds, key = { it.id }) { refund ->
                         TKCard {
-                            Text("Pesanan ${refund.orderId} · Rp${refund.amount}")
+                            Text("Pesanan ${refund.orderId} · ${Format.rupiah(refund.amount)}")
                             Text("${refund.status} · ${refund.reason}")
                             if (refund.note.isNotBlank()) Text(refund.note, style = MaterialTheme.typography.bodySmall)
                         }

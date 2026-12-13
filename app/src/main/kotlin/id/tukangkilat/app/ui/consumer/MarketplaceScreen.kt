@@ -187,7 +187,7 @@ fun MarketplaceScreen(onBack: () -> Unit, viewModel: MarketViewModel = hiltViewM
                     items(state.bundles, key = { it.id }) { bundle ->
                         TKCard {
                             Text(bundle.name, fontWeight = FontWeight.Bold)
-                            Text("Diskon Rp${bundle.discount} · total Rp${bundle.totalPrice}")
+                            Text("Diskon ${Format.rupiah(bundle.discount)} · total ${Format.rupiah(bundle.totalPrice)}")
                         }
                     }
                     items(state.sales, key = { it.id }) { sale ->
@@ -212,10 +212,10 @@ fun MarketplaceScreen(onBack: () -> Unit, viewModel: MarketViewModel = hiltViewM
                     TKButton("Tambah wishlist dan alert", viewModel::addWishlist, variant = TKButtonVariant.Tonal)
                     LazyColumn(Modifier.fillMaxSize()) {
                         items(state.wishlist, key = { it.id }) { item ->
-                            Text("Layanan ${item.serviceId} · target Rp${item.targetPrice} · kini Rp${item.currentPrice}", modifier = Modifier.padding(vertical = 4.dp))
+                            Text("Layanan ${item.serviceId} · target ${Format.rupiah(item.targetPrice)} · kini ${Format.rupiah(item.currentPrice)}", modifier = Modifier.padding(vertical = 4.dp))
                         }
                         items(state.alerts, key = { it.id }) { alert ->
-                            Text("Alert ${alert.serviceId} · Rp${alert.targetPrice} · ${if (alert.triggered) "terpicu" else "aktif"}", modifier = Modifier.padding(vertical = 4.dp))
+                            Text("Alert ${alert.serviceId} · ${Format.rupiah(alert.targetPrice)} · ${if (alert.triggered) "terpicu" else "aktif"}", modifier = Modifier.padding(vertical = 4.dp))
                         }
                     }
                 }
@@ -226,7 +226,7 @@ fun MarketplaceScreen(onBack: () -> Unit, viewModel: MarketViewModel = hiltViewM
                     TKButton("Pakai kode", viewModel::redeemGift, variant = TKButtonVariant.Outlined)
                     LazyColumn(Modifier.fillMaxSize()) {
                         items(state.gifts, key = { it.id }) { gift ->
-                            Text("${gift.code} · Rp${gift.amount} · ${gift.status}", modifier = Modifier.padding(vertical = 4.dp))
+                            Text("${gift.code} · ${Format.rupiah(gift.amount)} · ${gift.status}", modifier = Modifier.padding(vertical = 4.dp))
                         }
                     }
                 }
@@ -245,7 +245,7 @@ fun MarketplaceScreen(onBack: () -> Unit, viewModel: MarketViewModel = hiltViewM
                     LazyColumn(Modifier.fillMaxSize()) {
                         items(state.bids, key = { it.id }) { bid ->
                             TKCard {
-                                Text("Teknisi ${bid.technicianId} · Rp${bid.price}")
+                                Text("Teknisi ${bid.technicianId} · ${Format.rupiah(bid.price)}")
                                 Text(bid.note, style = MaterialTheme.typography.bodySmall)
                                 Row(horizontalArrangement = Arrangement.spacedBy(TKSpacing.Xs)) {
                                     TKButton("Terima", { viewModel.resolveBid(bid.id, true) }, modifier = Modifier.weight(1f))

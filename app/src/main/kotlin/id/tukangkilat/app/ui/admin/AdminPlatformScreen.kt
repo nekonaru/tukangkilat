@@ -184,7 +184,7 @@ fun AdminPlatformScreen(onBack: () -> Unit, viewModel: AdminPlatformViewModel = 
                     state.summary?.let { s ->
                         TKCard {
                             Text("Pengguna ${s.totalUsers} · Pesanan ${s.totalOrders}", fontWeight = FontWeight.Bold)
-                            Text("Pendapatan Rp${s.revenue}")
+                            Text("Pendapatan ${Format.rupiah(s.revenue)}")
                             Text("Sengketa terbuka ${s.openDisputes} · SLA ${s.slaBreaches} · ulasan dilaporkan ${s.flaggedReviews}")
                         }
                     }
@@ -246,7 +246,7 @@ fun AdminPlatformScreen(onBack: () -> Unit, viewModel: AdminPlatformViewModel = 
                 }
                 5 -> LazyColumn(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
                     items(state.policies, key = { it.code }) { policy ->
-                        Text("${policy.code}: ${policy.minutes} menit, kompensasi Rp${policy.compensation}", modifier = Modifier.padding(vertical = 4.dp))
+                        Text("${policy.code}: ${policy.minutes} menit, kompensasi ${Format.rupiah(policy.compensation)}", modifier = Modifier.padding(vertical = 4.dp))
                     }
                     items(state.breaches, key = { it.id }) { breach ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
@@ -259,7 +259,7 @@ fun AdminPlatformScreen(onBack: () -> Unit, viewModel: AdminPlatformViewModel = 
                     TKButton("Buat laporan mingguan", viewModel::generateReport, variant = TKButtonVariant.Tonal)
                     LazyColumn(Modifier.fillMaxSize()) {
                         items(state.weekly, key = { it.id }) { report ->
-                            Text("${report.weekStart}: ${report.orders} pesanan · Rp${report.revenue}", modifier = Modifier.padding(vertical = 4.dp))
+                            Text("${report.weekStart}: ${report.orders} pesanan · ${Format.rupiah(report.revenue)}", modifier = Modifier.padding(vertical = 4.dp))
                         }
                     }
                 }

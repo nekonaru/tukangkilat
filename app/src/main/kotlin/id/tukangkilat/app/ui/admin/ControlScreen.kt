@@ -216,7 +216,7 @@ fun ControlScreen(onBack: () -> Unit, viewModel: ControlViewModel = hiltViewMode
                     items(state.disputes, key = { it.id }) { dispute ->
                         Column(Modifier.padding(vertical = TKSpacing.Xs)) {
                             Text("Sengketa #${dispute.id} · pesanan ${dispute.orderId}")
-                            Text("Keputusan: ${dispute.decision} · Rp${dispute.amount}", style = MaterialTheme.typography.bodySmall)
+                            Text("Keputusan: ${dispute.decision} · ${Format.rupiah(dispute.amount)}", style = MaterialTheme.typography.bodySmall)
                             TKOutlinedField(state.decision, { viewModel.onField("decision", it) }, label = "Keputusan")
                             TKOutlinedField(state.amount, { viewModel.onField("amount", it) }, label = "Nominal refund")
                             TKOutlinedField(state.note, { viewModel.onField("note", it) }, label = "Catatan")
