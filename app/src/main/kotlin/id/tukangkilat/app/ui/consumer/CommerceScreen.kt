@@ -141,7 +141,7 @@ fun CommerceScreen(onBack: () -> Unit, viewModel: CommerceViewModel = hiltViewMo
             )
             when (state.tab) {
                 0 -> Column(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
-                    state.wallet?.let { TKCard { Text("Saldo Rp${it.balance}", fontWeight = FontWeight.Bold) } }
+                    state.wallet?.let { TKCard { Text("Saldo ${Format.rupiah(it.balance)}", fontWeight = FontWeight.Bold) } }
                     state.settings?.let { s ->
                         var auto by remember(s.autoTopupEnabled) { mutableStateOf(s.autoTopupEnabled) }
                         var amount by remember(s.autoTopupAmount) { mutableStateOf(s.autoTopupAmount.toString()) }
@@ -166,6 +166,14 @@ fun CommerceScreen(onBack: () -> Unit, viewModel: CommerceViewModel = hiltViewMo
                 }
                 1 -> LazyColumn(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
                     item { SectionLabel("Tier keanggotaan") }
+                    if (state.tiers.isEmpty()) {
+                        item {
+                            EmptyView(
+                                title = "Belum ada tier",
+                                subtitle = "Tier keanggotaan akan muncul di sini."
+                            )
+                        }
+                    }
                     items(state.tiers, key = { it.code }) { tier ->
                         TKCard {
                             Text("${tier.code} ${if (tier.current) "(aktif)" else ""}", fontWeight = FontWeight.Bold)
@@ -181,18 +189,34 @@ fun CommerceScreen(onBack: () -> Unit, viewModel: CommerceViewModel = hiltViewMo
                     }
                 }
                 2 -> LazyColumn(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
+                    if (state.vouchers.isEmpty()) {
+                        item {
+                            EmptyView(
+                                title = "Belum ada voucher",
+                                subtitle = "Voucher yang kamu miliki akan muncul di sini."
+                            )
+                        }
+                    }
                     items(state.vouchers, key = { it.id }) { voucher ->
                         TKCard {
-                            Text("${voucher.code} · Rp${voucher.amount}")
+                            Text("${voucher.code} · ${Format.rupiah(voucher.amount)}")
                             Text("Status ${voucher.status}", style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
                 3 -> LazyColumn(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
+                    if (state.installments.isEmpty()) {
+                        item {
+                            EmptyView(
+                                title = "Belum ada cicilan",
+                                subtitle = "Cicilan aktif dari pesananmu akan muncul di sini."
+                            )
+                        }
+                    }
                     items(state.installments, key = { it.id }) { plan ->
                         TKCard {
                             Text("Pesanan ${plan.orderId} · ${plan.months} bulan")
-                            Text("Rp${plan.monthly}/bulan · sudah ${plan.paidMonths} · ${plan.status}")
+                            Text("${Format.rupiah(plan.monthly)}/bulan · sudah ${plan.paidMonths} · ${plan.status}")
                             if (plan.status == "AKTIF") {
                                 TKButton("Bayar cicilan", { viewModel.payInstallment(plan.id) }, variant = TKButtonVariant.Tonal)
                             }
@@ -200,9 +224,17 @@ fun CommerceScreen(onBack: () -> Unit, viewModel: CommerceViewModel = hiltViewMo
                     }
                 }
                 4 -> LazyColumn(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
+                    if (state.refunds.isEmpty()) {
+                        item {
+                            EmptyView(
+                                title = "Tidak ada refund",
+                                subtitle = "Riwayat refund pembayaran akan muncul di sini."
+                            )
+                        }
+                    }
                     items(state.refunds, key = { it.id }) { refund ->
                         TKCard {
-                            Text("Pesanan ${refund.orderId} · Rp${refund.amount}")
+                            Text("Pesanan ${refund.orderId} · ${Format.rupiah(refund.amount)}")
                             Text("${refund.status} · ${refund.reason}")
                             if (refund.note.isNotBlank()) Text(refund.note, style = MaterialTheme.typography.bodySmall)
                         }
@@ -218,6 +250,14 @@ fun CommerceScreen(onBack: () -> Unit, viewModel: CommerceViewModel = hiltViewMo
                     TKOutlinedField(state.invoiceOrderId, viewModel::onInvoiceOrder, label = "ID pesanan untuk invoice")
                     TKButton("Lihat invoice", viewModel::showInvoice, variant = TKButtonVariant.Tonal)
                     LazyColumn(Modifier.fillMaxSize()) {
+                        if (state.ledger.isEmpty()) {
+                            item {
+                                EmptyView(
+                                    title = "Belum ada mutasi",
+                                    subtitle = "Mutasi buku besar akan muncul di sini."
+                                )
+                            }
+                        }
                         items(state.ledger, key = { it.id }) { entry ->
                             Text("${entry.code} · ${entry.account} · D${entry.debit} K${entry.credit}", style = MaterialTheme.typography.bodySmall)
                         }

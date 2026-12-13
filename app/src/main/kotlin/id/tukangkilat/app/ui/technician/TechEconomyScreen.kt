@@ -175,7 +175,7 @@ class TechEconomyViewModel @Inject constructor(private val api: ApiService) : Vi
         viewModelScope.launch {
             try {
                 val result = api.forecast(mapOf("period" to "MINGGUAN"))
-                _state.value = _state.value.copy(notice = "Perkiraan Rp${result.expected}")
+                _state.value = _state.value.copy(notice = "Perkiraan ${Format.rupiah(result.expected)}")
             } catch (e: Exception) { _state.value = _state.value.copy(notice = e.cleanApiError()) }
         }
     }
@@ -267,14 +267,14 @@ fun TechEconomyScreen(onBack: () -> Unit, viewModel: TechEconomyViewModel = hilt
                 5 -> Column(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
                     TKOutlinedField(state.amount, { viewModel.field("amount", it) }, label = "Penghasilan kotor")
                     TKButton("Simulasi pajak 10%", viewModel::simulateTax, variant = TKButtonVariant.Tonal)
-                    state.tax?.let { Text("Pajak Rp${it.taxAmount} · bersih Rp${it.net}") }
+                    state.tax?.let { Text("Pajak ${Format.rupiah(it.taxAmount)} · bersih ${Format.rupiah(it.net)}") }
                 }
                 6 -> Column(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
                     TKOutlinedField(state.headline, { viewModel.field("headline", it) }, label = "Judul toko")
                     TKOutlinedField(state.description, { viewModel.field("description", it) }, label = "Deskripsi")
                     TKOutlinedField(state.price, { viewModel.field("price", it) }, label = "Tarif khusus")
                     TKButton("Simpan toko", viewModel::saveStorefront, variant = TKButtonVariant.Tonal)
-                    state.storefront?.let { Text("${it.headline}: ${it.description} · Rp${it.customPrice}") }
+                    state.storefront?.let { Text("${it.headline}: ${it.description} · ${Format.rupiah(it.customPrice)}") }
                 }
                 7 -> Column(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
                     TKButton("Hitung perkiraan pendapatan", viewModel::forecast, variant = TKButtonVariant.Tonal)

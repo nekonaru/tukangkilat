@@ -322,7 +322,7 @@ fun OpsScreen(onBack: () -> Unit, viewModel: OpsViewModel = hiltViewModel()) {
                         TKCard {
                             Text("Level ${stats.level} · progres ${stats.levelProgress}%", fontWeight = FontWeight.Bold)
                             Text("Respons ${stats.responseMinutes} menit · selesai ${stats.completionHours} jam")
-                            Text("Pembatalan ${stats.cancellationRate}% · total Rp${stats.totalEarnings}")
+                            Text("Pembatalan ${stats.cancellationRate}% · total ${Format.rupiah(stats.totalEarnings)}")
                         }
                     }
                 }

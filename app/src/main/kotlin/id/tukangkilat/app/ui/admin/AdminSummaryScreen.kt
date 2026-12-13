@@ -335,6 +335,7 @@ fun AdminSummaryScreen(
                     item { AdminMenuCard(Icons.Filled.Build, "Layanan", "Ubah harga, biaya kunjungan, dan status", onServices) }
                     item { AdminMenuCard(Icons.Filled.LocalActivity, "Kode promo", "Buat, aktifkan, dan nonaktifkan kode promo", onPromo) }
                     item { AdminMenuCard(Icons.Filled.Notifications, "Notifikasi", "Riwayat perubahan pesanan dan tawaran", onNotifications) }
+                    item { AdminMenuCard(Icons.Filled.AdminPanelSettings, "Pusat kendali", "Sengketa, audit, siaran, konfigurasi, dan ekspor", onControl) }
                     item { SectionLabel("Data") }
                     item {
                         AdminMenuCard(

@@ -281,6 +281,20 @@ fun AccountScreen(
                                 subtitle = "Keamanan dan perlindungan",
                                 onClick = onTrust
                             )
+                            TKRowDivider()
+                            TKListRow(
+                                "Pasar",
+                                icon = Icons.Filled.Storefront,
+                                subtitle = "Promo, beli bersama, wishlist, dan lelang",
+                                onClick = onMarket
+                            )
+                            TKRowDivider()
+                            TKListRow(
+                                "Kualitas platform",
+                                icon = Icons.Filled.VerifiedUser,
+                                subtitle = "Diagnostik, sinkronisasi offline, dan widget",
+                                onClick = onQuality
+                            )
                         }
                         TKGroupedSection("Akun") {
                             TKListRow(

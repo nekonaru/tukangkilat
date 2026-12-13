@@ -184,10 +184,18 @@ fun MarketplaceScreen(onBack: () -> Unit, viewModel: MarketViewModel = hiltViewM
             )
             when (state.tab) {
                 0 -> LazyColumn(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
+                    if (state.bundles.isEmpty() && state.sales.isEmpty()) {
+                        item {
+                            EmptyView(
+                                title = "Belum ada promo",
+                                subtitle = "Promo dan flash sale akan muncul di sini."
+                            )
+                        }
+                    }
                     items(state.bundles, key = { it.id }) { bundle ->
                         TKCard {
                             Text(bundle.name, fontWeight = FontWeight.Bold)
-                            Text("Diskon Rp${bundle.discount} · total Rp${bundle.totalPrice}")
+                            Text("Diskon ${Format.rupiah(bundle.discount)} · total ${Format.rupiah(bundle.totalPrice)}")
                         }
                     }
                     items(state.sales, key = { it.id }) { sale ->
@@ -198,6 +206,14 @@ fun MarketplaceScreen(onBack: () -> Unit, viewModel: MarketViewModel = hiltViewM
                     }
                 }
                 1 -> LazyColumn(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
+                    if (state.groups.isEmpty()) {
+                        item {
+                            EmptyView(
+                                title = "Belum ada pembelian bersama",
+                                subtitle = "Grup beli bersama akan muncul di sini."
+                            )
+                        }
+                    }
                     items(state.groups, key = { it.id }) { group ->
                         TKCard {
                             Text("${group.areaName} · ${group.joinedCount}/${group.targetCount}", fontWeight = FontWeight.Bold)
@@ -211,11 +227,19 @@ fun MarketplaceScreen(onBack: () -> Unit, viewModel: MarketViewModel = hiltViewM
                     TKOutlinedField(state.targetPrice, { viewModel.field("targetPrice", it) }, label = "Harga target")
                     TKButton("Tambah wishlist dan alert", viewModel::addWishlist, variant = TKButtonVariant.Tonal)
                     LazyColumn(Modifier.fillMaxSize()) {
+                        if (state.wishlist.isEmpty() && state.alerts.isEmpty()) {
+                            item {
+                                EmptyView(
+                                    title = "Wishlist kosong",
+                                    subtitle = "Tambahkan layanan favorit dengan target harga."
+                                )
+                            }
+                        }
                         items(state.wishlist, key = { it.id }) { item ->
-                            Text("Layanan ${item.serviceId} · target Rp${item.targetPrice} · kini Rp${item.currentPrice}", modifier = Modifier.padding(vertical = 4.dp))
+                            Text("Layanan ${item.serviceId} · target ${Format.rupiah(item.targetPrice)} · kini ${Format.rupiah(item.currentPrice)}", modifier = Modifier.padding(vertical = 4.dp))
                         }
                         items(state.alerts, key = { it.id }) { alert ->
-                            Text("Alert ${alert.serviceId} · Rp${alert.targetPrice} · ${if (alert.triggered) "terpicu" else "aktif"}", modifier = Modifier.padding(vertical = 4.dp))
+                            Text("Alert ${alert.serviceId} · ${Format.rupiah(alert.targetPrice)} · ${if (alert.triggered) "terpicu" else "aktif"}", modifier = Modifier.padding(vertical = 4.dp))
                         }
                     }
                 }
@@ -225,12 +249,28 @@ fun MarketplaceScreen(onBack: () -> Unit, viewModel: MarketViewModel = hiltViewM
                     TKOutlinedField(state.giftCode, { viewModel.field("giftCode", it) }, label = "Kode hadiah")
                     TKButton("Pakai kode", viewModel::redeemGift, variant = TKButtonVariant.Outlined)
                     LazyColumn(Modifier.fillMaxSize()) {
+                        if (state.gifts.isEmpty()) {
+                            item {
+                                EmptyView(
+                                    title = "Belum ada kartu hadiah",
+                                    subtitle = "Kartu hadiah yang kamu buat akan muncul di sini."
+                                )
+                            }
+                        }
                         items(state.gifts, key = { it.id }) { gift ->
-                            Text("${gift.code} · Rp${gift.amount} · ${gift.status}", modifier = Modifier.padding(vertical = 4.dp))
+                            Text("${gift.code} · ${Format.rupiah(gift.amount)} · ${gift.status}", modifier = Modifier.padding(vertical = 4.dp))
                         }
                     }
                 }
                 4 -> LazyColumn(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
+                    if (state.pointItems.isEmpty()) {
+                        item {
+                            EmptyView(
+                                title = "Belum ada item poin",
+                                subtitle = "Item yang bisa ditukar dengan poin akan muncul di sini."
+                            )
+                        }
+                    }
                     items(state.pointItems, key = { it.code }) { item ->
                         TKCard {
                             Text("${item.name} · ${item.points} poin", fontWeight = FontWeight.Bold)
@@ -243,9 +283,17 @@ fun MarketplaceScreen(onBack: () -> Unit, viewModel: MarketViewModel = hiltViewM
                     TKOutlinedField(state.bidOrderId, { viewModel.field("bidOrderId", it) }, label = "ID pesanan")
                     TKButton("Muat penawaran", viewModel::loadBids)
                     LazyColumn(Modifier.fillMaxSize()) {
+                        if (state.bids.isEmpty()) {
+                            item {
+                                EmptyView(
+                                    title = "Belum ada lelang",
+                                    subtitle = "Penawaran lelang untuk pesananmu akan muncul di sini."
+                                )
+                            }
+                        }
                         items(state.bids, key = { it.id }) { bid ->
                             TKCard {
-                                Text("Teknisi ${bid.technicianId} · Rp${bid.price}")
+                                Text("Teknisi ${bid.technicianId} · ${Format.rupiah(bid.price)}")
                                 Text(bid.note, style = MaterialTheme.typography.bodySmall)
                                 Row(horizontalArrangement = Arrangement.spacedBy(TKSpacing.Xs)) {
                                     TKButton("Terima", { viewModel.resolveBid(bid.id, true) }, modifier = Modifier.weight(1f))

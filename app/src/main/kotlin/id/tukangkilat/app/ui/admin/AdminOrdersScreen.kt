@@ -27,6 +27,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.tukangkilat.app.data.repository.AdminRepository
 import id.tukangkilat.app.ui.components.StatusChip
+import id.tukangkilat.app.ui.components.ChoiceFilterChip
 import id.tukangkilat.app.ui.components.*
 import id.tukangkilat.app.ui.theme.TKColor
 import id.tukangkilat.app.ui.util.cleanApiError
@@ -142,22 +143,15 @@ fun AdminOrdersScreen(
             ScreenHeader("Semua pesanan", onBack = onBack)
             // filter chips
             androidx.compose.foundation.lazy.LazyRow(
-                modifier = Modifier.padding(horizontal = 14.dp),
-                contentPadding = PaddingValues(vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = Modifier.padding(horizontal = TKSpacing.Sm),
+                contentPadding = PaddingValues(vertical = TKSpacing.Xs),
+                horizontalArrangement = Arrangement.spacedBy(TKSpacing.Xs)
             ) {
                 items(FILTERS) { (value, label) ->
-                    val selected = state.filter == value
-                    Text(
-                        label,
-                        color = if (selected) TKColor.TextOnAccent else TKColor.Mist,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier
-                            .clip(TKShape.Card)
-                            .background(if (selected) TKColor.Orange else TKColor.InkSoft)
-                            .clickable { viewModel.setFilter(value) }
-                            .padding(horizontal = 14.dp, vertical = 8.dp)
+                    ChoiceFilterChip(
+                        label = label,
+                        selected = state.filter == value,
+                        onClick = { viewModel.setFilter(value) }
                     )
                 }
             }
