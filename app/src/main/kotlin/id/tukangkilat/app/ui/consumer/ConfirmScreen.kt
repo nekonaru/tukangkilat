@@ -202,6 +202,7 @@ fun ConfirmScreen(
                     TKPrimaryButton(
                         "Sudah beres, cairkan ke teknisi",
                         onClick = { viewModel.confirm(orderId, onDone) },
+                        modifier = Modifier.fillMaxWidth(),
                         enabled = state.signatureSaved && !state.isSubmitting
                     )
                     }

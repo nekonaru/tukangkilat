@@ -273,7 +273,7 @@ fun OrderStatusScreen(
                                 Spacer(Modifier.height(18.dp))
                                 Text("Pekerjaan selesai!", color = TKColor.White, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
                                 Spacer(Modifier.height(10.dp))
-                                TKPrimaryButton("Lihat bukti pekerjaan", onClick = onWorkDone)
+                                TKPrimaryButton("Lihat bukti pekerjaan", onClick = onWorkDone, modifier = Modifier.fillMaxWidth())
                                 return@Column
                             }
                             OrderStatus.DILAPORKAN -> {

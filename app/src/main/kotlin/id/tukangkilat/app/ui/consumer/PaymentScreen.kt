@@ -447,7 +447,7 @@ private fun PaymentSelectContent(
                         CircularProgressIndicator(color = TKColor.AccentText)
                     }
                 } else {
-                    TKPrimaryButton("Bayar sekarang", onClick = onPay)
+                    TKPrimaryButton("Bayar sekarang", onClick = onPay, modifier = Modifier.fillMaxWidth())
                 }
                 Spacer(Modifier.height(10.dp))
                 TextButton(onClick = onCancel) {
@@ -645,6 +645,7 @@ private fun PaymentPendingContent(
             TKPrimaryButton(
                 if (isConfirming) "Memproses konfirmasi..." else "Saya sudah transfer, konfirmasi demo",
                 onClick = onConfirm,
+                modifier = Modifier.fillMaxWidth(),
                 enabled = !isConfirming
             )
             Spacer(Modifier.height(10.dp))
@@ -720,7 +721,7 @@ private fun PaymentFailedContent(
                 )
             }
             Spacer(Modifier.height(22.dp))
-            TKPrimaryButton("Coba lagi", onClick = onTryAgain)
+            TKPrimaryButton("Coba lagi", onClick = onTryAgain, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(12.dp))
             TKSecondaryButton("Ganti metode pembayaran", onClick = onChangeMethod)
             Spacer(Modifier.height(24.dp))

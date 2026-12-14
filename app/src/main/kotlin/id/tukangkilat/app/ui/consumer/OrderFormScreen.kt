@@ -649,6 +649,7 @@ fun OrderFormScreen(
                 TKPrimaryButton(
                     "Lanjut ke pembayaran",
                     onClick = { viewModel.submit(onDone) },
+                    modifier = Modifier.fillMaxWidth(),
                     enabled = state.canSubmit && state.blockingOrder == null
                 )
             }

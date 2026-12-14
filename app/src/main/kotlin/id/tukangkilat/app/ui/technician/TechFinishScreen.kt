@@ -300,7 +300,7 @@ fun TechFinishScreen(
                             CircularProgressIndicator(color = TKColor.AccentText)
                         }
                     } else {
-                        TKPrimaryButton("Selesaikan pekerjaan", onClick = { viewModel.submit(orderId, onDone) }, enabled = state.canSubmit)
+                        TKPrimaryButton("Selesaikan pekerjaan", onClick = { viewModel.submit(orderId, onDone) }, modifier = Modifier.fillMaxWidth(), enabled = state.canSubmit)
                     }
                     Spacer(Modifier.height(24.dp))
                 }
