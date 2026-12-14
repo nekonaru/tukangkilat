@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
@@ -245,7 +246,7 @@ private fun RatingForm(
                     IconButton(onClick = { onStars(i) }) {
                         Icon(
                             if (i <= state.stars) Icons.Filled.Star else Icons.Filled.StarBorder,
-                            null,
+                            "$i bintang",
                             tint = TKColor.TextAccent,
                             modifier = Modifier.size(44.dp)
                         )
@@ -328,7 +329,7 @@ private fun RatingForm(
             if (state.isSubmitting) {
                 CircularProgressIndicator(color = TKColor.AccentText)
             } else {
-                TKPrimaryButton("Kirim penilaian", onClick = onSubmit)
+                TKPrimaryButton("Kirim penilaian", onClick = onSubmit, modifier = Modifier.fillMaxWidth())
             }
             state.error?.let {
                 Spacer(Modifier.height(10.dp))
@@ -435,7 +436,7 @@ internal fun ReceiptContent(order: OrderDto, onBack: () -> Unit, isFavorite: Boo
                 border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.InkLine),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.TextPrimary)
             ) {
-                Icon(Icons.Filled.Send, "Kirim", modifier = Modifier.size(20.dp))
+                Icon(Icons.Filled.Refresh, null, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(10.dp))
                 Text("Pesan lagi layanan ini", fontWeight = FontWeight.SemiBold)
             }
