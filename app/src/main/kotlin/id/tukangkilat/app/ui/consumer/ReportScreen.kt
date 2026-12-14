@@ -327,7 +327,7 @@ fun ReportScreen(
                     CircularProgressIndicator(color = TKColor.AccentText)
                 }
             } else {
-                TKPrimaryButton("Minta kunjungan ulang", onClick = { viewModel.submit(orderId, onDone) })
+                TKPrimaryButton("Minta kunjungan ulang", onClick = { viewModel.submit(orderId, onDone) }, modifier = Modifier.fillMaxWidth())
             }
             Spacer(Modifier.height(24.dp))
         }
