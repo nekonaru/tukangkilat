@@ -217,7 +217,16 @@ fun TechHomeScreen(
 
     val locationPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { granted -> if (granted) viewModel.sendLocationNow(context) }
+    ) { granted ->
+        if (granted) {
+            viewModel.setOnline(true)
+            viewModel.sendLocationNow(context)
+        } else {
+            // Surface the permission-required snackbar; stay offline so the
+            // periodic location loop does not spam it every 15 seconds.
+            viewModel.sendLocationNow(context)
+        }
+    }
 
     LaunchedEffect(state.snackbar) {
         state.snackbar?.let { snackbarHostState.showSnackbar(it); viewModel.clearSnackbar() }
@@ -296,8 +305,9 @@ fun TechHomeScreen(
                                         viewModel.setOnline(true)
                                         viewModel.sendLocationNow(context)
                                     } else {
+                                        // Stay offline until permission is granted (see callback above);
+                                        // going online without a location means no offers ever arrive.
                                         locationPermission.launch(Manifest.permission.ACCESS_FINE_LOCATION)
-                                        viewModel.setOnline(true)
                                     }
                                 } else {
                                     viewModel.setOnline(false)
