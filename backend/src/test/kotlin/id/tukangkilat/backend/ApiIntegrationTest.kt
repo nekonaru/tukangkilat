@@ -1408,15 +1408,16 @@ class ApiIntegrationTest {
             .let { json.decodeFromString<List<ReviewDetailDto>>(it) }
         assertTrue(details.any { it.orderId == orderId && it.helpfulCount == 1 && it.reply == "Terima kasih" })
 
+        val longSig = "data:image/png;base64," + "A".repeat(5000)
         val signature = client.post("/orders/$orderId/signature") {
             bearer(consumer)
             contentType(ContentType.Application.Json)
-            setBody("{\"role\":\"KONSUMEN\",\"dataUrl\":\"data:image/png;base64,AAAA\"}")
+            setBody("{\"role\":\"KONSUMEN\",\"dataUrl\":\"$longSig\"}")
         }
-        assertEquals(HttpStatusCode.OK, signature.status)
+        assertEquals(HttpStatusCode.OK, signature.status, signature.bodyAsText())
         val signatures = client.okGet("/orders/$orderId/signatures", consumer).bodyAsText()
             .let { json.decodeFromString<List<SignatureDto>>(it) }
-        assertTrue(signatures.any { it.role == "KONSUMEN" })
+        assertTrue(signatures.any { it.role == "KONSUMEN" && it.dataUrl == longSig })
 
         val steps = client.okGet("/orders/$orderId/checklist", technician).bodyAsText()
             .let { json.decodeFromString<List<ChecklistItemDto>>(it) }
