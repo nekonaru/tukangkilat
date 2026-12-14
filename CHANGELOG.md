@@ -4,6 +4,12 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.10] - 2026-12-15
+
+### Peningkatan
+
+- **Aksi utama selebar layar.** Tombol utama formulir dan pembayaran (lanjut pesanan, bayar, konfirmasi demo, selesai pekerjaan teknisi, kirim laporan, konfirmasi pencairan, lihat bukti) kini membentang selebar layar, bukan lagi selebar teksnya. Sapuan tema gelap pada layar utama tidak menemukan glitch.
+
 ## [8.25.9] - 2026-12-15
 
 ### Diperbaiki

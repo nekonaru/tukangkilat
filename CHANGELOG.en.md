@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.10] - 2026-12-15
+
+### Improvements
+
+- **Primary actions span the screen.** Main form and payment buttons (order continue, pay, demo confirm, technician finish, report reschedule, consumer payout confirm, view proof) now stretch full width instead of wrapping around their labels. A dark theme sweep of the main screens found no glitches.
+
 ## [8.25.9] - 2026-12-15
 
 ### Fixed
