@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.8] - 2026-12-14
+
+### Fixed
+
+- **Technician online switch waits for permission.** Going online used to activate the technician before location permission was granted, leaving them online with no location and no incoming offers (plus a repeating permission snackbar). The technician now goes online only when permission is granted, and stays offline with an explanation when it is denied.
+
 ## [8.25.7] - 2026-12-14
 
 ### Fixed
