@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.9] - 2026-12-15
+
+### Fixed
+
+- **Consumer signature confirmation works.** Saving a signature always failed because the storage column was far smaller than a real signature image. Signature data is stored as text now, with a migration for existing installs, and the exported signature image matches what was drawn. The in-app backend migration list is updated to match.
+
+### Improvements
+
+- **Finish flow polish.** The signature pad has a bordered canvas and one-line actions, the rating submit button spans the screen with labeled star buttons, and the receipt reorder action uses a refresh icon instead of the share icon.
+
 ## [8.25.8] - 2026-12-14
 
 ### Fixed

@@ -4,6 +4,16 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.9] - 2026-12-15
+
+### Diperbaiki
+
+- **Konfirmasi tanda tangan konsumen berfungsi.** Menyimpan tanda tangan selalu gagal karena kolom penyimpanan jauh lebih kecil daripada gambar tanda tangan asli. Data tanda tangan kini disimpan sebagai teks, dengan migrasi untuk instalasi lama, dan gambar tanda tangan hasil ekspor sesuai dengan yang digambar. Daftar migrasi backend dalam aplikasi diperbarui mengikuti.
+
+### Peningkatan
+
+- **Polish alur penyelesaian.** Signature pad memakai kanvas berborder dan tombol satu baris, tombol kirim penilaian selebar layar dengan tombol bintang berlabel, dan aksi pesan ulang di struk memakai ikon refresh bukan ikon bagikan.
+
 ## [8.25.8] - 2026-12-14
 
 ### Diperbaiki
