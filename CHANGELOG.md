@@ -4,6 +4,12 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.8] - 2026-12-14
+
+### Diperbaiki
+
+- **Switch online teknisi menunggu izin.** Mengaktifkan online sebelumnya mengaktifkan teknisi sebelum izin lokasi diberikan, sehingga teknisi online tanpa lokasi dan tanpa tawaran masuk (disertai snackbar izin berulang). Teknisi kini online hanya setelah izin diberikan, dan tetap offline dengan penjelasan bila izin ditolak.
+
 ## [8.25.7] - 2026-12-14
 
 ### Diperbaiki
