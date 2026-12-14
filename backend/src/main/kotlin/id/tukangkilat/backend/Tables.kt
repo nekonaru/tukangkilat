@@ -163,7 +163,7 @@ object SignaturesTable : Table("signatures") {
     val orderId = long("order_id").references(OrdersTable.id)
     val signerId = long("signer_id").references(UsersTable.id)
     val role = varchar("role", 16)
-    val dataUrl = varchar("data_url", 512)
+    val dataUrl = text("data_url")
     val createdAt = safeTimestampWithTimeZone("created_at")
     override val primaryKey = PrimaryKey(id)
 }
