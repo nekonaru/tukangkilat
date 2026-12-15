@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.13] - 2026-12-15
+
+### Improvements
+
+- **Screen transitions.** Switching bottom-bar tabs fades through, detail screens slide in with a shared-axis move and reverse on back (predictive back included), and the bottom bar slides in and out instead of popping.
+- **Tactile shared components.** Buttons, cards, list rows, segmented filters, status chips, and tabs animate presses and state changes from one motion token set, with a light haptic tick on primary actions and rating stars. Login and home service cards enter staggered, and every animation collapses when the system reduces motion.
+
 ## [8.25.12] - 2026-12-15
 
 ### Improvements
