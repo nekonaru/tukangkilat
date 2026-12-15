@@ -7,6 +7,12 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -27,6 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -508,6 +515,24 @@ private fun TimelineCard(order: OrderDto) {
     )
     val eventTimes = order.events.associate { it.status to it.createdAt }
     val reached = steps.filter { (status, _) -> status in eventTimes || order.status.ordinal >= status.ordinal }
+    val currentIndex = steps.indexOfFirst { (status, _) -> status !in eventTimes }
+    val dotDuration = rememberMotionDuration(TKMotionDurations.Short)
+    val reduceMotion = rememberReduceMotion()
+    val pulseScale = if (currentIndex >= 0 && !reduceMotion) {
+        val infinite = rememberInfiniteTransition(label = "statusPulse")
+        val pulse by infinite.animateFloat(
+            initialValue = 1f,
+            targetValue = 1.3f,
+            animationSpec = infiniteRepeatable(
+                tween(700, easing = TKMotionEasing.Standard),
+                RepeatMode.Reverse
+            ),
+            label = "pulse"
+        )
+        pulse
+    } else {
+        1f
+    }
 
     Column(
         modifier = Modifier
@@ -519,12 +544,23 @@ private fun TimelineCard(order: OrderDto) {
         steps.forEachIndexed { index, (status, label) ->
             val eventTime = eventTimes[status]
             val isDone = eventTime != null
+            val isCurrent = index == currentIndex
+            val dotColor by animateColorAsState(
+                targetValue = if (isDone) TKColor.TextOnAccent else TKColor.TextOnAccent.copy(alpha = 0.4f),
+                animationSpec = tween(dotDuration, easing = TKMotionEasing.Standard),
+                label = "stepDot"
+            )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
                         .size(14.dp)
+                        .graphicsLayer {
+                            val s = if (isCurrent) pulseScale else 1f
+                            scaleX = s
+                            scaleY = s
+                        }
                         .clip(CircleShape)
-                        .background(if (isDone) TKColor.TextOnAccent else TKColor.TextOnAccent.copy(alpha = 0.4f))
+                        .background(dotColor)
                 )
                 Spacer(Modifier.width(12.dp))
                 Text(

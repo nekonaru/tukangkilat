@@ -10,7 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.contentDescription
@@ -61,7 +61,6 @@ fun TKBarChart(
         val slot = size.width / count
         val barWidth = slot * 0.45f
         val cornerRadius = (barWidth / 2f).coerceAtMost(26f)
-        val corner = CornerRadius(cornerRadius, cornerRadius)
         val chartHeight = size.height - 28f
         drawRect(
             color = baseline,
@@ -76,18 +75,14 @@ fun TKBarChart(
             val rawHeight = (value / max) * chartHeight * eased
             // Zero values still leave a small stub so every slot reads as a bar.
             val height = if (rawHeight > 0f) rawHeight else if (eased > 0.02f) 14f * eased else 0f
-            drawRoundRect(
-                color = track,
-                topLeft = Offset(left, 0f),
-                size = Size(barWidth, chartHeight),
-                cornerRadius = corner
+            drawPath(
+                path = topRoundedBarPath(left, 0f, barWidth, chartHeight, cornerRadius),
+                color = track
             )
             if (height > 0f) {
-                drawRoundRect(
-                    color = if (value >= max) highlight else color,
-                    topLeft = Offset(left, chartHeight - height),
-                    size = Size(barWidth, height),
-                    cornerRadius = corner
+                drawPath(
+                    path = topRoundedBarPath(left, chartHeight - height, barWidth, height, cornerRadius),
+                    color = if (value >= max) highlight else color
                 )
             }
             if (index < labels.size) {
@@ -106,5 +101,19 @@ fun TKBarChart(
                 )
             }
         }
+    }
+}
+
+/** Bar outline with rounded top corners and square bottom corners sitting on the baseline. */
+private fun topRoundedBarPath(left: Float, top: Float, width: Float, height: Float, radius: Float): Path {
+    val r = radius.coerceAtMost(width / 2f).coerceAtMost(height)
+    return Path().apply {
+        moveTo(left, top + height)
+        lineTo(left, top + r)
+        quadraticBezierTo(left, top, left + r, top)
+        lineTo(left + width - r, top)
+        quadraticBezierTo(left + width, top, left + width, top + r)
+        lineTo(left + width, top + height)
+        close()
     }
 }
