@@ -52,6 +52,8 @@ import id.tukangkilat.app.ui.components.TKMotionEasing
 import id.tukangkilat.app.ui.components.rememberReduceMotion
 import id.tukangkilat.app.ui.components.TKNavigationBar
 import id.tukangkilat.app.ui.components.TKPrimaryButton
+import id.tukangkilat.app.ui.components.tkPopIn
+import id.tukangkilat.app.ui.components.tkStaggeredEnter
 import id.tukangkilat.app.ui.admin.*
 import id.tukangkilat.app.ui.auth.*
 import id.tukangkilat.app.ui.consumer.*
@@ -207,17 +209,19 @@ fun TukangKilatApp(
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(TKSpacing.Md)) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_brand),
-                    contentDescription = "Tukang Kilat",
-                    tint = MaterialTheme.colorScheme.tertiary,
-                    modifier = Modifier.size(96.dp)
-                )
+                Box(Modifier.tkPopIn()) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_brand),
+                        contentDescription = "Tukang Kilat",
+                        tint = MaterialTheme.colorScheme.tertiary,
+                        modifier = Modifier.size(96.dp)
+                    )
+                }
                 Spacer(Modifier.height(24.dp))
                 if (startupError == null) {
                     CircularProgressIndicator(color = TKColor.AccentText)
                     Spacer(Modifier.height(12.dp))
-                    Text("Menyiapkan aplikasi...", color = TKColor.Mist, fontSize = 13.sp)
+                    Text("Menyiapkan aplikasi...", color = TKColor.Mist, fontSize = 13.sp, modifier = Modifier.tkStaggeredEnter(1))
                 } else {
                     Text("Aplikasi gagal dimulai", color = TKColor.White, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                     Spacer(Modifier.height(TKSpacing.Xs))
