@@ -201,7 +201,7 @@ fun LoginScreen(
                 ) {
                     Icon(
                         if (state.passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                        contentDescription = "Tampilkan password",
+                        contentDescription = if (state.passwordVisible) "Sembunyikan password" else "Tampilkan password",
                         tint = TKColor.TextSecondary
                     )
                 }

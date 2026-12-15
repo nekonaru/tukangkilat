@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Star
@@ -301,8 +302,10 @@ private fun RatingForm(
                         )
                         IconButton(
                             onClick = { onRemovePhoto(url) },
-                            modifier = Modifier.align(Alignment.TopEnd).size(24.dp)
-                        ) { Text("x", color = TKColor.Red, fontWeight = FontWeight.Bold) }
+                            modifier = Modifier.align(Alignment.TopEnd).size(36.dp)
+                        ) {
+                            Icon(Icons.Filled.Close, "Hapus foto", tint = TKColor.Red, modifier = Modifier.size(20.dp))
+                        }
                     }
                 }
                 if (state.photos.size < 5) {
