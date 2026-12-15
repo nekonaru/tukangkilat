@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.17] - 2026-12-15
+
+### Improvements
+
+- **Sticky order CTA.** The order form keeps the estimated total, the contextual hint, and the continue button pinned in a bottom bar while the form scrolls.
+- **Chart and timeline refinement.** Chart bars now have rounded tops and square bottoms on the baseline, the current order-status step pulses, and direct-chat messages animate like order chat.
+
 ## [8.25.16] - 2026-12-15
 
 ### Improvements
