@@ -673,9 +673,12 @@ fun TKBottomSheet(title: String, options: List<String>, selected: String?, onSel
 
 @Composable
 fun ChoiceFilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    val pressSource = remember { MutableInteractionSource() }
     FilterChip(
         selected = selected,
         onClick = onClick,
+        modifier = Modifier.tkPressScale(pressSource, pressedScale = 0.96f),
+        interactionSource = pressSource,
         label = { Text(label, style = MaterialTheme.typography.labelLarge) },
         shape = TKShape.Pill,
         colors = FilterChipDefaults.filterChipColors(
