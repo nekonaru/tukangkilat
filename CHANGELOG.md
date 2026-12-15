@@ -4,6 +4,13 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.13] - 2026-12-15
+
+### Peningkatan
+
+- **Transisi layar.** Perpindahan antar tab bar bawah memakai fade-through, layar detail masuk dengan geseran shared-axis dan berbalik saat kembali (termasuk predictive back), dan bar bawah bergeser masuk dan keluar menggantikan kemunculan tiba-tiba.
+- **Komponen bersama yang taktil.** Tombol, kartu, baris daftar, filter segmented, chip status, dan tab menganimasikan tekanan dan perubahan keadaan dari satu set token gerak, dengan haptic ringan pada aksi utama dan bintang penilaian. Blok login dan kartu layanan beranda masuk bertahap, dan semua animasi runtuh saat sistem mengurangi gerak.
+
 ## [8.25.12] - 2026-12-15
 
 ### Peningkatan
