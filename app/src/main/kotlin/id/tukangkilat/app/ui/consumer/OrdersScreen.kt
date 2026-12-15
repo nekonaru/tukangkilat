@@ -8,6 +8,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -31,6 +32,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.tukangkilat.app.data.repository.OrderRepository
+import id.tukangkilat.app.ui.components.tkPressScale
 import id.tukangkilat.app.ui.components.tkScreenEnter
 import id.tukangkilat.app.ui.components.EmptyView
 import id.tukangkilat.app.ui.components.ErrorView
@@ -52,6 +54,7 @@ import javax.inject.Inject
 @Immutable
 data class OrdersUiState(
     val isLoading: Boolean = true,
+    val isRefreshing: Boolean = false,
     val error: String? = null,
     val orders: List<OrderSummaryDto> = emptyList(),
     val tab: Int = 0,
@@ -87,6 +90,7 @@ class OrdersViewModel @Inject constructor(
 
     fun refresh() {
         viewModelScope.launch {
+            _state.value = _state.value.copy(isRefreshing = true)
             try {
                 val cached = orderRepository.cachedOrders()
                 if (cached.isNotEmpty()) {
@@ -100,7 +104,7 @@ class OrdersViewModel @Inject constructor(
                     query = _state.value.query
                 )
             } catch (e: Exception) {
-                _state.value = _state.value.copy(isLoading = false, error = e.cleanApiError())
+                _state.value = _state.value.copy(isLoading = false, isRefreshing = false, error = e.cleanApiError())
             }
         }
     }
@@ -154,14 +158,19 @@ fun OrdersScreen(
                 subtitle = if (state.tab == 0) "Pesanan yang menunggu pembayaran atau sedang berjalan akan tampil di sini." else "Pesanan yang selesai akan tampil di sini.",
                 icon = { Icon(Icons.Filled.ReceiptLong, "Struk", tint = TKColor.Mist, modifier = Modifier.size(44.dp)) }
             )
-            else -> LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(horizontal = TKSpacing.Sm),
-                contentPadding = PaddingValues(vertical = 12.dp)
+            else -> androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+                isRefreshing = state.isRefreshing,
+                onRefresh = { viewModel.refresh() }
             ) {
-                items(shown, key = { it.id }) { order ->
-                    Column(Modifier.animateItem()) {
-                        OrderListCard(order = order, onClick = { onOpen(order.id, order.status) })
-                        Spacer(Modifier.height(10.dp))
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize().padding(horizontal = TKSpacing.Sm),
+                    contentPadding = PaddingValues(vertical = 12.dp)
+                ) {
+                    items(shown, key = { it.id }) { order ->
+                        Column(Modifier.animateItem()) {
+                            OrderListCard(order = order, onClick = { onOpen(order.id, order.status) })
+                            Spacer(Modifier.height(10.dp))
+                        }
                     }
                 }
             }
@@ -171,13 +180,15 @@ fun OrdersScreen(
 
 @Composable
 private fun OrderListCard(order: OrderSummaryDto, onClick: () -> Unit) {
+    val pressSource = remember { MutableInteractionSource() }
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(TKShape.Card)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Card)
             .background(TKColor.InkSoft)
-            .clickable(onClick = onClick)
+            .clickable(interactionSource = pressSource, onClick = onClick)
+            .tkPressScale(pressSource, pressedScale = 0.99f)
             .padding(TKSpacing.Sm)
     ) {
         Row {

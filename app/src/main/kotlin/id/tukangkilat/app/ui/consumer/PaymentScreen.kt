@@ -7,7 +7,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.lazy.LazyRow
@@ -37,6 +40,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -476,16 +480,25 @@ private fun MethodCard(
     icon: @Composable () -> Unit,
     onClick: () -> Unit
 ) {
+    val reduceMotion = rememberReduceMotion()
+    val duration = rememberMotionDuration(TKMotionDurations.Short)
+    val bg by animateColorAsState(
+        targetValue = if (selected) TKColor.Cream else TKColor.Card,
+        animationSpec = tween(duration, easing = TKMotionEasing.Standard),
+        label = "methodBg"
+    )
+    val pressSource = remember { MutableInteractionSource() }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(if (selected) TKColor.Cream else TKColor.Card)
+            .background(bg)
             .then(
                 if (selected) Modifier.border(2.dp, TKColor.Orange, RoundedCornerShape(16.dp))
                 else Modifier
             )
-            .clickable(onClick = onClick)
+            .clickable(interactionSource = pressSource, onClick = onClick)
+            .tkPressScale(pressSource, pressedScale = 0.99f)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -508,10 +521,20 @@ private fun MethodCard(
                 .border(2.dp, if (selected) TKColor.AccentText else TKColor.Mist, CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            if (selected) {
+            val dotScale by animateFloatAsState(
+                targetValue = if (selected) 1f else 0f,
+                animationSpec = if (reduceMotion) snap() else TKMotionSprings.Pop,
+                label = "methodDot"
+            )
+            if (dotScale > 0.01f) {
                 Box(
                     modifier = Modifier
                         .size(12.dp)
+                        .graphicsLayer {
+                            scaleX = dotScale
+                            scaleY = dotScale
+                            alpha = dotScale.coerceIn(0f, 1f)
+                        }
                         .clip(CircleShape)
                         .background(TKColor.AccentText)
                 )
