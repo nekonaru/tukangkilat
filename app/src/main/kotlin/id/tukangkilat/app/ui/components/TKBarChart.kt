@@ -74,9 +74,9 @@ fun TKBarChart(
             val eased = 1f - (1f - localRaw) * (1f - localRaw) * (1f - localRaw)
             val rawHeight = (value / max) * chartHeight * eased
             // Zero values still leave a small stub so every slot reads as a bar.
-            val height = if (rawHeight > 0f) rawHeight else if (eased > 0.02f) 10f * eased else 0f
+            val height = if (rawHeight > 0f) rawHeight else if (eased > 0.02f) 14f * eased else 0f
             drawRoundRect(
-                color = track.copy(alpha = 0.6f),
+                color = track,
                 topLeft = Offset(left, 0f),
                 size = Size(barWidth, chartHeight),
                 cornerRadius = corner

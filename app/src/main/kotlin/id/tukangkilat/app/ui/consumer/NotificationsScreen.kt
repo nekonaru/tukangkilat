@@ -115,7 +115,7 @@ fun NotificationsScreen(
             EmptyView(
                 title = "Belum ada notifikasi",
                 subtitle = "Perubahan pesanan dan tawaran akan muncul di sini.",
-                icon = { androidx.compose.material3.Icon(Icons.Filled.Notifications, "Notifikasi", tint = TKColor.Mist) }
+                icon = { androidx.compose.material3.Icon(Icons.Filled.Notifications, "Notifikasi", tint = TKColor.Mist, modifier = Modifier.size(48.dp)) }
             )
         } else {
             androidx.compose.material3.pulltorefresh.PullToRefreshBox(

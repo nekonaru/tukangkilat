@@ -8,6 +8,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -39,6 +42,9 @@ import id.tukangkilat.app.data.local.SessionManager
 import id.tukangkilat.app.data.repository.AuthRepository
 import id.tukangkilat.app.ui.components.ConfirmDialog
 import id.tukangkilat.app.ui.components.tkPressScale
+import id.tukangkilat.app.ui.components.TKMotionDurations
+import id.tukangkilat.app.ui.components.TKMotionEasing
+import id.tukangkilat.app.ui.components.rememberReduceMotion
 import id.tukangkilat.app.ui.components.tkScreenEnter
 import id.tukangkilat.app.ui.components.ErrorView
 import id.tukangkilat.app.ui.components.LoadingView
@@ -144,6 +150,35 @@ private fun friendlyOrderStatus(key: String): String = when (key) {
     "SELESAI" -> "Selesai"
     "DIBATALKAN" -> "Dibatalkan"
     else -> key
+}
+
+@Composable
+private fun ActivityBar(label: String, count: Int, max: Int, index: Int, modifier: Modifier = Modifier) {
+    val reduceMotion = rememberReduceMotion()
+    val targetHeight = (64f * count / max.coerceAtLeast(1)).dp.coerceAtLeast(4.dp)
+    val animatedHeight by animateDpAsState(
+        targetValue = targetHeight,
+        animationSpec = if (reduceMotion) {
+            snap()
+        } else {
+            tween(TKMotionDurations.Long, delayMillis = index * 40, easing = TKMotionEasing.Emphasized)
+        },
+        label = "activityBar"
+    )
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(6.dp))
+                .background(TKColor.InkLine.copy(alpha = 0.35f)),
+            contentAlignment = Alignment.BottomCenter
+        ) {
+            Box(
+                Modifier.fillMaxWidth().height(animatedHeight).clip(RoundedCornerShape(6.dp))
+                    .background(if (count > 0) TKColor.Orange else TKColor.InkLine)
+            )
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(label, color = TKColor.Mist, fontSize = 11.sp)
+    }
 }
 
 @Composable
@@ -277,28 +312,14 @@ fun AdminSummaryScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            state.dailyCounts.forEach { (label, count) ->
-                                Column(
-                                    modifier = Modifier.weight(1f),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(64.dp),
-                                        contentAlignment = Alignment.BottomCenter
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height((64f * count / max).dp.coerceAtLeast(2.dp))
-                                                .clip(RoundedCornerShape(6.dp))
-                                                .background(if (count > 0) TKColor.Orange else TKColor.InkLine)
-                                        )
-                                    }
-                                    Spacer(Modifier.height(4.dp))
-                                    Text(label, color = TKColor.Mist, fontSize = 11.sp)
-                                }
+                            state.dailyCounts.forEachIndexed { index, (label, count) ->
+                                ActivityBar(
+                                    label = label,
+                                    count = count,
+                                    max = max,
+                                    index = index,
+                                    modifier = Modifier.weight(1f)
+                                )
                             }
                         }
                     }
