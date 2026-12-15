@@ -4,6 +4,12 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.11] - 2026-12-15
+
+### Peningkatan
+
+- **Label aksesibilitas dilengkapi.** Toggle visibilitas password kini mengumumkan tampilkan atau sembunyikan dengan benar, switch menyebutkan apa yang dikendalikan, dan tombol hapus foto ulasan menjadi ikon tutup berlabel dengan target lebih besar. Terverifikasi pada font scale 1.3 tanpa clipping.
+
 ## [8.25.10] - 2026-12-15
 
 ### Peningkatan
