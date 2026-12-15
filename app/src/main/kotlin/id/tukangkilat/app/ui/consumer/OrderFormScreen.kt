@@ -317,6 +317,10 @@ fun OrderFormScreen(
         return
     }
 
+    val previewMultiplier = when (state.severity) { "RINGAN" -> 1.0; "BERAT" -> 1.6; else -> 1.3 }
+    val previewServiceTotal = (state.selectedService?.basePrice ?: 0L) * previewMultiplier
+    val previewTotal = previewServiceTotal + (state.selectedService?.visitFee ?: 0L)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -326,7 +330,7 @@ fun OrderFormScreen(
         ScreenHeader("Pemesanan", onBack = onBack)
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .weight(1f)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = TKSpacing.Screen)
         ) {
@@ -439,9 +443,7 @@ fun OrderFormScreen(
                 }
             }
             Spacer(Modifier.height(10.dp))
-            val multiplier = when (state.severity) { "RINGAN" -> 1.0; "BERAT" -> 1.6; else -> 1.3 }
-            val previewService = (state.selectedService?.basePrice ?: 0L) * multiplier
-            val previewTotal = previewService + (state.selectedService?.visitFee ?: 0L)
+            val previewService = previewServiceTotal
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
                     .background(TKColor.Card).padding(14.dp)
@@ -627,33 +629,53 @@ fun OrderFormScreen(
                 Spacer(Modifier.height(TKSpacing.Xs))
                 Text(it, color = TKColor.Red, fontSize = 13.sp, fontWeight = FontWeight.Medium)
             }
-            Spacer(Modifier.height(14.dp))
-            if (!state.canSubmit && !state.isSubmitting && state.blockingOrder == null) {
-                val hint = when {
-                    state.selectedServiceId == null -> "Pilih layanan dulu untuk melanjutkan."
-                    state.description.isBlank() -> "Ceritakan masalahnya dulu untuk melanjutkan."
-                    state.customTime == null -> "Pilih jam kunjungan dulu untuk melanjutkan."
-                    state.selectedAddressId == null -> "Pilih alamat kunjungan dulu untuk melanjutkan."
-                    else -> null
-                }
-                hint?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(TKSpacing.Xs))
+            Spacer(Modifier.height(16.dp))
+        }
+        Surface(color = TKColor.Ink, shadowElevation = 8.dp) {
+            Column(Modifier.fillMaxWidth()) {
+                HorizontalDivider(color = TKColor.InkLine)
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = TKSpacing.Screen, vertical = TKSpacing.Sm)
+                ) {
+                    if (state.selectedService != null) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Estimasi total", color = TKColor.Mist, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                            Text(
+                                Format.rupiah(previewTotal.toLong()),
+                                color = TKColor.AccentText,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 15.sp
+                            )
+                        }
+                        Spacer(Modifier.height(TKSpacing.Xs))
+                    }
+                    if (!state.canSubmit && !state.isSubmitting && state.blockingOrder == null) {
+                        val hint = when {
+                            state.selectedServiceId == null -> "Pilih layanan dulu untuk melanjutkan."
+                            state.description.isBlank() -> "Ceritakan masalahnya dulu untuk melanjutkan."
+                            state.customTime == null -> "Pilih jam kunjungan dulu untuk melanjutkan."
+                            state.selectedAddressId == null -> "Pilih alamat kunjungan dulu untuk melanjutkan."
+                            else -> null
+                        }
+                        hint?.let {
+                            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Spacer(Modifier.height(TKSpacing.Xs))
+                        }
+                    }
+                    if (state.isSubmitting) {
+                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(color = TKColor.AccentText)
+                        }
+                    } else {
+                        TKPrimaryButton(
+                            "Lanjut ke pembayaran",
+                            onClick = { viewModel.submit(onDone) },
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = state.canSubmit && state.blockingOrder == null
+                        )
+                    }
                 }
             }
-            if (state.isSubmitting) {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = TKColor.AccentText)
-                }
-            } else {
-                TKPrimaryButton(
-                    "Lanjut ke pembayaran",
-                    onClick = { viewModel.submit(onDone) },
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = state.canSubmit && state.blockingOrder == null
-                )
-            }
-            Spacer(Modifier.height(24.dp))
         }
     }
 }
