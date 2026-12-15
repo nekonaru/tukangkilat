@@ -4,6 +4,12 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.12] - 2026-12-15
+
+### Peningkatan
+
+- **Marker dan atribusi peta.** Pin peta kini berwarna (oranye, hijau untuk rumah) menggantikan ikon platform putih, dan atribusi OpenStreetMap ditampilkan di peta. Uji tile gelap dibatalkan setelah terbukti memerlukan API key.
+
 ## [8.25.11] - 2026-12-15
 
 ### Peningkatan
