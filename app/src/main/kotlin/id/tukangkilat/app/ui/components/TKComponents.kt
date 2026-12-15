@@ -1,6 +1,10 @@
 package id.tukangkilat.app.ui.components
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -23,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
@@ -115,10 +120,45 @@ fun LoadingView(
         delay(8_000)
         timedOut = true
     }
+    val reduceMotion = rememberReduceMotion()
+    val pulseScale = if (reduceMotion) {
+        1f
+    } else {
+        val infinite = rememberInfiniteTransition(label = "loadingPulse")
+        val pulse by infinite.animateFloat(
+            initialValue = 1f,
+            targetValue = 1.12f,
+            animationSpec = infiniteRepeatable(
+                tween(700, easing = TKMotionEasing.Standard),
+                RepeatMode.Reverse
+            ),
+            label = "pulse"
+        )
+        pulse
+    }
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         if (!timedOut) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.tertiary)
+                Box(
+                    Modifier.size(56.dp)
+                        .graphicsLayer { scaleX = pulseScale; scaleY = pulseScale }
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primaryContainer),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        Icons.Filled.Bolt,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.tertiary,
+                        modifier = Modifier.size(28.dp)
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+                CircularProgressIndicator(
+                    modifier = Modifier.size(24.dp),
+                    color = MaterialTheme.colorScheme.tertiary,
+                    strokeWidth = 2.dp
+                )
                 Spacer(Modifier.height(12.dp))
                 Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

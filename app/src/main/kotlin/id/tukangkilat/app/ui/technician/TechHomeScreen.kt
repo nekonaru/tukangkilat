@@ -11,6 +11,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -51,7 +53,11 @@ import id.tukangkilat.app.ui.components.AvatarCircle
 import id.tukangkilat.app.ui.components.ErrorView
 import id.tukangkilat.app.ui.components.LoadingView
 import id.tukangkilat.app.ui.components.EmptyView
+import id.tukangkilat.app.ui.components.TKMotionDurations
+import id.tukangkilat.app.ui.components.TKMotionEasing
 import id.tukangkilat.app.ui.components.rememberAppActive
+import id.tukangkilat.app.ui.components.rememberMotionDuration
+import id.tukangkilat.app.ui.components.rememberTkHaptics
 import id.tukangkilat.app.ui.theme.TKColor
 import id.tukangkilat.app.ui.theme.tukangKilatColors
 import id.tukangkilat.shared.Format
@@ -269,12 +275,26 @@ fun TechHomeScreen(
                     }
 
                     // online/offline bar
+                    val isOnline = state.profile?.isOnline == true
+                    val barDuration = rememberMotionDuration(TKMotionDurations.Short)
+                    val successColor = tukangKilatColors().success
+                    val onlineBarBg by animateColorAsState(
+                        targetValue = if (isOnline) TKColor.OrangeSoft else TKColor.InkSoft,
+                        animationSpec = tween(barDuration, easing = TKMotionEasing.Standard),
+                        label = "onlineBarBg"
+                    )
+                    val onlineDot by animateColorAsState(
+                        targetValue = if (isOnline) successColor else TKColor.Mist,
+                        animationSpec = tween(barDuration, easing = TKMotionEasing.Standard),
+                        label = "onlineDot"
+                    )
+                    val onlineHaptic = rememberTkHaptics()
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = TKSpacing.Screen)
                             .clip(RoundedCornerShape(16.dp))
-                            .background(if (state.profile?.isOnline == true) TKColor.OrangeSoft else TKColor.InkSoft)
+                            .background(onlineBarBg)
                             .padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -282,18 +302,18 @@ fun TechHomeScreen(
                             modifier = Modifier
                                 .size(12.dp)
                                 .clip(androidx.compose.foundation.shape.CircleShape)
-                                .background(if (state.profile?.isOnline == true) tukangKilatColors().success else TKColor.Mist)
+                                .background(onlineDot)
                         )
                         Spacer(Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                if (state.profile?.isOnline == true) "Kamu Online" else "Kamu Offline",
+                                if (isOnline) "Kamu Online" else "Kamu Offline",
                                 color = TKColor.White,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 15.sp
                             )
                             Text(
-                                if (state.profile?.isOnline == true) "Menerima tawaran pekerjaan" else "Aktifkan untuk menerima tawaran",
+                                if (isOnline) "Menerima tawaran pekerjaan" else "Aktifkan untuk menerima tawaran",
                                 color = TKColor.Mist,
                                 fontSize = 12.sp
                             )
@@ -305,6 +325,7 @@ fun TechHomeScreen(
                                 if (online) {
                                     val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
                                     if (granted) {
+                                        onlineHaptic()
                                         viewModel.setOnline(true)
                                         viewModel.sendLocationNow(context)
                                     } else {
@@ -313,6 +334,7 @@ fun TechHomeScreen(
                                         locationPermission.launch(Manifest.permission.ACCESS_FINE_LOCATION)
                                     }
                                 } else {
+                                    onlineHaptic()
                                     viewModel.setOnline(false)
                                 }
                             },

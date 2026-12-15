@@ -46,6 +46,7 @@ fun TKBarChart(
     val color = MaterialTheme.colorScheme.tertiary
     val highlight = MaterialTheme.colorScheme.primary
     val track = MaterialTheme.colorScheme.surfaceVariant
+    val baseline = MaterialTheme.colorScheme.outlineVariant
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val measurer: TextMeasurer = rememberTextMeasurer()
     val textStyle = MaterialTheme.typography.labelSmall
@@ -61,14 +62,21 @@ fun TKBarChart(
         val barWidth = slot * 0.55f
         val corner = CornerRadius(barWidth / 2f, barWidth / 2f)
         val chartHeight = size.height - 28f
+        drawRect(
+            color = baseline,
+            topLeft = Offset(0f, chartHeight - 1f),
+            size = Size(size.width, 1f)
+        )
         values.forEachIndexed { index, value ->
             val left = index * slot + (slot - barWidth) / 2
             // Each bar grows in its own delayed window of the shared progress.
             val localRaw = ((progress - index * 0.06f) / 0.55f).coerceIn(0f, 1f)
             val eased = 1f - (1f - localRaw) * (1f - localRaw) * (1f - localRaw)
-            val height = (value / max) * chartHeight * eased
+            val rawHeight = (value / max) * chartHeight * eased
+            // Zero values still leave a small stub so every slot reads as a bar.
+            val height = if (rawHeight > 0f) rawHeight else if (eased > 0.02f) 14f * eased else 0f
             drawRoundRect(
-                color = track.copy(alpha = 0.35f),
+                color = track,
                 topLeft = Offset(left, 0f),
                 size = Size(barWidth, chartHeight),
                 cornerRadius = corner
