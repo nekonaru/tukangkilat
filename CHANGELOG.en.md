@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.14] - 2026-12-15
+
+### Improvements
+
+- **Animated chart and signature.** The admin bar chart grows in with rounded staggered bars (maximum highlighted), and signature strokes are smoothed with round pen caps in both preview and the saved PNG.
+- **Offer countdown and payment polish.** Technician offers show an animated TTL bar that turns red near expiry with a haptic accept, payment methods animate selection, orders support pull-to-refresh, and success, empty, and error icons pop in.
+- **Tab underline fixed.** The previous release painted the whole tab row orange and hid its labels; tabs now show a clean 3dp underline under the selected tab.
+
 ## [8.25.13] - 2026-12-15
 
 ### Improvements

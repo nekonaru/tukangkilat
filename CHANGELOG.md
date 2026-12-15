@@ -4,6 +4,14 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.14] - 2026-12-15
+
+### Peningkatan
+
+- **Grafik dan tanda tangan beranimasi.** Grafik batang admin tumbuh dengan bar membulat bertahap (nilai tertinggi disorot), dan goresan tanda tangan dihaluskan dengan ujung pena membulat di pratinjau maupun PNG tersimpan.
+- **Hitung mundur tawaran dan poles pembayaran.** Tawaran teknisi menampilkan bar TTL beranimasi yang memerah menjelang kedaluwarsa dengan haptic saat menerima, metode pembayaran menganimasikan pilihan, pesanan mendukung pull-to-refresh, dan ikon sukses, kosong, dan error muncul dengan pop.
+- **Garis bawah tab diperbaiki.** Rilis sebelumnya mewarnai seluruh baris tab oranye dan menyembunyikan labelnya; tab kini menampilkan garis bawah 3dp yang bersih di bawah tab aktif.
+
 ## [8.25.13] - 2026-12-15
 
 ### Peningkatan
