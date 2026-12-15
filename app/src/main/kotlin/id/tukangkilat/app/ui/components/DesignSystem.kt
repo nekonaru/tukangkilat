@@ -16,6 +16,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -528,7 +529,12 @@ fun ChatBubble(text: String, time: String, mine: Boolean) {
         Column(
             Modifier.widthIn(max = 280.dp).background(
                 if (mine) scheme.primaryContainer else scheme.surfaceVariant,
-                TKShape.Card
+                RoundedCornerShape(
+                    topStart = 16.dp,
+                    topEnd = 16.dp,
+                    bottomStart = if (mine) 16.dp else 4.dp,
+                    bottomEnd = if (mine) 4.dp else 16.dp
+                )
             ).padding(TKSpacing.Xs)
         ) {
             Text(text, style = MaterialTheme.typography.bodyMedium, color = if (mine) scheme.onPrimaryContainer else scheme.onSurface)

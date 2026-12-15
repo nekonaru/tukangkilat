@@ -315,11 +315,15 @@ fun HomeScreen(
                 }
 
                 item {
+                    val catalogPress = remember { MutableInteractionSource() }
+                    val commercePress = remember { MutableInteractionSource() }
                     SectionLabel("Layanan")
                     Row(
                         modifier = Modifier.fillMaxWidth().clip(TKShape.Card)
                             .border(1.dp, TKColor.InkLine, TKShape.Card)
-                            .background(TKColor.InkSoft).clickable(onClick = onCatalog)
+                            .background(TKColor.InkSoft)
+                            .clickable(interactionSource = catalogPress, onClick = onCatalog)
+                            .tkPressScale(catalogPress, pressedScale = 0.99f)
                             .padding(TKSpacing.Sm),
                         verticalAlignment = Alignment.CenterVertically
                     ) { Text("Katalog layanan, paket, dan estimasi harga", color = TKColor.White) }
@@ -327,12 +331,15 @@ fun HomeScreen(
                     Row(
                         modifier = Modifier.fillMaxWidth().clip(TKShape.Card)
                             .border(1.dp, TKColor.InkLine, TKShape.Card)
-                            .background(TKColor.InkSoft).clickable(onClick = onCommerce)
+                            .background(TKColor.InkSoft)
+                            .clickable(interactionSource = commercePress, onClick = onCommerce)
+                            .tkPressScale(commercePress, pressedScale = 0.99f)
                             .padding(TKSpacing.Sm),
                         verticalAlignment = Alignment.CenterVertically
                     ) { Text("Dompet, poin, voucher, dan cicilan", color = TKColor.White) }
                 }
                 item {
+                    val techPress = remember { MutableInteractionSource() }
                     SectionLabel("Teknisi")
                     Row(
                         modifier = Modifier
@@ -340,7 +347,8 @@ fun HomeScreen(
                             .clip(TKShape.Card)
                             .border(1.dp, TKColor.InkLine, TKShape.Card)
                             .background(TKColor.InkSoft)
-                            .clickable(onClick = onFindTechnicians)
+                            .clickable(interactionSource = techPress, onClick = onFindTechnicians)
+                            .tkPressScale(techPress, pressedScale = 0.99f)
                             .padding(TKSpacing.Sm),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
