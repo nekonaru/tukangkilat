@@ -400,7 +400,7 @@ internal fun ReceiptContent(order: OrderDto, onBack: () -> Unit, isFavorite: Boo
                     .background(TKColor.GreenSoft)
                     .padding(TKSpacing.Sm)
             ) {
-                Icon(Icons.Filled.CheckCircle, "Pilih", tint = TKColor.Green, modifier = Modifier.size(36.dp))
+                Icon(Icons.Filled.CheckCircle, "Pilih", tint = TKColor.Green, modifier = Modifier.size(36.dp).tkPopIn())
                 Spacer(Modifier.height(TKSpacing.Xs))
                 Text(
                     if (finished) "Pesanan selesai" else "Pembayaran berhasil",

@@ -152,7 +152,7 @@ fun EmptyView(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        icon()
+        Box(Modifier.tkPopIn()) { icon() }
         Spacer(Modifier.height(TKSpacing.Sm))
         Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         if (subtitle != null) {
@@ -169,7 +169,9 @@ fun ErrorView(modifier: Modifier = Modifier, message: String = "Terjadi kesalaha
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(Icons.Filled.CloudOff, contentDescription = "Gagal memuat", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(48.dp))
+        Box(Modifier.tkPopIn()) {
+            Icon(Icons.Filled.CloudOff, contentDescription = "Gagal memuat", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(48.dp))
+        }
         Spacer(Modifier.height(TKSpacing.Sm))
         Text("Ada kendala sebentar", style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(TKSpacing.Xs))

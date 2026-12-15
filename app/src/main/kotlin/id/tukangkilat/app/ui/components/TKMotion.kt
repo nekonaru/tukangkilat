@@ -126,3 +126,21 @@ fun Modifier.tkStaggeredEnter(index: Int, animate: Boolean = true): Modifier = c
     }
 }
 
+/** Playful pop for success marks and state icons on mount: slight overshoot, then settle. */
+fun Modifier.tkPopIn(): Modifier = composed {
+    val reduce = rememberReduceMotion()
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { visible = true }
+    val progress by animateFloatAsState(
+        targetValue = if (visible || reduce) 1f else 0f,
+        animationSpec = TKMotionSprings.Pop,
+        label = "popIn"
+    )
+    graphicsLayer {
+        alpha = progress.coerceIn(0f, 1f)
+        val scale = 0.7f + 0.3f * progress
+        scaleX = scale
+        scaleY = scale
+    }
+}
+
