@@ -488,11 +488,15 @@ fun TKUnderlineTabs(
             indicator = { positions ->
                 if (positions.isNotEmpty()) {
                     val safeIndex = selectedIndex.coerceIn(0, positions.lastIndex)
-                    TabRowDefaults.SecondaryIndicator(
-                        Modifier.offset(x = positions[safeIndex].left)
-                            .width(positions[safeIndex].width),
-                        color = scheme.primary
-                    )
+                    Box(Modifier.fillMaxSize()) {
+                        Box(
+                            Modifier.align(Alignment.BottomStart)
+                                .offset(x = positions[safeIndex].left)
+                                .width(positions[safeIndex].width)
+                                .height(3.dp)
+                                .background(scheme.primary)
+                        )
+                    }
                 }
             },
             tabs = tabs
@@ -507,11 +511,15 @@ fun TKUnderlineTabs(
             indicator = { positions ->
                 if (positions.isNotEmpty()) {
                     val safeIndex = selectedIndex.coerceIn(0, positions.lastIndex)
-                    TabRowDefaults.SecondaryIndicator(
-                        Modifier.offset(x = positions[safeIndex].left)
-                            .width(positions[safeIndex].width),
-                        color = scheme.primary
-                    )
+                    Box(Modifier.fillMaxSize()) {
+                        Box(
+                            Modifier.align(Alignment.BottomStart)
+                                .offset(x = positions[safeIndex].left)
+                                .width(positions[safeIndex].width)
+                                .height(3.dp)
+                                .background(scheme.primary)
+                        )
+                    }
                 }
             },
             tabs = tabs
