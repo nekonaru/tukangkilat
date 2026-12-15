@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.MediaType.Companion.toMediaType
 import androidx.compose.ui.Alignment
@@ -495,7 +496,13 @@ fun DirectChatScreen(
                     ) }) {
                         Icon(Icons.Filled.AddAPhoto, "Kirim foto", tint = TKColor.TextAccent)
                     }
-                    IconButton(onClick = { viewModel.send(peerId, technicianSide) }) {
+                    val sendSource = remember { MutableInteractionSource() }
+                    val sendHaptic = rememberTkHaptics()
+                    IconButton(
+                        onClick = { sendHaptic(); viewModel.send(peerId, technicianSide) },
+                        interactionSource = sendSource,
+                        modifier = Modifier.tkPressScale(sendSource, pressedScale = 0.92f)
+                    ) {
                         Icon(Icons.Filled.Send, "Kirim", tint = MaterialTheme.colorScheme.tertiary)
                     }
                 }

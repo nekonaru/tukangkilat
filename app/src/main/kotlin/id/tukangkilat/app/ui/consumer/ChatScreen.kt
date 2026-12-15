@@ -6,6 +6,7 @@ import id.tukangkilat.app.ui.theme.TKShape
 import id.tukangkilat.app.ui.theme.TKSpacing
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -30,6 +31,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import id.tukangkilat.app.data.repository.OrderRepository
 import id.tukangkilat.app.data.ws.WsManager
 import id.tukangkilat.app.ui.components.ScreenHeader
+import id.tukangkilat.app.ui.components.rememberTkHaptics
+import id.tukangkilat.app.ui.components.tkPressScale
 import id.tukangkilat.app.ui.theme.TKColor
 import id.tukangkilat.app.ui.util.cleanApiError
 import id.tukangkilat.shared.MessageDto
@@ -257,10 +260,14 @@ fun ChatScreen(
             ) {
                 Icon(Icons.Filled.AddAPhoto, "Kirim foto", tint = TKColor.TextAccent)
             }
+            val sendSource = remember { MutableInteractionSource() }
+            val sendHaptic = rememberTkHaptics()
             IconButton(
-                onClick = { viewModel.send(orderId, technicianSide) },
+                onClick = { sendHaptic(); viewModel.send(orderId, technicianSide) },
+                interactionSource = sendSource,
                 modifier = Modifier
                     .size(TKSpacing.MinTouch)
+                    .tkPressScale(sendSource, pressedScale = 0.92f)
                     .background(TKColor.Orange, androidx.compose.foundation.shape.CircleShape)
             ) {
                 Icon(Icons.Filled.Send, "Kirim", tint = TKColor.TextOnAccent)

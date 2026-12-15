@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
@@ -478,6 +479,22 @@ enum class TimelineState { Done, Active, Waiting }
 fun TimelineStep(state: TimelineState, title: String, subtitle: String? = null) {
     val scheme = MaterialTheme.colorScheme
     val extended = tukangKilatColors()
+    val reduceMotion = rememberReduceMotion()
+    val pulseScale = if (state == TimelineState.Active && !reduceMotion) {
+        val infinite = rememberInfiniteTransition(label = "timelinePulse")
+        val pulse by infinite.animateFloat(
+            initialValue = 1f,
+            targetValue = 1.35f,
+            animationSpec = infiniteRepeatable(
+                tween(700, easing = TKMotionEasing.Standard),
+                RepeatMode.Reverse
+            ),
+            label = "pulse"
+        )
+        pulse
+    } else {
+        1f
+    }
     Row(Modifier.fillMaxWidth().heightIn(min = TKSpacing.MinTouch), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(28.dp).background(
             when (state) {
@@ -487,8 +504,12 @@ fun TimelineStep(state: TimelineState, title: String, subtitle: String? = null) 
             }, CircleShape
         ), contentAlignment = Alignment.Center) {
             when (state) {
-                TimelineState.Done -> Icon(Icons.Filled.Check, "Selesai", tint = extended.success, modifier = Modifier.size(16.dp))
-                TimelineState.Active -> Box(Modifier.size(10.dp).background(scheme.tertiary, CircleShape))
+                TimelineState.Done -> Icon(Icons.Filled.Check, "Selesai", tint = extended.success, modifier = Modifier.size(16.dp).tkPopIn())
+                TimelineState.Active -> Box(
+                    Modifier.size(10.dp)
+                        .graphicsLayer { scaleX = pulseScale; scaleY = pulseScale }
+                        .background(scheme.tertiary, CircleShape)
+                )
                 TimelineState.Waiting -> Box(Modifier.size(10.dp).border(1.dp, scheme.outline, CircleShape))
             }
         }

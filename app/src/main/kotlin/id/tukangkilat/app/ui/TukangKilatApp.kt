@@ -24,6 +24,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -175,6 +176,16 @@ fun TukangKilatApp(
     val lockError by lockViewModel.error.collectAsStateWithLifecycle()
     val lockCheckFailed by lockViewModel.checkFailed.collectAsStateWithLifecycle()
     var pinInput by remember { mutableStateOf("") }
+    val lockReduceMotion = rememberReduceMotion()
+    val pinShake = remember { Animatable(0f) }
+    LaunchedEffect(lockError) {
+        if (!lockError.isNullOrEmpty() && !lockReduceMotion) {
+            pinShake.animateTo(-12f, tween(60))
+            pinShake.animateTo(12f, tween(60))
+            pinShake.animateTo(-8f, tween(60))
+            pinShake.animateTo(0f, tween(80))
+        }
+    }
     val lockUserId = session.userId
     // Admin has no app lock; the trust endpoints only accept consumer and technician.
     val lockApplies = session.isLoggedIn && session.role != null && session.role != Role.ADMIN
@@ -627,14 +638,14 @@ fun TukangKilatApp(
         shape = TKShape.Sheet,
             onDismissRequest = {},
             confirmButton = {
-                TextButton(onClick = { lockViewModel.verify(pinInput) }) { Text("Buka") }
+                TextButton(onClick = { lockViewModel.clearError(); lockViewModel.verify(pinInput) }) { Text("Buka") }
             },
             dismissButton = {
                 TextButton(onClick = { viewModel.logout() }) { Text("Keluar") }
             },
             title = { Text("Kunci aplikasi") },
             text = {
-                Column {
+                Column(Modifier.graphicsLayer { translationX = pinShake.value }) {
                     Text("Masukkan PIN untuk membuka aplikasi.")
                     OutlinedTextField(
                         value = pinInput,
