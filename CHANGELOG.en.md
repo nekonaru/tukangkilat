@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.15] - 2026-12-15
+
+### Improvements
+
+- **Charts read clearly at zero.** Admin daily-activity bars now grow in over visible track slots with a minimum stub, and the shared bar chart uses a solid track, baseline, and zero stub so empty periods no longer look blank.
+- **Notifications and loading polish.** Notifications gain pull-to-refresh, animated item insertion, and cross-fading read/unread colors; loading screens show a gently pulsing brand badge (static under reduce-motion); choice chips and the technician online bar animate with haptic ticks on key toggles.
+
 ## [8.25.14] - 2026-12-15
 
 ### Improvements
