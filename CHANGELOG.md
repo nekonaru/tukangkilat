@@ -4,6 +4,13 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.16] - 2026-12-15
+
+### Peningkatan
+
+- **Penyempurnaan grafik dan timeline.** Bar grafik bersama lebih sempit dengan sudut dibatasi sehingga terbaca sebagai bar, bukan kapsul; slot aktivitas admin lebih lembut; langkah timeline aktif berdenyut halus dan langkah selesai muncul dengan pop.
+- **Poles interaksi.** Tombol kirim chat men-skala dan ber-haptic saat ditekan, bar pencarian beranda terangkat saat fokus, PIN kunci aplikasi yang salah menggoyangkan dialog, dan bar online teknisi mendapat border tegas di kedua keadaan.
+
 ## [8.25.15] - 2026-12-15
 
 ### Peningkatan

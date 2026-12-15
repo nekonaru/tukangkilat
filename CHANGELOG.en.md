@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.16] - 2026-12-15
+
+### Improvements
+
+- **Chart and timeline refinement.** Shared chart bars are narrower with capped corners so they read as bars instead of capsules, admin activity slots are softer, the active timeline step pulses gently, and completed steps pop in.
+- **Interaction polish.** Chat send buttons scale and tick on press, the home search bar lifts while focused, a wrong app-lock PIN shakes the dialog, and the technician online bar gains a defined border in both states.
+
 ## [8.25.15] - 2026-12-15
 
 ### Improvements
