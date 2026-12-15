@@ -59,8 +59,9 @@ fun TKBarChart(
         }) {
         val count = values.size
         val slot = size.width / count
-        val barWidth = slot * 0.55f
-        val corner = CornerRadius(barWidth / 2f, barWidth / 2f)
+        val barWidth = slot * 0.45f
+        val cornerRadius = (barWidth / 2f).coerceAtMost(26f)
+        val corner = CornerRadius(cornerRadius, cornerRadius)
         val chartHeight = size.height - 28f
         drawRect(
             color = baseline,
