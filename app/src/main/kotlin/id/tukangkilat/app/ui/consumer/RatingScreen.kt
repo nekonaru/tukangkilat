@@ -7,6 +7,15 @@ import androidx.activity.result.contract.ActivityResultContracts
 import id.tukangkilat.app.ui.theme.TKShape
 import id.tukangkilat.app.ui.theme.TKSpacing
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,6 +37,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -242,29 +252,54 @@ private fun RatingForm(
                 )
             }
             Spacer(Modifier.height(18.dp))
+            val haptic = rememberTkHaptics()
+            val reduceMotion = rememberReduceMotion()
+            val labelDuration = rememberMotionDuration(TKMotionDurations.Short)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (i in 1..5) {
-                    IconButton(onClick = { onStars(i) }) {
-                        Icon(
-                            if (i <= state.stars) Icons.Filled.Star else Icons.Filled.StarBorder,
-                            "$i bintang",
-                            tint = TKColor.TextAccent,
-                            modifier = Modifier.size(44.dp)
+                    key(i) {
+                        val filled = i <= state.stars
+                        val starScale by animateFloatAsState(
+                            targetValue = if (filled) 1f else 0.82f,
+                            animationSpec = if (reduceMotion) snap() else TKMotionSprings.Pop,
+                            label = "starScale"
                         )
+                        IconButton(onClick = { haptic(); onStars(i) }) {
+                            Icon(
+                                if (filled) Icons.Filled.Star else Icons.Filled.StarBorder,
+                                "$i bintang",
+                                tint = TKColor.TextAccent,
+                                modifier = Modifier.size(44.dp).graphicsLayer {
+                                    scaleX = starScale
+                                    scaleY = starScale
+                                }
+                            )
+                        }
                     }
                 }
             }
-            Text(
-                when (state.stars) {
-                    5 -> "5 dari 5 · Sangat puas"
-                    4 -> "4 dari 5 · Puas"
-                    3 -> "3 dari 5 · Cukup"
-                    2 -> "2 dari 5 · Kurang"
-                    else -> "1 dari 5 · Sangat kecewa"
+            AnimatedContent(
+                targetState = state.stars,
+                transitionSpec = {
+                    (fadeIn(tween(labelDuration, easing = TKMotionEasing.Emphasized)) +
+                        slideInVertically(tween(labelDuration, easing = TKMotionEasing.Emphasized)) { it / 2 }) togetherWith
+                        (fadeOut(tween(labelDuration, easing = TKMotionEasing.Accelerate)) +
+                            slideOutVertically(tween(labelDuration, easing = TKMotionEasing.Accelerate)) { -it / 2 })
                 },
-                color = TKColor.AccentText,
-                fontSize = 13.sp
-            )
+                label = "ratingLabel"
+            ) { stars ->
+                Text(
+                    when (stars) {
+                        5 -> "5 dari 5 · Sangat puas"
+                        4 -> "4 dari 5 · Puas"
+                        3 -> "3 dari 5 · Cukup"
+                        2 -> "2 dari 5 · Kurang"
+                        else -> "1 dari 5 · Sangat kecewa"
+                    },
+                    color = TKColor.AccentText,
+                    fontSize = 13.sp
+                )
+            }
             Spacer(Modifier.height(18.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 QUICK_TAGS.forEach { tag ->

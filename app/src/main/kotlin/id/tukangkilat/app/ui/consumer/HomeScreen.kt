@@ -13,6 +13,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.border
 import androidx.compose.material.icons.Icons
@@ -44,6 +45,7 @@ import id.tukangkilat.app.data.repository.OrderRepository
 import id.tukangkilat.app.ui.components.StatusChip
 import id.tukangkilat.app.ui.components.tkPressScale
 import id.tukangkilat.app.ui.components.tkScreenEnter
+import id.tukangkilat.app.ui.components.tkStaggeredEnter
 import id.tukangkilat.app.ui.components.EmptyView
 import id.tukangkilat.app.ui.components.ErrorView
 import id.tukangkilat.app.ui.components.LoadingView
@@ -177,6 +179,7 @@ fun HomeScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var firstResume by remember { mutableStateOf(true) }
+    val enteredServiceIds = remember { mutableStateListOf<Long>() }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         if (firstResume) firstResume = false else viewModel.refresh()
     }
@@ -235,7 +238,8 @@ fun HomeScreen(
                             .clip(TKShape.Button)
                             .background(TKColor.Orange)
                             .padding(horizontal = TKSpacing.Sm)
-                            .semantics { contentDescription = "Cari layanan" },
+                            .semantics { contentDescription = "Cari layanan" }
+                            .tkStaggeredEnter(1),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(Icons.Filled.Search, "Cari", tint = TKColor.TextOnAccent)
@@ -261,8 +265,16 @@ fun HomeScreen(
                     Spacer(Modifier.height(18.dp))
                 }
 
-                items(state.filteredServices, key = { it.id }) { service ->
-                    ServiceCard(service = service, onClick = { onOrder(service.id) })
+                itemsIndexed(state.filteredServices, key = { _, service -> service.id }) { index, service ->
+                    val animateEnter = remember(service.id) { service.id !in enteredServiceIds }
+                    LaunchedEffect(service.id) {
+                        if (service.id !in enteredServiceIds) enteredServiceIds.add(service.id)
+                    }
+                    ServiceCard(
+                        service = service,
+                        onClick = { onOrder(service.id) },
+                        modifier = Modifier.tkStaggeredEnter(index, animate = animateEnter)
+                    )
                     Spacer(Modifier.height(12.dp))
                 }
 
@@ -338,10 +350,10 @@ fun HomeScreen(
 }
 
 @Composable
-private fun ServiceCard(service: ServiceDto, onClick: () -> Unit) {
+private fun ServiceCard(service: ServiceDto, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val pressSource = remember { MutableInteractionSource() }
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clip(TKShape.Card)
             .border(1.dp, TKColor.InkLine, TKShape.Card)

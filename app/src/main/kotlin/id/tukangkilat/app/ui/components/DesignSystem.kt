@@ -4,7 +4,15 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
@@ -45,6 +53,13 @@ fun TKButton(
     leadingIcon: ImageVector? = null
 ) {
     val scheme = MaterialTheme.colorScheme
+    val interactionSource = remember { MutableInteractionSource() }
+    val haptic = rememberTkHaptics()
+    val handleClick: () -> Unit = {
+        if (variant == TKButtonVariant.Filled || variant == TKButtonVariant.Tonal) haptic()
+        onClick()
+    }
+    val buttonModifier = modifier.tkPressScale(interactionSource).heightIn(min = 52.dp)
     val colors = when (variant) {
         TKButtonVariant.Filled -> ButtonDefaults.buttonColors(
             containerColor = scheme.primary,
@@ -86,26 +101,29 @@ fun TKButton(
     }
     when (variant) {
         TKButtonVariant.Filled, TKButtonVariant.Tonal -> Button(
-            onClick = onClick,
+            onClick = handleClick,
             enabled = enabled && !loading,
-            modifier = modifier.heightIn(min = 52.dp),
+            modifier = buttonModifier,
+            interactionSource = interactionSource,
             shape = TKShape.Button,
             colors = colors,
             content = { button() }
         )
         TKButtonVariant.Outlined -> OutlinedButton(
-            onClick = onClick,
+            onClick = handleClick,
             enabled = enabled && !loading,
-            modifier = modifier.heightIn(min = 52.dp),
+            modifier = buttonModifier,
+            interactionSource = interactionSource,
             shape = TKShape.Button,
             colors = colors,
             border = ButtonDefaults.outlinedButtonBorder(enabled = enabled && !loading),
             content = { button() }
         )
         TKButtonVariant.Text -> TextButton(
-            onClick = onClick,
+            onClick = handleClick,
             enabled = enabled && !loading,
-            modifier = modifier.heightIn(min = 52.dp),
+            modifier = buttonModifier,
+            interactionSource = interactionSource,
             shape = TKShape.Button,
             colors = colors,
             content = { button() }
@@ -249,19 +267,43 @@ private fun statusLabel(status: OrderStatus, technicianView: Boolean = false): S
 @Composable
 fun StatusChip(status: OrderStatus, modifier: Modifier = Modifier, technicianView: Boolean = false) {
     val style = statusStyle(status, technicianView)
+    val chipDuration = rememberMotionDuration(TKMotionDurations.Medium)
+    val container by animateColorAsState(
+        targetValue = style.container,
+        animationSpec = tween(chipDuration, easing = TKMotionEasing.Standard),
+        label = "chipContainer"
+    )
+    val content by animateColorAsState(
+        targetValue = style.content,
+        animationSpec = tween(chipDuration, easing = TKMotionEasing.Standard),
+        label = "chipContent"
+    )
     Surface(
         modifier = modifier,
         shape = TKShape.Pill,
-        color = style.container,
-        contentColor = style.content
+        color = container,
+        contentColor = content
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = TKSpacing.Xs, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(style.icon, contentDescription = null, modifier = Modifier.size(14.dp))
-            Spacer(Modifier.width(4.dp))
-            Text(style.label, style = MaterialTheme.typography.labelSmall)
+        AnimatedContent(
+            targetState = status,
+            transitionSpec = {
+                (fadeIn(tween(chipDuration, easing = TKMotionEasing.Emphasized)) +
+                    slideInVertically(tween(chipDuration, easing = TKMotionEasing.Emphasized)) { it / 3 }) togetherWith
+                    (fadeOut(tween(chipDuration, easing = TKMotionEasing.Accelerate)) +
+                        slideOutVertically(tween(chipDuration, easing = TKMotionEasing.Accelerate)) { -it / 3 })
+            },
+            label = "statusChip",
+            contentKey = { it }
+        ) { current ->
+            val currentStyle = statusStyle(current, technicianView)
+            Row(
+                modifier = Modifier.padding(horizontal = TKSpacing.Xs, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(currentStyle.icon, contentDescription = null, modifier = Modifier.size(14.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(currentStyle.label, style = MaterialTheme.typography.labelSmall)
+            }
         }
     }
 }
@@ -269,9 +311,12 @@ fun StatusChip(status: OrderStatus, modifier: Modifier = Modifier, technicianVie
 @Composable
 fun ServiceCard(icon: ImageVector, name: String, startingPrice: Long, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
+    val pressSource = remember { MutableInteractionSource() }
     Card(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().heightIn(min = TKSpacing.MinTouch),
+        interactionSource = pressSource,
+        modifier = Modifier.fillMaxWidth().heightIn(min = TKSpacing.MinTouch)
+            .tkPressScale(pressSource, pressedScale = 0.98f),
         shape = TKShape.Card,
         colors = CardDefaults.cardColors(containerColor = scheme.surfaceContainer, contentColor = scheme.onSurface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -666,7 +711,10 @@ fun SkeletonCard() {
     val infinite = rememberInfiniteTransition(label = "skeleton")
     val alpha by infinite.animateFloat(
         initialValue = 0.35f, targetValue = 0.8f,
-        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(
+            tween(900, easing = TKMotionEasing.Standard),
+            RepeatMode.Reverse
+        ),
         label = "alpha"
     )
     val tint = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = alpha)

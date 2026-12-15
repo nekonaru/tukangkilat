@@ -1,9 +1,12 @@
 package id.tukangkilat.app.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -82,12 +85,20 @@ fun TKCard(
         24 -> TKShape.Sheet
         else -> TKShape.Card
     }
+    val pressSource = remember { MutableInteractionSource() }
     Column(
         modifier = modifier
             .clip(shape)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
             .background(color)
-            .let { if (onClick != null) it.clickable(onClick = onClick) else it }
+            .let {
+                if (onClick != null) {
+                    it.clickable(interactionSource = pressSource, onClick = onClick)
+                        .tkPressScale(pressSource, pressedScale = 0.99f)
+                } else {
+                    it
+                }
+            }
             .padding(TKSpacing.Sm),
         content = content
     )
@@ -306,9 +317,17 @@ fun TKListRow(
 ) {
     val scheme = MaterialTheme.colorScheme
     val tint = if (destructive) scheme.error else scheme.onSurface
+    val pressSource = remember { MutableInteractionSource() }
     Row(
         modifier = modifier.fillMaxWidth().heightIn(min = 56.dp)
-            .let { if (onClick != null) it.clickable(onClick = onClick) else it }
+            .let {
+                if (onClick != null) {
+                    it.clickable(interactionSource = pressSource, onClick = onClick)
+                        .tkPressScale(pressSource, pressedScale = 0.99f)
+                } else {
+                    it
+                }
+            }
             .padding(horizontal = TKSpacing.Sm, vertical = TKSpacing.Xs),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -373,29 +392,59 @@ fun TKSegmentedControl(
     modifier: Modifier = Modifier
 ) {
     val scheme = MaterialTheme.colorScheme
+    val duration = rememberMotionDuration(TKMotionDurations.Short)
     Row(
         modifier.fillMaxWidth().clip(TKShape.Pill).background(scheme.surfaceVariant).padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         options.forEachIndexed { index, label ->
-            val selected = index == selectedIndex
-            Box(
-                Modifier.weight(1f).heightIn(min = TKSpacing.MinTouch).clip(TKShape.Pill)
-                    .background(if (selected) scheme.primaryContainer else scheme.surfaceVariant)
-                    .clickable { onSelect(index) }
-                    .semantics { this.selected = selected; this.role = Role.Tab }
-                    .padding(horizontal = TKSpacing.Xs, vertical = TKSpacing.Xs),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    label,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.W600,
-                    maxLines = 1
-                )
-            }
+            TKSegmentItem(
+                label = label,
+                selected = index == selectedIndex,
+                onSelect = { onSelect(index) },
+                modifier = Modifier.weight(1f),
+                durationMillis = duration
+            )
         }
+    }
+}
+
+@Composable
+private fun TKSegmentItem(
+    label: String,
+    selected: Boolean,
+    onSelect: () -> Unit,
+    modifier: Modifier = Modifier,
+    durationMillis: Int
+) {
+    val scheme = MaterialTheme.colorScheme
+    val bg by animateColorAsState(
+        targetValue = if (selected) scheme.primaryContainer else scheme.surfaceVariant,
+        animationSpec = tween(durationMillis, easing = TKMotionEasing.Standard),
+        label = "segmentBg"
+    )
+    val fg by animateColorAsState(
+        targetValue = if (selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+        animationSpec = tween(durationMillis, easing = TKMotionEasing.Standard),
+        label = "segmentFg"
+    )
+    val pressSource = remember { MutableInteractionSource() }
+    Box(
+        modifier.heightIn(min = TKSpacing.MinTouch).clip(TKShape.Pill)
+            .background(bg)
+            .clickable(interactionSource = pressSource) { onSelect() }
+            .tkPressScale(pressSource, pressedScale = 0.96f)
+            .semantics { this.selected = selected; this.role = Role.Tab }
+            .padding(horizontal = TKSpacing.Xs, vertical = TKSpacing.Xs),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            color = fg,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.W600,
+            maxLines = 1
+        )
     }
 }
 
@@ -434,6 +483,16 @@ fun TKUnderlineTabs(
             containerColor = scheme.surface,
             contentColor = scheme.onSurface,
             divider = { HorizontalDivider(color = scheme.outlineVariant) },
+            indicator = { positions ->
+                if (positions.isNotEmpty()) {
+                    val safeIndex = selectedIndex.coerceIn(0, positions.lastIndex)
+                    TabRowDefaults.SecondaryIndicator(
+                        Modifier.offset(x = positions[safeIndex].left)
+                            .width(positions[safeIndex].width),
+                        color = scheme.primary
+                    )
+                }
+            },
             tabs = tabs
         )
     } else {
@@ -443,6 +502,16 @@ fun TKUnderlineTabs(
             containerColor = scheme.surface,
             contentColor = scheme.onSurface,
             divider = { HorizontalDivider(color = scheme.outlineVariant) },
+            indicator = { positions ->
+                if (positions.isNotEmpty()) {
+                    val safeIndex = selectedIndex.coerceIn(0, positions.lastIndex)
+                    TabRowDefaults.SecondaryIndicator(
+                        Modifier.offset(x = positions[safeIndex].left)
+                            .width(positions[safeIndex].width),
+                        color = scheme.primary
+                    )
+                }
+            },
             tabs = tabs
         )
     }

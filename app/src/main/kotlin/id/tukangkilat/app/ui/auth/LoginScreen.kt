@@ -39,6 +39,7 @@ import id.tukangkilat.app.data.local.ServerConfigManager
 import id.tukangkilat.app.data.repository.AuthRepository
 import kotlinx.coroutines.flow.first
 import id.tukangkilat.app.ui.components.tkScreenEnter
+import id.tukangkilat.app.ui.components.tkStaggeredEnter
 import id.tukangkilat.app.ui.components.TKPrimaryButton
 import id.tukangkilat.app.ui.components.TKTextButton
 import id.tukangkilat.app.ui.components.TKWordmark
@@ -140,7 +141,7 @@ fun LoginScreen(
             horizontalAlignment = Alignment.Start,
             verticalArrangement = Arrangement.Center
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(modifier = Modifier.tkStaggeredEnter(0), verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     Icons.Filled.Bolt,
                     contentDescription = null,
@@ -151,7 +152,7 @@ fun LoginScreen(
                 TKWordmark(fontSize = 26.sp)
             }
             Spacer(Modifier.height(28.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(modifier = Modifier.tkStaggeredEnter(1), verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     Icons.Filled.VerifiedUser,
                     contentDescription = null,
@@ -170,7 +171,8 @@ fun LoginScreen(
             Text(
                 "Masuk untuk panggil teknisi tepercaya ke rumah kamu.",
                 color = TKColor.Mist,
-                fontSize = 13.sp
+                fontSize = 13.sp,
+                modifier = Modifier.tkStaggeredEnter(2)
             )
             Spacer(Modifier.height(34.dp))
 
@@ -178,10 +180,11 @@ fun LoginScreen(
                 value = state.username,
                 onValueChange = viewModel::onUsername,
                 placeholder = "Contoh: rina", label = "Username",
-                isError = state.fieldError
+                isError = state.fieldError,
+                modifier = Modifier.tkStaggeredEnter(3)
             )
             Spacer(Modifier.height(TKSpacing.Sm))
-            Box {
+            Box(modifier = Modifier.tkStaggeredEnter(4)) {
                 TextFieldDark(
                     value = state.password,
                     onValueChange = viewModel::onPassword,
@@ -220,7 +223,7 @@ fun LoginScreen(
             TKPrimaryButton(
                 "LOGIN",
                 onClick = { viewModel.login(onLoggedIn) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().tkStaggeredEnter(5),
                 enabled = !state.isLoading,
                 loading = state.isLoading
             )
