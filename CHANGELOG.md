@@ -4,6 +4,13 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.18] - 2026-12-16
+
+### Peningkatan
+
+- **Grafik admin berbasis sumbu.** Bar aktivitas harian kini tumbuh dari garis sumbu putus-putus menggantikan blok slot placeholder, dengan stub terbaca pada nilai nol.
+- **Chip formulir beranimasi dan ekor chat.** Chip layanan dan tingkat kerusakan bertransisi warna dan ber-haptic saat dipilih, gelembung chat mendapat sudut ekor di sisi pengirim, baris pintasan beranda men-skala saat ditekan, dan chip filter notifikasi berlabel statis.
+
 ## [8.25.17] - 2026-12-15
 
 ### Peningkatan
