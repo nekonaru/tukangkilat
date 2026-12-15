@@ -6,6 +6,7 @@ import id.tukangkilat.app.ui.theme.TKSpacing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -577,11 +578,16 @@ private fun PaymentPendingContent(
                     QrisPayload.buildSimple(payment.method.name, reference, payment.amount)
                 }
                 val qr = remember(reference, payment.amount) { PaymentQr.image(payload) }
-                val qrAlpha by animateFloatAsState(
-                    targetValue = 1f,
-                    animationSpec = tween(320),
-                    label = "qr-enter"
-                )
+                val qrDuration = rememberMotionDuration(TKMotionDurations.Long)
+                val qrAlphaAnim = remember(reference, payment.amount) { Animatable(0f) }
+                LaunchedEffect(reference, payment.amount) {
+                    qrAlphaAnim.snapTo(0f)
+                    qrAlphaAnim.animateTo(
+                        targetValue = 1f,
+                        animationSpec = tween(qrDuration, easing = TKMotionEasing.Emphasized)
+                    )
+                }
+                val qrAlpha = qrAlphaAnim.value
                 Image(
                     bitmap = qr,
                     alpha = qrAlpha,
