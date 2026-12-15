@@ -4,6 +4,13 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.15] - 2026-12-15
+
+### Peningkatan
+
+- **Grafik terbaca jelas saat nol.** Bar aktivitas harian admin kini tumbuh di atas slot track yang terlihat dengan stub minimum, dan grafik batang bersama memakai track solid, garis sumbu, dan stub nol sehingga periode kosong tidak lagi tampak blank.
+- **Poles notifikasi dan loading.** Notifikasi mendapat pull-to-refresh, animasi masuk item, dan transisi warna terbaca/belum dibaca; layar loading menampilkan badge merek berdenyut halus (statis saat reduce-motion); chip pilihan dan bar online teknisi beranimasi dengan haptic ringan pada toggle kunci.
+
 ## [8.25.14] - 2026-12-15
 
 ### Peningkatan
