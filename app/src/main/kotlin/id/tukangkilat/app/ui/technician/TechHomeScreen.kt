@@ -295,6 +295,7 @@ fun TechHomeScreen(
                             .padding(horizontal = TKSpacing.Screen)
                             .clip(RoundedCornerShape(16.dp))
                             .background(onlineBarBg)
+                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
                             .padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
