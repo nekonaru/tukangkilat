@@ -4,6 +4,13 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.17] - 2026-12-15
+
+### Peningkatan
+
+- **CTA pesanan sticky.** Formulir pesanan kini mempertahankan estimasi total, petunjuk kontekstual, dan tombol lanjut terpasang di bar bawah saat formulir di-scroll.
+- **Penyempurnaan grafik dan timeline.** Bar grafik kini bersudut atas membulat dan berdasar rata di garis sumbu, langkah status aktif berdenyut, dan pesan chat langsung beranimasi seperti chat pesanan.
+
 ## [8.25.16] - 2026-12-15
 
 ### Peningkatan
