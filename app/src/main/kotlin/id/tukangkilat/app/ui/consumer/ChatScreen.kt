@@ -285,7 +285,14 @@ private fun ChatBubble(message: MessageDto, mine: Boolean) {
         Column(
             modifier = Modifier
                 .widthIn(max = 280.dp)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(
+                    RoundedCornerShape(
+                        topStart = 16.dp,
+                        topEnd = 16.dp,
+                        bottomStart = if (mine) 16.dp else 4.dp,
+                        bottomEnd = if (mine) 4.dp else 16.dp
+                    )
+                )
                 .background(if (mine) TKColor.Orange else TKColor.Card)
                 .padding(10.dp)
         ) {

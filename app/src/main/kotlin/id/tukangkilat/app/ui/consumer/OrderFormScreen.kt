@@ -10,7 +10,10 @@ import androidx.core.content.FileProvider
 import java.io.File
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -393,20 +396,36 @@ fun OrderFormScreen(
             Spacer(Modifier.height(18.dp))
 
             // service picker (compact)
+            val chipHaptic = rememberTkHaptics()
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 state.services.forEach { service ->
-                    val selected = service.id == state.selectedServiceId
-                    Text(
-                        service.name,
-                        color = if (selected) TKColor.TextOnAccent else TKColor.Mist,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(if (selected) TKColor.Orange else TKColor.InkSoft)
-                            .clickable { viewModel.selectService(service.id) }
-                            .padding(horizontal = 12.dp, vertical = 8.dp)
-                    )
+                    key(service.id) {
+                        val selected = service.id == state.selectedServiceId
+                        val chipDuration = rememberMotionDuration(TKMotionDurations.Short)
+                        val chipBg by animateColorAsState(
+                            targetValue = if (selected) TKColor.Orange else TKColor.InkSoft,
+                            animationSpec = tween(chipDuration, easing = TKMotionEasing.Standard),
+                            label = "serviceChipBg"
+                        )
+                        val chipFg by animateColorAsState(
+                            targetValue = if (selected) TKColor.TextOnAccent else TKColor.Mist,
+                            animationSpec = tween(chipDuration, easing = TKMotionEasing.Standard),
+                            label = "serviceChipFg"
+                        )
+                        val chipPress = remember { MutableInteractionSource() }
+                        Text(
+                            service.name,
+                            color = chipFg,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(16.dp))
+                                .clickable(interactionSource = chipPress) { chipHaptic(); viewModel.selectService(service.id) }
+                                .tkPressScale(chipPress, pressedScale = 0.94f)
+                                .background(chipBg)
+                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                        )
+                    }
                 }
             }
             Spacer(Modifier.height(18.dp))
@@ -428,18 +447,33 @@ fun OrderFormScreen(
             Spacer(Modifier.height(TKSpacing.Xs))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("RINGAN" to "Ringan", "SEDANG" to "Sedang", "BERAT" to "Berat").forEach { (value, label) ->
-                    val selected = state.severity == value
-                    Text(
-                        label,
-                        color = if (selected) TKColor.TextOnAccent else TKColor.Mist,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(if (selected) TKColor.Orange else TKColor.Card)
-                            .clickable { viewModel.onSeverity(value) }
-                            .padding(horizontal = 16.dp, vertical = 10.dp)
-                    )
+                    key(value) {
+                        val selected = state.severity == value
+                        val chipDuration = rememberMotionDuration(TKMotionDurations.Short)
+                        val chipBg by animateColorAsState(
+                            targetValue = if (selected) TKColor.Orange else TKColor.Card,
+                            animationSpec = tween(chipDuration, easing = TKMotionEasing.Standard),
+                            label = "severityChipBg"
+                        )
+                        val chipFg by animateColorAsState(
+                            targetValue = if (selected) TKColor.TextOnAccent else TKColor.Mist,
+                            animationSpec = tween(chipDuration, easing = TKMotionEasing.Standard),
+                            label = "severityChipFg"
+                        )
+                        val chipPress = remember { MutableInteractionSource() }
+                        Text(
+                            label,
+                            color = chipFg,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(16.dp))
+                                .clickable(interactionSource = chipPress) { chipHaptic(); viewModel.onSeverity(value) }
+                                .tkPressScale(chipPress, pressedScale = 0.94f)
+                                .background(chipBg)
+                                .padding(horizontal = 16.dp, vertical = 10.dp)
+                        )
+                    }
                 }
             }
             Spacer(Modifier.height(10.dp))

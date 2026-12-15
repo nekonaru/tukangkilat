@@ -167,12 +167,16 @@ private fun ActivityBar(label: String, count: Int, max: Int, index: Int, modifie
     )
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
-            Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(6.dp))
-                .background(TKColor.InkLine.copy(alpha = 0.22f)),
+            Modifier.fillMaxWidth().height(64.dp),
             contentAlignment = Alignment.BottomCenter
         ) {
             Box(
-                Modifier.fillMaxWidth().height(animatedHeight).clip(RoundedCornerShape(6.dp))
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(1.dp)
+                    .background(MaterialTheme.colorScheme.outlineVariant)
+            )
+            Box(
+                Modifier.fillMaxWidth().height(animatedHeight)
+                    .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 0.dp, bottomEnd = 0.dp))
                     .background(if (count > 0) TKColor.Orange else TKColor.InkLine)
             )
         }

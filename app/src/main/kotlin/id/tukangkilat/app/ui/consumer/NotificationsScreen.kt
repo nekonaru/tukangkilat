@@ -102,7 +102,7 @@ fun NotificationsScreen(
             FilterChip(
                 selected = unreadOnly,
                 onClick = { unreadOnly = !unreadOnly },
-                label = { Text(if (unreadOnly) "Belum dibaca" else "Semua") }
+                label = { Text("Belum dibaca") }
             )
             TextButton(onClick = { viewModel.markAllRead() }, enabled = allItems.isNotEmpty()) {
                 Text("Tandai dibaca", color = if (allItems.isEmpty()) TKColor.Mist else TKColor.AccentText)
