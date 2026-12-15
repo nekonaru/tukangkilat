@@ -393,7 +393,9 @@ fun DirectChatScreen(
                     items(state.messages.filter {
                         it.pinned && (state.search.isBlank() || it.body.contains(state.search, true))
                     }, key = { "pin${it.id}" }) { message ->
-                        Text("Tersemat: ${message.body}", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                        Column(Modifier.animateItem()) {
+                            Text("Tersemat: ${message.body}", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                        }
                     }
                     items(
                         state.messages.filter { it.pinned.not() &&
@@ -401,6 +403,7 @@ fun DirectChatScreen(
                         key = { it.id }
                     ) { message ->
                         val mine = message.senderId == state.myUserId
+                        Column(Modifier.animateItem()) {
                         ChatBubble(
                             text = message.body,
                             time = chatTime(message.createdAt),
@@ -440,6 +443,7 @@ fun DirectChatScreen(
                             TextButton(onClick = { viewModel.report(message.id, technicianSide, "Pesan tidak pantas") }) {
                                 Text("Laporkan pesan", style = MaterialTheme.typography.labelSmall)
                             }
+                        }
                         }
                     }
                 }
