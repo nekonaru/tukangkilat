@@ -5,9 +5,15 @@ import id.tukangkilat.app.ui.theme.TKSpacing
 
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -38,7 +44,13 @@ import id.tukangkilat.app.ui.components.AvatarCircle
 import id.tukangkilat.app.ui.components.EmptyView
 import id.tukangkilat.app.ui.components.ModeTukangChip
 import id.tukangkilat.app.ui.components.ScreenHeader
+import id.tukangkilat.app.ui.components.TKMotionDurations
+import id.tukangkilat.app.ui.components.TKMotionEasing
 import id.tukangkilat.app.ui.components.rememberAppActive
+import id.tukangkilat.app.ui.components.rememberMotionDuration
+import id.tukangkilat.app.ui.components.rememberReduceMotion
+import id.tukangkilat.app.ui.components.rememberTkHaptics
+import id.tukangkilat.app.ui.components.tkPressScale
 import id.tukangkilat.app.ui.theme.TKColor
 import id.tukangkilat.app.ui.util.cleanApiError
 import id.tukangkilat.shared.Format
@@ -257,6 +269,26 @@ private fun OfferCard(
     val seconds = secondsLeft()
     val mm = seconds / 60
     val ss = seconds % 60
+    val reduceMotion = rememberReduceMotion()
+    val remainingFraction by animateFloatAsState(
+        targetValue = (seconds / 60f).coerceIn(0f, 1f),
+        animationSpec = if (reduceMotion) snap() else tween(1000, easing = LinearEasing),
+        label = "offerRemaining"
+    )
+    val chipDuration = rememberMotionDuration(TKMotionDurations.Short)
+    val chipBg by animateColorAsState(
+        targetValue = if (seconds <= 15) TKColor.Red else TKColor.OrangeSoft,
+        animationSpec = tween(chipDuration, easing = TKMotionEasing.Standard),
+        label = "offerChipBg"
+    )
+    val barColor by animateColorAsState(
+        targetValue = if (seconds <= 15) TKColor.Red else TKColor.Orange,
+        animationSpec = tween(chipDuration, easing = TKMotionEasing.Standard),
+        label = "offerBarColor"
+    )
+    val acceptSource = remember { MutableInteractionSource() }
+    val rejectSource = remember { MutableInteractionSource() }
+    val haptic = rememberTkHaptics()
 
     Column(
         modifier = Modifier
@@ -275,7 +307,7 @@ private fun OfferCard(
             Box(
                 modifier = Modifier
                     .clip(TKShape.Field)
-                    .background(if (seconds <= 15) TKColor.Red else TKColor.OrangeSoft)
+                    .background(chipBg)
                     .padding(horizontal = 10.dp, vertical = 5.dp)
             ) {
                 Text(
@@ -292,19 +324,28 @@ private fun OfferCard(
         OfferRow(Icons.Filled.Place, "%.1f km dari lokasi kamu".format(offer.distanceKm))
         OfferRow(Icons.Filled.Schedule, "${offer.scheduledDate} · ${offer.slotLabel}")
         OfferRow(Icons.Filled.ElectricBolt, "Estimasi pendapatan ${Format.rupiah(offer.estimatedPayout)}")
+        Spacer(Modifier.height(10.dp))
+        Box(
+            Modifier.fillMaxWidth().height(6.dp).clip(TKShape.Pill)
+                .background(TKColor.InkLine.copy(alpha = 0.5f))
+        ) {
+            Box(Modifier.fillMaxWidth(remainingFraction).fillMaxHeight().background(barColor))
+        }
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedButton(
                 onClick = onReject,
-                modifier = Modifier.weight(1f).heightIn(min = TKSpacing.MinTouch),
+                interactionSource = rejectSource,
+                modifier = Modifier.weight(1f).tkPressScale(rejectSource).heightIn(min = TKSpacing.MinTouch),
                 shape = TKShape.Media,
                 border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.CreamText),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = TKColor.TextPrimary)
             ) { Text("Tolak", fontWeight = FontWeight.Bold) }
             Button(
-                onClick = onAccept,
+                onClick = { haptic(); onAccept() },
                 enabled = seconds > 0,
-                modifier = Modifier.weight(1.5f).heightIn(min = TKSpacing.MinTouch),
+                interactionSource = acceptSource,
+                modifier = Modifier.weight(1.5f).tkPressScale(acceptSource).heightIn(min = TKSpacing.MinTouch),
                 shape = TKShape.Media,
                 colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange, contentColor = TKColor.OnAccent)
             ) { Text("Terima tawaran", fontWeight = FontWeight.Bold) }

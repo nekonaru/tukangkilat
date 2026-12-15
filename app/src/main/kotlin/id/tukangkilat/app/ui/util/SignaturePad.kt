@@ -16,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -48,25 +50,30 @@ fun SignaturePad(onSaved: (String) -> Unit) {
                             current.add(change.position)
                         },
                         onDragEnd = {
-                            if (current.size > 1) paths.add(current.toList())
+                            if (current.isNotEmpty()) paths.add(current.toList())
                             current.clear()
                         }
                     )
                 }
         ) {
             (paths + listOf(current.toList())).forEach { points ->
-                if (points.size > 1) {
-                    val path = Path().apply {
-                        moveTo(points.first().x, points.first().y)
-                        points.drop(1).forEach { lineTo(it.x, it.y) }
-                    }
-                    drawPath(path, androidx.compose.ui.graphics.Color.Black, style = Stroke(width = 4f))
+                when {
+                    points.size > 1 -> drawPath(
+                        path = smoothPath(points),
+                        color = androidx.compose.ui.graphics.Color.Black,
+                        style = Stroke(width = 4f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                    )
+                    points.size == 1 -> drawCircle(
+                        color = androidx.compose.ui.graphics.Color.Black,
+                        radius = 2f,
+                        center = points.first()
+                    )
                 }
             }
         }
         Row {
             TextButton(onClick = {
-                if (current.size > 1) paths.add(current.toList())
+                if (current.isNotEmpty()) paths.add(current.toList())
                 current.clear()
             }) { Text("Selesai", maxLines = 1) }
             TextButton(onClick = {
@@ -87,10 +94,16 @@ fun SignaturePad(onSaved: (String) -> Unit) {
                     isAntiAlias = true
                     style = android.graphics.Paint.Style.STROKE
                     strokeWidth = 5f
+                    strokeCap = android.graphics.Paint.Cap.ROUND
+                    strokeJoin = android.graphics.Paint.Join.ROUND
                 }
                 finished.forEach { points ->
-                    for (i in 1 until points.size) {
-                        canvas.drawLine(points[i - 1].x, points[i - 1].y, points[i].x, points[i].y, paint)
+                    if (points.size > 1) {
+                        canvas.drawPath(smoothAndroidPath(points), paint)
+                    } else if (points.size == 1) {
+                        paint.style = android.graphics.Paint.Style.FILL
+                        canvas.drawCircle(points.first().x, points.first().y, 2.5f, paint)
+                        paint.style = android.graphics.Paint.Style.STROKE
                     }
                 }
                 val bytes = ByteArrayOutputStream()
@@ -99,4 +112,36 @@ fun SignaturePad(onSaved: (String) -> Unit) {
             }) { Text("Simpan", maxLines = 1) }
         }
     }
+}
+
+/** Midpoint quadratic smoothing so strokes curve instead of connecting dots with straight segments. */
+private fun smoothPath(points: List<Offset>): Path = Path().apply {
+    if (points.isEmpty()) return@apply
+    moveTo(points.first().x, points.first().y)
+    if (points.size == 2) {
+        lineTo(points[1].x, points[1].y)
+        return@apply
+    }
+    for (i in 1 until points.size - 1) {
+        val p = points[i]
+        val next = points[i + 1]
+        quadraticBezierTo(p.x, p.y, (p.x + next.x) / 2f, (p.y + next.y) / 2f)
+    }
+    lineTo(points.last().x, points.last().y)
+}
+
+/** Same smoothing for the exported PNG so the saved signature matches the preview. */
+private fun smoothAndroidPath(points: List<Offset>): android.graphics.Path = android.graphics.Path().apply {
+    if (points.isEmpty()) return@apply
+    moveTo(points.first().x, points.first().y)
+    if (points.size == 2) {
+        lineTo(points[1].x, points[1].y)
+        return@apply
+    }
+    for (i in 1 until points.size - 1) {
+        val p = points[i]
+        val next = points[i + 1]
+        quadTo(p.x, p.y, (p.x + next.x) / 2f, (p.y + next.y) / 2f)
+    }
+    lineTo(points.last().x, points.last().y)
 }

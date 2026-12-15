@@ -1,11 +1,16 @@
 package id.tukangkilat.app.ui.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.contentDescription
@@ -13,12 +18,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 
-/** Lightweight native bar chart. No external chart dependency. */
+/** Lightweight native bar chart with staggered grow-in. No external chart dependency. */
 @Composable
 fun TKBarChart(
     values: List<Float>,
@@ -26,7 +29,22 @@ fun TKBarChart(
     modifier: Modifier = Modifier
 ) {
     if (values.isEmpty()) return
+    val reduceMotion = rememberReduceMotion()
+    val progressAnim = remember { Animatable(if (reduceMotion) 1f else 0f) }
+    LaunchedEffect(values) {
+        if (reduceMotion) {
+            progressAnim.snapTo(1f)
+        } else {
+            progressAnim.snapTo(0f)
+            progressAnim.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(TKMotionDurations.Long, easing = TKMotionEasing.Emphasized)
+            )
+        }
+    }
+    val progress = progressAnim.value
     val color = MaterialTheme.colorScheme.tertiary
+    val highlight = MaterialTheme.colorScheme.primary
     val track = MaterialTheme.colorScheme.surfaceVariant
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val measurer: TextMeasurer = rememberTextMeasurer()
@@ -41,26 +59,35 @@ fun TKBarChart(
         val count = values.size
         val slot = size.width / count
         val barWidth = slot * 0.55f
+        val corner = CornerRadius(barWidth / 2f, barWidth / 2f)
+        val chartHeight = size.height - 28f
         values.forEachIndexed { index, value ->
             val left = index * slot + (slot - barWidth) / 2
-            val height = (value / max) * (size.height - 28f)
-            drawRect(
+            // Each bar grows in its own delayed window of the shared progress.
+            val localRaw = ((progress - index * 0.06f) / 0.55f).coerceIn(0f, 1f)
+            val eased = 1f - (1f - localRaw) * (1f - localRaw) * (1f - localRaw)
+            val height = (value / max) * chartHeight * eased
+            drawRoundRect(
                 color = track.copy(alpha = 0.35f),
                 topLeft = Offset(left, 0f),
-                size = Size(barWidth, size.height - 28f)
+                size = Size(barWidth, chartHeight),
+                cornerRadius = corner
             )
-            drawRect(
-                color = color,
-                topLeft = Offset(left, size.height - 28f - height),
-                size = Size(barWidth, height)
-            )
+            if (height > 0f) {
+                drawRoundRect(
+                    color = if (value >= max) highlight else color,
+                    topLeft = Offset(left, chartHeight - height),
+                    size = Size(barWidth, height),
+                    cornerRadius = corner
+                )
+            }
             if (index < labels.size) {
                 val text = labels[index]
                 val layout = measurer.measure(
                     text = text,
                     style = textStyle,
                     constraints = Constraints(maxWidth = slot.toInt().coerceAtLeast(1)),
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     maxLines = 1
                 )
                 drawText(
