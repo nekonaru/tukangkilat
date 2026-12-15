@@ -17,6 +17,13 @@ import androidx.compose.runtime.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -39,6 +46,8 @@ import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import id.tukangkilat.app.R
 import id.tukangkilat.app.data.local.LocalBackend
+import id.tukangkilat.app.ui.components.TKMotionDurations
+import id.tukangkilat.app.ui.components.TKMotionEasing
 import id.tukangkilat.app.ui.components.rememberReduceMotion
 import id.tukangkilat.app.ui.components.TKNavigationBar
 import id.tukangkilat.app.ui.components.TKPrimaryButton
@@ -110,6 +119,13 @@ object Routes {
     const val A_ORDERS = "admin/orders"
     const val A_SERVICES = "admin/services"
     const val A_PROMO = "admin/promo"
+
+    /** Destinations behind the bottom bar. Switching between them fades through instead of sliding. */
+    val topLevel = setOf(
+        LOGIN, C_HOME, C_ORDERS, C_CHATS, C_ACCOUNT,
+        T_HOME, T_JOBS, T_EARNINGS, T_ACCOUNT,
+        A_VERIFY, A_REPORTS, A_SERVICES, A_PROMO, A_SUMMARY
+    )
 
     fun status(orderId: Long) = "consumer/order/$orderId/status"
     fun payment(orderId: Long) = "consumer/order/$orderId/payment"
@@ -255,10 +271,19 @@ fun TukangKilatApp(
         else -> false
     }
 
+    val reduceMotion = rememberReduceMotion()
+    val navDuration = if (reduceMotion) 0 else TKMotionDurations.Screen
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         bottomBar = {
-            if (showBottomBar) {
+            AnimatedVisibility(
+                visible = showBottomBar,
+                enter = fadeIn(tween(navDuration, easing = TKMotionEasing.Emphasized)) +
+                    slideInVertically(tween(navDuration, easing = TKMotionEasing.Emphasized)) { it },
+                exit = fadeOut(tween(navDuration, easing = TKMotionEasing.Accelerate)) +
+                    slideOutVertically(tween(navDuration, easing = TKMotionEasing.Accelerate)) { it }
+            ) {
                 TKNavigationBar(roleName, currentRoute ?: "") { route ->
                     // Navigating to a tab must always emit a new destination. popUpTo(route)
                     // made the call a no-op when that tab was already in the back stack.
@@ -270,7 +295,39 @@ fun TukangKilatApp(
         NavHost(
             navController = navController,
             startDestination = startDestination,
-            modifier = Modifier.padding(padding)
+            modifier = Modifier.padding(padding),
+            enterTransition = {
+                if (targetState.destination.route in Routes.topLevel) {
+                    fadeIn(tween(navDuration, easing = TKMotionEasing.Emphasized))
+                } else {
+                    fadeIn(tween(navDuration, easing = TKMotionEasing.Emphasized)) +
+                        slideInHorizontally(tween(navDuration, easing = TKMotionEasing.Emphasized)) { it / 8 }
+                }
+            },
+            exitTransition = {
+                if (targetState.destination.route in Routes.topLevel) {
+                    fadeOut(tween(navDuration, easing = TKMotionEasing.Accelerate))
+                } else {
+                    fadeOut(tween(navDuration, easing = TKMotionEasing.Accelerate)) +
+                        slideOutHorizontally(tween(navDuration, easing = TKMotionEasing.Accelerate)) { -it / 8 }
+                }
+            },
+            popEnterTransition = {
+                if (targetState.destination.route in Routes.topLevel) {
+                    fadeIn(tween(navDuration, easing = TKMotionEasing.Emphasized))
+                } else {
+                    fadeIn(tween(navDuration, easing = TKMotionEasing.Emphasized)) +
+                        slideInHorizontally(tween(navDuration, easing = TKMotionEasing.Emphasized)) { -it / 8 }
+                }
+            },
+            popExitTransition = {
+                if (targetState.destination.route in Routes.topLevel) {
+                    fadeOut(tween(navDuration, easing = TKMotionEasing.Accelerate))
+                } else {
+                    fadeOut(tween(navDuration, easing = TKMotionEasing.Accelerate)) +
+                        slideOutHorizontally(tween(navDuration, easing = TKMotionEasing.Accelerate)) { it / 8 }
+                }
+            }
         ) {
             // ---------- Auth ----------
             composable(Routes.LOGIN) {
