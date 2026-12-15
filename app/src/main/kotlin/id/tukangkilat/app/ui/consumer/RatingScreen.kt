@@ -8,6 +8,7 @@ import id.tukangkilat.app.ui.theme.TKShape
 import id.tukangkilat.app.ui.theme.TKSpacing
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -19,6 +20,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -303,19 +305,34 @@ private fun RatingForm(
             Spacer(Modifier.height(18.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 QUICK_TAGS.forEach { tag ->
-                    val selected = tag in state.tags
-                    Text(
-                        tag,
-                        color = if (selected) TKColor.TextOnAccent else TKColor.AccentText,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(if (selected) TKColor.Orange else TKColor.Card)
-                            .border(1.dp, TKColor.AccentText, RoundedCornerShape(16.dp))
-                            .clickable { onToggleTag(tag) }
-                            .padding(horizontal = TKSpacing.Screen, vertical = 9.dp)
-                    )
+                    key(tag) {
+                        val selected = tag in state.tags
+                        val tagDuration = rememberMotionDuration(TKMotionDurations.Short)
+                        val tagBg by animateColorAsState(
+                            targetValue = if (selected) TKColor.Orange else TKColor.Card,
+                            animationSpec = tween(tagDuration, easing = TKMotionEasing.Standard),
+                            label = "tagBg"
+                        )
+                        val tagFg by animateColorAsState(
+                            targetValue = if (selected) TKColor.TextOnAccent else TKColor.AccentText,
+                            animationSpec = tween(tagDuration, easing = TKMotionEasing.Standard),
+                            label = "tagFg"
+                        )
+                        val tagPress = remember { MutableInteractionSource() }
+                        Text(
+                            tag,
+                            color = tagFg,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(16.dp))
+                                .clickable(interactionSource = tagPress) { haptic(); onToggleTag(tag) }
+                                .tkPressScale(tagPress, pressedScale = 0.94f)
+                                .background(tagBg)
+                                .border(1.dp, TKColor.AccentText, RoundedCornerShape(16.dp))
+                                .padding(horizontal = TKSpacing.Screen, vertical = 9.dp)
+                        )
+                    }
                 }
             }
             Spacer(Modifier.height(TKSpacing.Sm))
@@ -450,6 +467,12 @@ internal fun ReceiptContent(order: OrderDto, onBack: () -> Unit, isFavorite: Boo
             Spacer(Modifier.height(20.dp))
             ShareReceiptButton(order)
             Spacer(Modifier.height(10.dp))
+            val reduceMotion = rememberReduceMotion()
+            val favScale by animateFloatAsState(
+                targetValue = if (isFavorite) 1f else 0.85f,
+                animationSpec = if (reduceMotion) snap() else TKMotionSprings.Pop,
+                label = "favStar"
+            )
             OutlinedButton(
                 onClick = onToggleFavorite,
                 modifier = Modifier.fillMaxWidth().height(52.dp),
@@ -461,7 +484,10 @@ internal fun ReceiptContent(order: OrderDto, onBack: () -> Unit, isFavorite: Boo
                     if (isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
                     null,
                     tint = TKColor.TextAccent,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(20.dp).graphicsLayer {
+                        scaleX = favScale
+                        scaleY = favScale
+                    }
                 )
                 Spacer(Modifier.width(10.dp))
                 Text(if (isFavorite) "Teknisi favorit" else "Simpan teknisi favorit", fontWeight = FontWeight.SemiBold)
