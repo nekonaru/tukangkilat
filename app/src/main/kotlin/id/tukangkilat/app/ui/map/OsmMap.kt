@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -27,10 +25,8 @@ import id.tukangkilat.app.BuildConfig
 import id.tukangkilat.app.R
 import id.tukangkilat.app.ui.theme.TKColor
 import org.osmdroid.config.Configuration
-import org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
-import org.osmdroid.util.MapTileIndex
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 
@@ -40,20 +36,6 @@ data class MapMarker(
     val title: String,
     val isHome: Boolean
 )
-
-/** Dark CARTO basemap tiles so the map matches the dark theme. */
-private class DarkTileSource : OnlineTileSourceBase(
-    "CartoDark", 0, 19, 256, ".png", arrayOf("a", "b", "c", "d")
-) {
-    override fun getTileURLString(pMapTileIndex: Long): String {
-        val x = MapTileIndex.getX(pMapTileIndex)
-        val y = MapTileIndex.getY(pMapTileIndex)
-        val z = MapTileIndex.getZoom(pMapTileIndex)
-        val sub = ((x + y) % 4 + 4) % 4
-        val host = arrayOf("a", "b", "c", "d")[sub]
-        return "https://$host.basemaps.cartocdn.com/dark_all/$z/$x/$y.png"
-    }
-}
 
 /** Minimal OpenStreetMap view with markers (no API key required). */
 @Composable
@@ -65,8 +47,6 @@ fun OsmMap(
     zoom: Double = 16.0
 ) {
     var lastSignature by remember { mutableStateOf("") }
-    var lastDark by remember { mutableStateOf<Boolean?>(null) }
-    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val pinTint = TKColor.Orange
     val homeTint = TKColor.Green
     Box(modifier = modifier.clip(RoundedCornerShape(16.dp))) {
@@ -75,7 +55,7 @@ fun OsmMap(
             factory = { context ->
                 Configuration.getInstance().setUserAgentValue(BuildConfig.APPLICATION_ID)
                 MapView(context).apply {
-                    setTileSource(if (dark) DarkTileSource() else TileSourceFactory.MAPNIK)
+                    setTileSource(TileSourceFactory.MAPNIK)
                     setMultiTouchControls(true)
                     layoutParams = android.widget.FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
@@ -84,12 +64,7 @@ fun OsmMap(
                 }
             },
             update = { map ->
-                if (dark != lastDark) {
-                    map.setTileSource(if (dark) DarkTileSource() else TileSourceFactory.MAPNIK)
-                    lastDark = dark
-                    lastSignature = ""
-                }
-                val signature = "$dark,$centerLat,$centerLng,$zoom|" +
+                val signature = "$centerLat,$centerLng,$zoom|" +
                     markers.joinToString { "${it.lat},${it.lng},${it.title},${it.isHome}" }
                 if (signature == lastSignature) return@AndroidView
                 lastSignature = signature
@@ -115,7 +90,7 @@ fun OsmMap(
             }
         )
         Text(
-            if (dark) "© OpenStreetMap contributors © CARTO" else "© OpenStreetMap contributors",
+            "© OpenStreetMap contributors",
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .padding(6.dp)
