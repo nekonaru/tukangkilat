@@ -685,33 +685,6 @@ fun SkeletonCard() {
 }
 
 @Composable
-fun AvailabilitySwitch(online: Boolean, onChange: (Boolean) -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    val extended = tukangKilatColors()
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = TKSpacing.MinTouch).background(scheme.surfaceContainer, TKShape.Card)
-            .padding(horizontal = TKSpacing.Sm),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            if (online) "Kamu sedang online" else "Kamu sedang offline",
-            style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.weight(1f)
-        )
-        Switch(
-            checked = online,
-            onCheckedChange = onChange,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = scheme.onPrimary,
-                checkedTrackColor = extended.success,
-                uncheckedThumbColor = scheme.onSurfaceVariant,
-                uncheckedTrackColor = scheme.surfaceVariant
-            )
-        )
-    }
-}
-
-@Composable
 fun TKFab(icon: ImageVector, description: String, onClick: () -> Unit) {
     FloatingActionButton(
         onClick = onClick,
@@ -852,7 +825,6 @@ private fun DesignCatalog() {
         item { ChoiceFilterChip("Listrik", true) {} }
         item { ChoiceFilterChip("AC", false) {} }
         item { SkeletonCard() }
-        item { AvailabilitySwitch(true) {} }
         item { TKSegmentedControl(listOf("Semua", "Aktif", "Selesai"), 1, {}) }
         item {
             TKGroupedSection("Pengaturan") {

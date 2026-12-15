@@ -1,21 +1,29 @@
 package id.tukangkilat.app.ui.map
 
 import android.view.ViewGroup
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.requiredHeight
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.graphics.drawable.DrawableCompat
 import id.tukangkilat.app.BuildConfig
+import id.tukangkilat.app.R
+import id.tukangkilat.app.ui.theme.TKColor
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
@@ -39,6 +47,8 @@ fun OsmMap(
     zoom: Double = 16.0
 ) {
     var lastSignature by remember { mutableStateOf("") }
+    val pinTint = TKColor.Orange
+    val homeTint = TKColor.Green
     Box(modifier = modifier.clip(RoundedCornerShape(16.dp))) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
@@ -62,17 +72,32 @@ fun OsmMap(
                 map.controller.setCenter(GeoPoint(centerLat, centerLng))
                 map.overlays.clear()
                 markers.forEach { marker ->
-                    val iconRes = if (marker.isHome) android.R.drawable.ic_menu_myplaces else android.R.drawable.ic_menu_mylocation
+                    val iconRes = R.drawable.ic_map_pin
+                    val tint = if (marker.isHome) homeTint else pinTint
+                    val drawable = context_icon(map.context, iconRes).mutate()
+                    val wrapped = DrawableCompat.wrap(drawable)
+                    DrawableCompat.setTint(wrapped, tint.toArgb())
+                    wrapped.setBounds(0, 0, 84, 84)
                     val m = Marker(map).apply {
                         position = GeoPoint(marker.lat, marker.lng)
                         setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                         title = marker.title
-                        setIcon(context_icon(map.context, iconRes))
+                        setIcon(wrapped)
                     }
                     map.overlays.add(m)
                 }
                 map.invalidate()
             }
+        )
+        Text(
+            "© OpenStreetMap contributors",
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(6.dp)
+                .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(4.dp))
+                .padding(horizontal = 6.dp, vertical = 2.dp),
+            color = Color.White,
+            fontSize = 9.sp
         )
     }
 }

@@ -41,6 +41,7 @@ import id.tukangkilat.app.R
 import id.tukangkilat.app.data.local.LocalBackend
 import id.tukangkilat.app.ui.components.rememberReduceMotion
 import id.tukangkilat.app.ui.components.TKNavigationBar
+import id.tukangkilat.app.ui.components.TKPrimaryButton
 import id.tukangkilat.app.ui.admin.*
 import id.tukangkilat.app.ui.auth.*
 import id.tukangkilat.app.ui.consumer.*
@@ -195,9 +196,11 @@ fun TukangKilatApp(
                     Spacer(Modifier.height(TKSpacing.Xs))
                     Text(startupError ?: "", color = TKColor.Mist, fontSize = 12.sp)
                     Spacer(Modifier.height(TKSpacing.Sm))
-                    Button(onClick = { scope.launch { LocalBackend.retry(context.applicationContext) } }) {
-                        Text("Coba lagi")
-                    }
+                    TKPrimaryButton(
+                        "Coba lagi",
+                        onClick = { scope.launch { LocalBackend.retry(context.applicationContext) } },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
         }
