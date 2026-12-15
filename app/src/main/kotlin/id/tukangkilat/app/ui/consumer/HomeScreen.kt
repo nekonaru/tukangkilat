@@ -8,6 +8,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.Image
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -29,6 +33,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.semantics.contentDescription
@@ -45,6 +52,11 @@ import id.tukangkilat.app.data.repository.OrderRepository
 import id.tukangkilat.app.ui.components.StatusChip
 import id.tukangkilat.app.ui.components.tkPressScale
 import id.tukangkilat.app.ui.components.tkScreenEnter
+import id.tukangkilat.app.ui.components.TKMotionDurations
+import id.tukangkilat.app.ui.components.TKMotionEasing
+import id.tukangkilat.app.ui.components.TKMotionSprings
+import id.tukangkilat.app.ui.components.rememberMotionDuration
+import id.tukangkilat.app.ui.components.rememberReduceMotion
 import id.tukangkilat.app.ui.components.tkStaggeredEnter
 import id.tukangkilat.app.ui.components.EmptyView
 import id.tukangkilat.app.ui.components.ErrorView
@@ -231,10 +243,25 @@ fun HomeScreen(
                     }
                     Spacer(Modifier.height(12.dp))
                     // search
+                    var searchFocused by remember { mutableStateOf(false) }
+                    val searchReduceMotion = rememberReduceMotion()
+                    val searchDuration = rememberMotionDuration(TKMotionDurations.Short)
+                    val searchElevation by animateDpAsState(
+                        targetValue = if (searchFocused) 8.dp else 0.dp,
+                        animationSpec = tween(searchDuration, easing = TKMotionEasing.Emphasized),
+                        label = "searchElevation"
+                    )
+                    val searchScale by animateFloatAsState(
+                        targetValue = if (searchFocused) 1.015f else 1f,
+                        animationSpec = if (searchReduceMotion) snap() else TKMotionSprings.Enter,
+                        label = "searchScale"
+                    )
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp)
+                            .shadow(searchElevation, TKShape.Button)
+                            .graphicsLayer { scaleX = searchScale; scaleY = searchScale }
                             .clip(TKShape.Button)
                             .background(TKColor.Orange)
                             .padding(horizontal = TKSpacing.Sm)
@@ -247,7 +274,7 @@ fun HomeScreen(
                         androidx.compose.foundation.text.BasicTextField(
                             value = state.query,
                             onValueChange = viewModel::onQuery,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).onFocusChanged { searchFocused = it.isFocused },
                             textStyle = androidx.compose.ui.text.TextStyle(
                                 color = TKColor.TextOnAccent,
                                 fontSize = 15.sp,
