@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.18] - 2026-12-16
+
+### Improvements
+
+- **Baseline admin chart.** Daily activity bars now grow from a dashed baseline instead of placeholder slot blocks, with a readable stub at zero.
+- **Animated form chips and chat tails.** Service and severity chips cross-fade and tick on selection, chat bubbles gain sender-side tail corners, home shortcut rows scale on press, and the notifications filter keeps a static label.
+
 ## [8.25.17] - 2026-12-15
 
 ### Improvements
