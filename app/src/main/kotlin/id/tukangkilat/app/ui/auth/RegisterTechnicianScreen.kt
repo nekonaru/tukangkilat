@@ -214,7 +214,7 @@ fun RegisterTechnicianScreen(
                 ) {
                     Icon(
                         if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                        "Tampilkan password",
+                        if (passwordVisible) "Sembunyikan password" else "Tampilkan password",
                         tint = TKColor.TextSecondary
                     )
                 }
@@ -235,7 +235,7 @@ fun RegisterTechnicianScreen(
                 ) {
                     Icon(
                         if (confirmVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                        "Tampilkan password",
+                        if (confirmVisible) "Sembunyikan password" else "Tampilkan password",
                         tint = TKColor.TextSecondary
                     )
                 }

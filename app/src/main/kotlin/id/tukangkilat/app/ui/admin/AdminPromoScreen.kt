@@ -22,6 +22,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -214,6 +216,7 @@ private fun PromoRow(promo: PromoCodeDto, onToggle: () -> Unit) {
             Switch(
                 checked = promo.isActive,
                 onCheckedChange = { onToggle() },
+                modifier = Modifier.semantics { contentDescription = "Aktifkan promo ${promo.code}" },
                 colors = SwitchDefaults.colors(
                     checkedThumbColor = TKColor.White,
                     checkedTrackColor = TKColor.Orange,
