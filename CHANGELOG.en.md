@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.19] - 2026-12-16
+
+### Fixed
+
+- **LAN server starts again.** `start-lan-server.bat` failed with "DB_PASSWORD is required" because the local H2 database was rejected when its password was empty. Local H2 now accepts empty credentials, while PostgreSQL still requires a real password.
+- **Clearer server screen.** The script shows the real Wi-Fi address (no more 169.254 addresses or a truncated `http://1:8080`), the ready-to-use URL, demo accounts, and a plain-language failure checklist. An old incompatible database is moved to `data-lama-<timestamp>` automatically instead of blocking startup, and it is never deleted.
+
 ## [8.25.18] - 2026-12-16
 
 ### Improvements
