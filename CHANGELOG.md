@@ -4,6 +4,13 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.25.19] - 2026-12-16
+
+### Diperbaiki
+
+- **Server LAN bisa jalan lagi.** `start-lan-server.bat` gagal dengan "DB_PASSWORD is required" karena database H2 lokal ditolak saat password kosong. H2 lokal kini menerima kredensial kosong, sementara PostgreSQL tetap wajib password asli.
+- **Layar server lebih jelas.** Script menampilkan alamat Wi-Fi yang benar (bukan 169.254 atau `http://1:8080` yang terpotong), alamat siap pakai, akun demo, dan daftar periksa kegagalan berbahasa Indonesia. Database lama yang tidak cocok dipindah otomatis ke `data-lama-<tanggal>` alih-alih menghalangi, dan tidak pernah dihapus.
+
 ## [8.25.18] - 2026-12-16
 
 ### Peningkatan
