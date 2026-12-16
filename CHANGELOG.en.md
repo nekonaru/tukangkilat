@@ -4,6 +4,22 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.26.0] - 2026-12-16
+
+### New features
+
+- **Multi-phone pairing.** The backend serves a `/pair` page whose QR sets the server address on another phone (`tukangkilat://server` link), the server dialogs can test a connection, Settings shares the address as a QR, and `start-lan-server.bat` starts a free Cloudflare tunnel when `cloudflared` is installed, so two phones share one database.
+- **Manual map pin.** The order form opens a map picker where the pin can be tapped or dragged; the point is saved as a new address for that order.
+- **Fuller catalog.** 18 services across electrical, plumbing and AC work, plus more time slots.
+
+### Improvements
+
+- **Bank payments show a Virtual Account** with a copy button; QRIS stays for digital wallets and cash has its own instructions.
+- **Order form.** Custom in-app calendar, live server slots with remaining capacity, and icon section headers.
+- **Settings.** Server status card, pairing QR, Trust Center link, and a searchable FAQ.
+- **Admin verification.** Queue count, pull-to-refresh, skill chips, rating, approve confirmation, and a busy state.
+- **Technician job.** Step progress bar and a haptic primary action.
+
 ## [8.25.19] - 2026-12-16
 
 ### Fixed

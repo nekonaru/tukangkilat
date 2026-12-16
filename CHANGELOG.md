@@ -4,6 +4,22 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.26.0] - 2026-12-16
+
+### Fitur baru
+
+- **Pairing banyak HP.** Backend menyediakan halaman `/pair` berisi QR yang mengatur alamat server di HP lain (tautan `tukangkilat://server`), dialog server bisa menguji koneksi, Settings membagikan alamat lewat QR, dan `start-lan-server.bat` menyalakan tunnel Cloudflare gratis bila `cloudflared` terpasang, sehingga dua HP berbagi satu database.
+- **Pin peta manual.** Formulir pesanan membuka pemilih peta yang pin-nya bisa diketuk atau digeser; titiknya disimpan sebagai alamat baru untuk pesanan itu.
+- **Katalog lebih lengkap.** 18 layanan untuk listrik, pipa, dan AC, plus lebih banyak slot waktu.
+
+### Peningkatan
+
+- **Pembayaran bank menampilkan Virtual Account** dengan tombol salin; QRIS tetap untuk dompet digital dan tunai punya instruksinya sendiri.
+- **Formulir pesanan.** Kalender bawaan aplikasi, slot server langsung dengan sisa kapasitas, dan header bagian berikon.
+- **Settings.** Kartu status server, QR pairing, tautan Pusat Kepercayaan, dan FAQ yang bisa dicari.
+- **Verifikasi admin.** Jumlah antrean, pull-to-refresh, chip keahlian, rating, konfirmasi setujui, dan status proses.
+- **Pekerjaan tukang.** Bar progres langkah dan aksi utama ber-haptic.
+
 ## [8.25.19] - 2026-12-16
 
 ### Diperbaiki
