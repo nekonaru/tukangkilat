@@ -40,6 +40,9 @@ dependencies {
 
     implementation(libs.bcrypt)
 
+    // Pure Java QR encoding for the /pair page. No AWT, so it also runs in the Android app.
+    implementation(libs.zxing.core)
+
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.logback.classic)

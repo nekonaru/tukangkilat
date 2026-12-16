@@ -35,6 +35,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.tukangkilat.app.data.api.BaseUrlInterceptor
+import id.tukangkilat.app.data.api.ServerProbe
 import id.tukangkilat.app.data.local.ServerConfigManager
 import id.tukangkilat.app.data.repository.AuthRepository
 import kotlinx.coroutines.flow.first
@@ -260,6 +261,9 @@ private fun ServerDialog(
     onSave: (String) -> Unit
 ) {
     var value by remember { mutableStateOf(initial) }
+    var testing by remember { mutableStateOf(false) }
+    var testResult by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
     AlertDialog(
         shape = TKShape.Sheet,
         onDismissRequest = onDismiss,
@@ -273,10 +277,41 @@ private fun ServerDialog(
                     fontSize = 12.sp
                 )
                 Spacer(Modifier.height(10.dp))
-                TextFieldDark(value = value, onValueChange = { value = it }, placeholder = "http://alamat:8080", label = "Alamat server")
-                Spacer(Modifier.height(6.dp))
+                TextFieldDark(value = value, onValueChange = { value = it; testResult = null }, placeholder = "http://alamat:8080", label = "Alamat server")
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("Emulator" to "http://10.0.2.2:8080", "Lokal" to "").forEach { (label, url) ->
+                        Text(
+                            label,
+                            color = TKColor.Mist,
+                            fontSize = 12.sp,
+                            modifier = Modifier
+                                .clip(TKShape.Pill)
+                                .background(TKColor.InkSoft)
+                                .clickable { value = url; testResult = null }
+                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(
+                        enabled = !testing,
+                        onClick = {
+                            scope.launch {
+                                testing = true
+                                testResult = null
+                                testResult = ServerProbe.probe(value.trim())
+                                    .fold({ it }, { it.message ?: "Gagal terhubung" })
+                                testing = false
+                            }
+                        }
+                    ) { Text(if (testing) "Menguji..." else "Tes koneksi", color = TKColor.AccentText) }
+                    testResult?.let {
+                        Text(it, color = TKColor.Mist, fontSize = 11.sp, maxLines = 2)
+                    }
+                }
                 Text(
-                    "Kosongkan untuk kembali ke alamat bawaan emulator.",
+                    "Kosongkan untuk backend di dalam aplikasi. Untuk 2 HP, jalankan server di laptop lalu pindai QR dari halaman http://<alamat>:8080/pair dengan kamera HP.",
                     color = TKColor.Mist,
                     fontSize = 11.sp
                 )

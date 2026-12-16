@@ -1,5 +1,6 @@
 package id.tukangkilat.app.ui.consumer
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -11,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -28,6 +30,7 @@ import id.tukangkilat.app.ui.components.*
 import id.tukangkilat.app.ui.theme.TKShape
 import id.tukangkilat.app.ui.theme.TKSpacing
 import id.tukangkilat.app.ui.theme.ThemeMode
+import id.tukangkilat.app.ui.util.QrCode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -109,6 +112,8 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
     var serverInput by remember(state.serverUrl) { mutableStateOf(state.serverUrl) }
     val snackbarHostState = remember { SnackbarHostState() }
     var showFaq by remember { mutableStateOf(false) }
+    var showPairQr by remember { mutableStateOf(false) }
+    val context = LocalContext.current
 
     LaunchedEffect(state.message) {
         state.message?.let {
@@ -169,6 +174,13 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
                     )
                     TKRowDivider()
                     TKListRow(
+                        "Pairing HP lain (QR)",
+                        icon = Icons.Filled.QrCode2,
+                        subtitle = state.serverUrl.ifBlank { "Belum ada alamat server" },
+                        onClick = { showPairQr = true }
+                    )
+                    TKRowDivider()
+                    TKListRow(
                         "Info server",
                         icon = Icons.Filled.Info,
                         subtitle = if (state.serverInfo.isEmpty()) "Muat versi dan status server" else "Ketuk untuk memuat ulang",
@@ -210,6 +222,47 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
                 }
             }
         }
+    }
+
+    if (showPairQr) {
+        val url = state.serverUrl.ifBlank { BuildConfig.BASE_URL }
+        val embedded = state.serverUrl.isBlank()
+        AlertDialog(
+            onDismissRequest = { showPairQr = false },
+            shape = TKShape.Sheet,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            confirmButton = { TextButton(onClick = { showPairQr = false }) { Text("Tutup") } },
+            title = { Text("Pairing HP lain", style = MaterialTheme.typography.titleMedium) },
+            text = {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (embedded) {
+                        Text(
+                            "Alamat server belum diatur. QR ini menunjuk ke perangkat ini sendiri dan tidak berguna di HP lain. Isi alamat server LAN di atas dulu.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                        Spacer(Modifier.height(TKSpacing.Sm))
+                    }
+                    Image(
+                        bitmap = QrCode.image(ServerConfigManager.deepLink(url)),
+                        contentDescription = "QR alamat server",
+                        modifier = Modifier.size(220.dp)
+                    )
+                    Spacer(Modifier.height(TKSpacing.Sm))
+                    Text(url, style = MaterialTheme.typography.bodyMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    Spacer(Modifier.height(TKSpacing.Xs))
+                    Text(
+                        "Di HP lain: pindai QR ini dengan kamera, lalu buka tautan Tukang Kilat. Kedua HP harus memakai alamat server yang sama.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    TextButton(onClick = {
+                        val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Alamat server", url))
+                    }) { Text("Salin alamat") }
+                }
+            }
+        )
     }
 
     if (showFaq) {

@@ -33,30 +33,65 @@ REM string dan indeks [0] hanya mengambil karakter pertamanya.
 set "LAN_IP="
 for /f "usebackq delims=" %%i in (`powershell -NoProfile -Command "$ips = @(Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -match '^(192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[01])\.)' -and $_.IPAddress -ne '127.0.0.1' } | Select-Object -ExpandProperty IPAddress); if ($ips.Count -gt 0) { $ips[0] }"`) do set "LAN_IP=%%i"
 
+REM Tunnel internet opsional (Cloudflare, gratis). Dengan tunnel, HP bisa
+REM terhubung dari mana saja, tidak harus satu Wi-Fi dengan laptop.
+set "TUNNEL_PID="
+set "TUNNEL_URL="
+set "TUNNEL_MISSING="
+set "TUNNEL_LOG=%~dp0tunnel.log"
+where cloudflared >nul 2>&1
+if errorlevel 1 (
+    set "TUNNEL_MISSING=1"
+) else (
+    if exist "!TUNNEL_LOG!" del "!TUNNEL_LOG!" >nul 2>&1
+    start "" /b cloudflared tunnel --url http://localhost:8080 --no-autoupdate > "!TUNNEL_LOG!" 2>&1
+    timeout /t 3 /nobreak >nul
+    for /f "usebackq delims=" %%i in (`powershell -NoProfile -Command "(Get-Process cloudflared -ErrorAction SilentlyContinue | Sort-Object StartTime | Select-Object -Last 1).Id"`) do set "TUNNEL_PID=%%i"
+    set "TUNNEL_TRIES=0"
+    call :wait_tunnel
+)
+
 echo.
 echo  ============================================================
 echo   TUKANG KILAT - SERVER LAN
 echo  ============================================================
 echo.
 if defined LAN_IP (
-    echo   Server berjalan di laptop ini. Di HP, buka aplikasi lalu
-    echo   isi alamat server dengan alamat ini:
+    echo   Server berjalan di laptop ini.
     echo.
+    echo   Alamat Wi-Fi ^(HP dan laptop di Wi-Fi yang sama^):
     echo       http://!LAN_IP!:8080
-    echo.
-    echo   HP dan laptop harus tersambung ke Wi-Fi yang sama.
 ) else (
     echo   PERINGATAN: alamat IP Wi-Fi tidak ditemukan.
-    echo   Sambungkan laptop ke Wi-Fi, lalu tutup dan buka lagi
-    echo   file ini. Alamat 169.254.x.x tidak bisa dipakai HP.
+    echo   Sambungkan laptop ke Wi-Fi, lalu jalankan lagi file ini.
+)
+if defined TUNNEL_URL (
+    echo.
+    echo   Alamat internet ^(dari mana saja, butuh internet^):
+    echo       !TUNNEL_URL!
 )
 echo.
-echo   Akun demo (sama seperti versi aplikasi):
+echo   Cara memasang di HP:
+echo     1. Buka alamat ini di browser laptop:
+if defined TUNNEL_URL (
+    echo           !TUNNEL_URL!/pair
+) else (
+    echo           http://!LAN_IP!:8080/pair
+)
+echo     2. Pindai QR di halaman itu dengan kamera HP.
+echo   Ulangi di HP kedua agar datanya sama dan tukang saling terlihat.
+echo.
+echo   Akun demo:
 echo     admin  / admin12345
 echo     rina   / rina12345
 echo     budi   / budi12345
 echo     sari   / sari12345
 echo.
+if defined TUNNEL_MISSING (
+    echo   Info: tunnel internet belum aktif karena cloudflared belum ada.
+    echo   Pasang sekali dengan: winget install --id Cloudflare.cloudflared
+    echo.
+)
 echo   Jika Windows Firewall bertanya, pilih Allow / Izinkan.
 echo   Biarkan jendela ini tetap terbuka. Tekan Ctrl+C untuk berhenti.
 echo.
@@ -95,6 +130,7 @@ call :runserver
 goto :report
 
 :report
+if defined TUNNEL_PID taskkill /PID !TUNNEL_PID! /T /F >nul 2>&1
 echo.
 if not "!EXITCODE!"=="0" (
     echo  ------------------------------------------------------------
@@ -112,3 +148,13 @@ if not "!EXITCODE!"=="0" (
 echo.
 echo  Tekan tombol apa saja untuk menutup jendela ini.
 pause >nul
+exit /b 0
+
+REM Tunggu sampai cloudflared mencetak URL trycloudflare.com (maksimal sekitar 30 detik).
+:wait_tunnel
+if defined TUNNEL_URL exit /b 0
+set /a TUNNEL_TRIES+=1
+if !TUNNEL_TRIES! GEQ 15 exit /b 1
+for /f "usebackq delims=" %%u in (`powershell -NoProfile -Command "$m = Select-String -Path '!TUNNEL_LOG!' -Pattern 'https://[a-z0-9-]+\.trycloudflare\.com' -ErrorAction SilentlyContinue | Select-Object -First 1; if ($m) { $m.Matches[0].Value }"`) do set "TUNNEL_URL=%%u"
+timeout /t 2 /nobreak >nul
+goto :wait_tunnel
