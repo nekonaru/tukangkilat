@@ -4,6 +4,12 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.26.5] - 2026-12-17
+
+### Peningkatan
+
+- **Layar kualitas admin.** Baris batas laju, versi API, dan jadwal kini berupa kartu berikon dengan keterangan yang mudah dibaca, tiap seksi menampilkan jumlahnya, status versi API berbahasa Indonesia dengan aksi hentikan hanya saat aktif, seksi kosong menjelaskan keadaannya, dan tombol simpan nonaktif sampai kode diisi.
+
 ## [8.26.4] - 2026-12-17
 
 ### Diperbaiki

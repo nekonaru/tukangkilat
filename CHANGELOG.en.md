@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.26.5] - 2026-12-17
+
+### Improvements
+
+- **Admin quality screen.** Rate limit, API version and scheduled job rows are now cards with icons and readable subtitles, sections show their counts, API version status is in Indonesian with a stop action only while active, empty sections explain themselves, and the save button stays disabled until a code is typed.
+
 ## [8.26.4] - 2026-12-17
 
 ### Fixed
