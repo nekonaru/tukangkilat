@@ -4,6 +4,12 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.26.2] - 2026-12-16
+
+### Diperbaiki
+
+- **Foto pendaftaran lebih jujur.** Di layar daftar tukang, unggahan yang gagal dulu tetap menampilkan pratinjau lokal sehingga terlihat seperti sudah terunggah. Pratinjau kini dihapus saat gagal. Foto KTP dan selfie yang sudah terunggah bisa diganti atau dihapus, kotak menampilkan status "Mengunggah...", dan foto yang terunggah lebih dulu tetap ditandai tersimpan walau pratinjaunya hilang.
+
 ## [8.26.1] - 2026-12-16
 
 ### Diperbaiki
