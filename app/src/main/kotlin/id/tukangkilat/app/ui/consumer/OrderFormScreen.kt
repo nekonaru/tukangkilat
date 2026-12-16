@@ -87,6 +87,9 @@ data class OrderFormUiState(
     val isLocating: Boolean = false,
     val isSubmitting: Boolean = false,
     val showSlotError: Boolean = false,
+    val slots: List<SlotDto> = emptyList(),
+    val selectedSlotId: Long? = null,
+    val isLoadingSlots: Boolean = false,
     val blockingOrder: OrderSummaryDto? = null
 ) {
     val selectedService: ServiceDto? get() = services.firstOrNull { it.id == selectedServiceId }
@@ -118,6 +121,7 @@ class OrderFormViewModel @Inject constructor(
                     addresses = addresses,
                     selectedAddressId = addresses.firstOrNull { it.isPrimary }?.id ?: addresses.firstOrNull()?.id
                 )
+                loadSlots(_state.value.date)
                 val unpaid = orderRepository.myOrders().firstOrNull {
                     it.status == OrderStatus.MENUNGGU_PEMBAYARAN || it.status == OrderStatus.PEMBAYARAN_GAGAL
                 }
@@ -146,7 +150,33 @@ class OrderFormViewModel @Inject constructor(
     fun selectService(id: Long) { _state.value = _state.value.copy(selectedServiceId = id) }
     fun onDescription(value: String) { _state.value = _state.value.copy(description = value) }
     fun onSeverity(value: String) { _state.value = _state.value.copy(severity = value) }
-    fun onDate(value: String) { _state.value = _state.value.copy(date = value) }
+    fun onDate(value: String) {
+        _state.value = _state.value.copy(date = value, selectedSlotId = null)
+        loadSlots(value)
+    }
+
+    /** Loads remaining capacity for the chosen date so the user can pick a real slot. */
+    fun loadSlots(date: String) {
+        viewModelScope.launch {
+            _state.value = _state.value.copy(isLoadingSlots = true)
+            try {
+                val slots = api.slots(date)
+                _state.value = _state.value.copy(isLoadingSlots = false, slots = slots)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(isLoadingSlots = false, slots = emptyList())
+            }
+        }
+    }
+
+    fun selectSlot(slot: SlotDto) {
+        val time = slot.label.substringBefore('-').trim().replace('.', ':')
+        onCustomTime(time)
+        if (_state.value.customTime == time) {
+            _state.value = _state.value.copy(selectedSlotId = slot.id)
+        }
+    }
 
     fun onCustomTime(value: String) {
         val now = java.time.LocalDateTime.now()
@@ -157,7 +187,7 @@ class OrderFormViewModel @Inject constructor(
                 return
             }
         }
-        _state.value = _state.value.copy(customTime = value, showSlotError = false, error = null)
+        _state.value = _state.value.copy(customTime = value, selectedSlotId = null, showSlotError = false, error = null)
     }
     fun selectAddress(id: Long) { _state.value = _state.value.copy(selectedAddressId = id) }
 
@@ -300,7 +330,7 @@ class OrderFormViewModel @Inject constructor(
                         description = s.description.trim(),
                         addressId = addressId,
                         scheduledDate = s.date,
-                        slotId = -1,
+                        slotId = s.selectedSlotId ?: -1,
                         customTime = s.customTime,
                         photoUrls = s.photos,
                         severity = s.severity
@@ -426,6 +456,8 @@ fun OrderFormScreen(
             Spacer(Modifier.height(18.dp))
 
             // service picker (compact). LazyRow so a large catalog never overflows.
+            FormSectionHeader(Icons.Filled.Build, "Layanan")
+            Spacer(Modifier.height(TKSpacing.Xs))
             val chipHaptic = rememberTkHaptics()
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(state.services, key = { it.id }) { service ->
@@ -460,7 +492,7 @@ fun OrderFormScreen(
             }
             Spacer(Modifier.height(18.dp))
 
-            Text("Ceritakan masalahnya", color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            FormSectionHeader(Icons.Filled.Description, "Ceritakan masalahnya")
             Spacer(Modifier.height(TKSpacing.Xs))
             TextFieldDark(
                 value = state.description,
@@ -473,7 +505,7 @@ fun OrderFormScreen(
             )
             Spacer(Modifier.height(18.dp))
 
-            Text("Tingkat kerusakan", color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            FormSectionHeader(Icons.Filled.WarningAmber, "Tingkat kerusakan")
             Spacer(Modifier.height(TKSpacing.Xs))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("RINGAN" to "Ringan", "SEDANG" to "Sedang", "BERAT" to "Berat").forEach { (value, label) ->
@@ -520,6 +552,8 @@ fun OrderFormScreen(
             Spacer(Modifier.height(18.dp))
 
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.PhotoCamera, contentDescription = null, tint = TKColor.TextAccent, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
                 Text("Foto masalah (opsional)", color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.weight(1f))
                 TextButton(onClick = {
                     val file = File(context.cacheDir, "camera-${System.currentTimeMillis()}.jpg")
@@ -607,9 +641,52 @@ fun OrderFormScreen(
             }
             Spacer(Modifier.height(18.dp))
 
-            Text("Tanggal dan waktu", color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            FormSectionHeader(Icons.Filled.CalendarMonth, "Jadwal kunjungan")
             Spacer(Modifier.height(TKSpacing.Xs))
             DateSelector(date = state.date, onDate = viewModel::onDate)
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Slot tersedia", color = TKColor.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                if (state.isLoadingSlots) {
+                    CircularProgressIndicator(modifier = Modifier.size(14.dp), color = TKColor.AccentText, strokeWidth = 2.dp)
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            val availableSlots = state.slots.filter { it.available }
+            if (availableSlots.isEmpty()) {
+                Text(
+                    if (state.isLoadingSlots) "Memuat slot..." else "Slot tanggal ini habis. Atur jam manual di bawah.",
+                    color = TKColor.Mist, fontSize = 12.sp
+                )
+            } else {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(availableSlots, key = { it.id }) { slot ->
+                        val selected = slot.id == state.selectedSlotId
+                        val slotDuration = rememberMotionDuration(TKMotionDurations.Short)
+                        val slotBg by animateColorAsState(
+                            targetValue = if (selected) TKColor.Orange else TKColor.Card,
+                            animationSpec = tween(slotDuration, easing = TKMotionEasing.Standard),
+                            label = "slotBg"
+                        )
+                        val slotFg by animateColorAsState(
+                            targetValue = if (selected) TKColor.TextOnAccent else TKColor.Mist,
+                            animationSpec = tween(slotDuration, easing = TKMotionEasing.Standard),
+                            label = "slotFg"
+                        )
+                        Text(
+                            "${slot.label} · sisa ${slot.remaining}",
+                            color = slotFg,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(16.dp))
+                                .clickable { viewModel.selectSlot(slot) }
+                                .background(slotBg)
+                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                        )
+                    }
+                }
+            }
             Spacer(Modifier.height(10.dp))
             if (state.customTime != null) {
                 Column(
@@ -628,7 +705,7 @@ fun OrderFormScreen(
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                "Jam kunjungan diisi manual dengan memutar jam dan menit.",
+                "Atau atur jam manual dengan memutar jam dan menit.",
                 color = TKColor.Mist,
                 fontSize = 12.sp
             )
@@ -656,6 +733,8 @@ fun OrderFormScreen(
             Spacer(Modifier.height(18.dp))
 
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Place, contentDescription = null, tint = TKColor.TextAccent, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
                 Text("Alamat kunjungan", color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.weight(1f))
                 AddressPickerDialog(
                     addresses = state.addresses,
@@ -763,40 +842,31 @@ fun OrderFormScreen(
     }
 }
 
+/** Icon plus title used to split the long order form into scannable sections. */
+@Composable
+private fun FormSectionHeader(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, contentDescription = null, tint = TKColor.TextAccent, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(title, color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+    }
+}
+
 @Composable
 private fun DateSelector(date: String, onDate: (String) -> Unit) {
     var showPicker by remember { mutableStateOf(false) }
-    val context = LocalContext.current
     val parsed = runCatching { java.time.LocalDate.parse(date) }.getOrDefault(java.time.LocalDate.now())
     val label = parsed.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", Locale.forLanguageTag("id")))
 
     if (showPicker) {
-        val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = parsed.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(),
-            selectableDates = object : SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
-                    val d = java.time.Instant.ofEpochMilli(utcTimeMillis).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
-                    return !d.isBefore(java.time.LocalDate.now())
-                }
+        TKCalendarDialog(
+            initial = parsed,
+            onDismiss = { showPicker = false },
+            onConfirm = { picked ->
+                onDate(picked.toString())
+                showPicker = false
             }
         )
-        DatePickerDialog(
-            onDismissRequest = { showPicker = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    datePickerState.selectedDateMillis?.let { millis ->
-                        val d = java.time.Instant.ofEpochMilli(millis).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
-                        onDate(d.toString())
-                    }
-                    showPicker = false
-                }) { Text("Pilih", color = TKColor.AccentText) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showPicker = false }) { Text("Batal", color = TKColor.Mist) }
-            }
-        ) {
-            DatePicker(state = datePickerState)
-        }
     }
 
     Row(
@@ -811,7 +881,14 @@ private fun DateSelector(date: String, onDate: (String) -> Unit) {
     ) {
         Icon(Icons.Filled.CalendarMonth, "Tanggal", tint = TKColor.TextAccent)
         Spacer(Modifier.width(12.dp))
-        Text(label.replaceFirstChar { it.uppercase() }, color = TKColor.TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+        Text(
+            label.replaceFirstChar { it.uppercase() },
+            color = TKColor.TextPrimary,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 14.sp,
+            modifier = Modifier.weight(1f)
+        )
+        Text("Ubah", color = TKColor.AccentText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
     }
 }
 
