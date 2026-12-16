@@ -3,6 +3,7 @@ package id.tukangkilat.app.ui.consumer
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -15,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.hilt.navigation.compose.hiltViewModel
 import id.tukangkilat.app.BuildConfig
 import androidx.lifecycle.ViewModel
@@ -107,11 +109,16 @@ class SettingsViewModel @Inject constructor(
 }
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
+fun SettingsScreen(
+    onBack: () -> Unit,
+    onTrustCenter: () -> Unit = {},
+    viewModel: SettingsViewModel = hiltViewModel()
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var serverInput by remember(state.serverUrl) { mutableStateOf(state.serverUrl) }
     val snackbarHostState = remember { SnackbarHostState() }
     var showFaq by remember { mutableStateOf(false) }
+    var faqQuery by remember { mutableStateOf("") }
     var showPairQr by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
@@ -143,6 +150,30 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
                 }
 
                 TKGroupedSection("Server") {
+                    Row(
+                        Modifier.fillMaxWidth().padding(TKSpacing.Sm),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            Modifier.size(10.dp).clip(CircleShape).background(
+                                if (state.connection?.startsWith("Terhubung") == true) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.outline
+                            )
+                        )
+                        Spacer(Modifier.width(TKSpacing.Xs))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                state.serverUrl.ifBlank { "Backend di dalam aplikasi" },
+                                style = MaterialTheme.typography.titleSmall
+                            )
+                            Text(
+                                state.connection ?: "Status koneksi belum diperiksa",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    TKRowDivider()
                     Column(Modifier.padding(TKSpacing.Sm), verticalArrangement = Arrangement.spacedBy(TKSpacing.Xs)) {
                         TKOutlinedField(
                             value = serverInput,
@@ -195,8 +226,23 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
                     }
                 }
 
+                TKGroupedSection("Akun dan keamanan") {
+                    TKListRow(
+                        "Pusat kepercayaan",
+                        icon = Icons.Filled.VerifiedUser,
+                        subtitle = "PIN, sesi, perangkat, dan privasi",
+                        onClick = onTrustCenter
+                    )
+                }
+
                 TKGroupedSection("Bantuan") {
-                    Column(Modifier.padding(TKSpacing.Sm)) {
+                    Column(Modifier.padding(TKSpacing.Sm), verticalArrangement = Arrangement.spacedBy(TKSpacing.Xs)) {
+                        TKOutlinedField(
+                            value = faqQuery,
+                            onValueChange = { faqQuery = it },
+                            label = "Cari bantuan",
+                            placeholder = "Contoh: server, teknisi, pesanan"
+                        )
                         TKButton(
                             "Muat FAQ dari server",
                             { viewModel.loadFaq(); showFaq = true },
@@ -204,21 +250,45 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
                             variant = TKButtonVariant.Tonal
                         )
                     }
-                    TKRowDivider()
-                    FaqItem("Bagaimana cara memesan teknisi?", "Pilih layanan di Beranda, isi detail dan alamat, lalu bayar. Teknisi akan ditemukan otomatis.")
-                    TKRowDivider()
-                    FaqItem("Teknisi tidak ditemukan?", "Pastikan HP teknisi online, izin lokasi aktif, dan kedua perangkat memakai server yang sama.")
-                    TKRowDivider()
-                    FaqItem("Bagaimana memakai server LAN?", "Jalankan start-lan-server.bat di laptop, lalu isi alamat http://IP_LAPTOP:8080 di layar ini.")
+                    val visibleFaqs = localFaqs.filter {
+                        faqQuery.isBlank() || it.first.contains(faqQuery, true) || it.second.contains(faqQuery, true)
+                    }
+                    visibleFaqs.forEach { (question, answer) ->
+                        TKRowDivider()
+                        FaqItem(question, answer)
+                    }
+                    if (visibleFaqs.isEmpty()) {
+                        TKRowDivider()
+                        Text(
+                            "Tidak ada FAQ yang cocok.",
+                            modifier = Modifier.padding(TKSpacing.Sm),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
 
                 TKGroupedSection("Tentang") {
-                    Text(
-                        "Tukang Kilat v${BuildConfig.VERSION_NAME}.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(TKSpacing.Sm)
-                    )
+                    Column(
+                        Modifier.padding(TKSpacing.Sm),
+                        verticalArrangement = Arrangement.spacedBy(TKSpacing.Xxs)
+                    ) {
+                        Text(
+                            "Tukang Kilat v${BuildConfig.VERSION_NAME}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                        )
+                        Text(
+                            "Aplikasi jasa teknisi rumah. Mode demo memakai backend lokal di perangkat.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            "Peta © OpenStreetMap contributors.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }
@@ -277,6 +347,18 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
     }
 }
 
+
+/** Offline FAQ shown in Settings, searchable by the field above it. */
+private val localFaqs = listOf(
+    "Bagaimana cara memesan teknisi?" to
+        "Pilih layanan di Beranda, isi detail masalah dan alamat, atur jadwal, lalu bayar. Teknisi akan ditemukan otomatis.",
+    "Teknisi tidak ditemukan?" to
+        "Pastikan HP teknisi online, izin lokasi aktif, dan kedua perangkat memakai server yang sama.",
+    "Bagaimana 2 HP memakai data yang sama?" to
+        "Jalankan start-lan-server.bat di laptop, lalu di HP lain pindai QR dari halaman http://IP_LAPTOP:8080/pair (atau ketuk Pairing HP lain di menu Server).",
+    "Peta atau alamat tidak akurat?" to
+        "Di formulir pesanan, ketuk Geser pin lokasi di peta lalu sesuaikan titiknya. Pin disimpan sebagai alamat baru untuk pesanan itu."
+)
 
 @Composable
 private fun FaqItem(question: String, answer: String) {

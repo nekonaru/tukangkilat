@@ -477,7 +477,12 @@ fun TukangKilatApp(
             composable(Routes.T_ECONOMY) { TechEconomyScreen(onBack = { navController.navigateUp() }) }
             composable(Routes.QUALITY) { QualityScreen(onBack = { navController.navigateUp() }) }
             composable(Routes.A_QUALITY) { AdminQualityScreen(onBack = { navController.navigateUp() }) }
-            composable(Routes.SETTINGS) { SettingsScreen(onBack = { navController.navigateUp() }) }
+            composable(Routes.SETTINGS) {
+                SettingsScreen(
+                    onBack = { navController.navigateUp() },
+                    onTrustCenter = { navController.navigate(Routes.TRUST_CENTER) }
+                )
+            }
             composable(Routes.C_CHATS) {
                 ChatListScreen(
                     onOpenChat = { orderId -> navController.navigate(Routes.chat(orderId)) },
