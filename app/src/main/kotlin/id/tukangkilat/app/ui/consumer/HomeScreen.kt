@@ -4,6 +4,7 @@ import id.tukangkilat.app.ui.theme.TKShape
 import id.tukangkilat.app.ui.theme.TKSpacing
 
 import id.tukangkilat.app.ui.util.cleanApiError
+import id.tukangkilat.app.ui.util.serviceIcon
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -172,13 +173,6 @@ class HomeViewModel @Inject constructor(
         }
     }
 }
-
-private fun serviceIcon(icon: String) = when (icon) {
-    "water_drop", "pipa" -> Icons.Filled.WaterDrop
-    "ac_unit", "ac" -> Icons.Filled.AcUnit
-    else -> Icons.Filled.ElectricBolt
-}
-
 
 @Composable
 fun HomeScreen(

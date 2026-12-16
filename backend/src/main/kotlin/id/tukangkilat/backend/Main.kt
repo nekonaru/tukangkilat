@@ -31,6 +31,7 @@ fun main() {
     Db.migrate(config)
     Db.connect(config)
     Seed.seedIfEmpty(config)
+    Seed.ensureCatalog()
     Seed.ensureSystemUser()
 
     embeddedServer(Netty, port = config.port, host = "0.0.0.0") {
@@ -101,6 +102,14 @@ fun Application.module(config: AppConfig = AppConfig.fromEnv()) {
         get("/v2/health") {
             if (!ControlWiringService.isVersionActive("v2")) throw NotFoundException("API v2 tidak aktif")
             call.respond(mapOf("status" to "ok", "version" to "v2"))
+        }
+        get("/pair") {
+            val url = PairingPage.resolveUrl(
+                hostHeader = call.request.headers["Host"],
+                port = config.port,
+                requested = call.request.queryParameters["url"]
+            )
+            call.respondText(PairingPage.html(url), ContentType.Text.Html)
         }
         get("/server-info") {
             call.respond(mapOf(

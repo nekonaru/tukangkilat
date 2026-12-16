@@ -50,6 +50,12 @@ class ServerConfigManager @Inject constructor(
         }
     }
 
+    companion object {
+        /** Deep link understood by MainActivity: tukangkilat://server?url=... */
+        fun deepLink(serverUrl: String): String =
+            "tukangkilat://server?url=" + java.net.URLEncoder.encode(serverUrl.trim().trimEnd('/'), "UTF-8")
+    }
+
     private fun isLocalHost(host: String): Boolean {
         if (host == "localhost" || host.endsWith(".lan") || host == "10.0.2.2") return true
         val parts = host.split('.').mapNotNull { it.toIntOrNull() }

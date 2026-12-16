@@ -9,8 +9,8 @@ import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 
-/** Generates a real QR bitmap from a payment payload. No network dependency. */
-object PaymentQr {
+/** Generates a real QR bitmap from any text. No network dependency. */
+object QrCode {
     fun bitmap(content: String, size: Int = 512): Bitmap {
         val hints = mapOf(
             EncodeHintType.CHARACTER_SET to "UTF-8",
@@ -28,6 +28,12 @@ object PaymentQr {
     }
 
     fun image(content: String, size: Int = 512): ImageBitmap = bitmap(content, size).asImageBitmap()
+}
+
+/** QR for a payment payload. Kept as its own name because payment screens use it heavily. */
+object PaymentQr {
+    fun bitmap(content: String, size: Int = 512): Bitmap = QrCode.bitmap(content, size)
+    fun image(content: String, size: Int = 512): ImageBitmap = QrCode.image(content, size)
 }
 
 /** Builds an EMVCo-style QRIS payload with a valid CRC16 checksum. */

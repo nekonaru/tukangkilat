@@ -25,9 +25,11 @@ import id.tukangkilat.app.BuildConfig
 import id.tukangkilat.app.R
 import id.tukangkilat.app.ui.theme.TKColor
 import org.osmdroid.config.Configuration
+import org.osmdroid.events.MapEventsReceiver
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
+import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
 
 data class MapMarker(
@@ -37,14 +39,20 @@ data class MapMarker(
     val isHome: Boolean
 )
 
-/** Minimal OpenStreetMap view with markers (no API key required). */
+/**
+ * Minimal OpenStreetMap view with markers (no API key required).
+ *
+ * When [onPick] is set the map becomes a picker: a tap moves the target point,
+ * the first marker is draggable, and both report the new coordinates.
+ */
 @Composable
 fun OsmMap(
     centerLat: Double,
     centerLng: Double,
     markers: List<MapMarker>,
     modifier: Modifier = Modifier,
-    zoom: Double = 16.0
+    zoom: Double = 16.0,
+    onPick: ((lat: Double, lng: Double) -> Unit)? = null
 ) {
     var lastSignature by remember { mutableStateOf("") }
     val pinTint = TKColor.Orange
@@ -71,6 +79,19 @@ fun OsmMap(
                 map.controller.setZoom(zoom)
                 map.controller.setCenter(GeoPoint(centerLat, centerLng))
                 map.overlays.clear()
+                if (onPick != null) {
+                    map.overlays.add(MapEventsOverlay(object : MapEventsReceiver {
+                        override fun singleTapConfirmedHelper(p: GeoPoint?): Boolean {
+                            if (p != null) onPick(p.latitude, p.longitude)
+                            return true
+                        }
+
+                        override fun longPressHelper(p: GeoPoint?): Boolean {
+                            if (p != null) onPick(p.latitude, p.longitude)
+                            return true
+                        }
+                    }))
+                }
                 markers.forEach { marker ->
                     val iconRes = R.drawable.ic_map_pin
                     val tint = if (marker.isHome) homeTint else pinTint
@@ -83,6 +104,16 @@ fun OsmMap(
                         setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                         title = marker.title
                         setIcon(wrapped)
+                    }
+                    if (onPick != null) {
+                        m.setDraggable(true)
+                        m.setOnMarkerDragListener(object : Marker.OnMarkerDragListener {
+                            override fun onMarkerDragStart(marker: Marker?) {}
+                            override fun onMarkerDrag(marker: Marker?) {}
+                            override fun onMarkerDragEnd(marker: Marker?) {
+                                marker?.position?.let { onPick(it.latitude, it.longitude) }
+                            }
+                        })
                     }
                     map.overlays.add(m)
                 }

@@ -8,6 +8,8 @@ import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -41,6 +43,9 @@ import id.tukangkilat.app.ui.components.*
 import id.tukangkilat.app.ui.map.MapMarker
 import id.tukangkilat.app.ui.map.OsmMap
 import id.tukangkilat.app.ui.components.rememberAppActive
+import id.tukangkilat.app.ui.components.TKMotionSprings
+import id.tukangkilat.app.ui.components.rememberTkHaptics
+import id.tukangkilat.app.ui.components.tkPressScale
 import id.tukangkilat.app.ui.theme.TKColor
 import id.tukangkilat.app.ui.util.cleanApiError
 import com.google.android.gms.location.LocationServices
@@ -304,6 +309,21 @@ private fun ActionBar(
         OrderStatus.SEDANG_BEKERJA -> Triple("Selesaikan pekerjaan", "finish", Icons.Filled.TaskAlt)
         else -> null
     }
+    val steps = listOf(
+        OrderStatus.TEKNISI_DITEMUKAN,
+        OrderStatus.DALAM_PERJALANAN,
+        OrderStatus.TIBA,
+        OrderStatus.SEDANG_BEKERJA
+    )
+    val stepIndex = steps.indexOf(status)
+    val targetProgress = if (stepIndex >= 0) (stepIndex + 1f) / steps.size else 1f
+    val progress by animateFloatAsState(
+        targetValue = targetProgress,
+        animationSpec = TKMotionSprings.Enter,
+        label = "jobStep"
+    )
+    val haptic = rememberTkHaptics()
+    val pressSource = remember { MutableInteractionSource() }
     Surface(
         color = TKColor.Ink,
         tonalElevation = 0.dp
@@ -311,20 +331,37 @@ private fun ActionBar(
         Column(modifier = Modifier.fillMaxWidth().background(TKColor.Ink).padding(TKSpacing.Sm)) {
             if (spec == null) {
                 StatusChip(status, technicianView = true)
-            } else if (isActing) {
-                Box(Modifier.fillMaxWidth().height(56.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = TKColor.AccentText)
-                }
             } else {
-                Button(
-                    onClick = { onAction(spec.second) },
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
-                    shape = TKShape.Card,
-                    colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange, contentColor = TKColor.OnAccent)
-                ) {
-                    Icon(spec.third, spec.first)
-                    Spacer(Modifier.width(10.dp))
-                    Text(spec.first, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                Text(
+                    "Langkah ${stepIndex + 1} dari ${steps.size}",
+                    color = TKColor.Mist,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Spacer(Modifier.height(4.dp))
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier.fillMaxWidth().height(4.dp).clip(TKShape.Pill),
+                    color = TKColor.Orange,
+                    trackColor = TKColor.InkLine
+                )
+                Spacer(Modifier.height(TKSpacing.Xs))
+                if (isActing) {
+                    Box(Modifier.fillMaxWidth().height(56.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = TKColor.AccentText)
+                    }
+                } else {
+                    Button(
+                        onClick = { haptic(); onAction(spec.second) },
+                        interactionSource = pressSource,
+                        modifier = Modifier.fillMaxWidth().height(56.dp).tkPressScale(pressSource),
+                        shape = TKShape.Card,
+                        colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange, contentColor = TKColor.OnAccent)
+                    ) {
+                        Icon(spec.third, spec.first)
+                        Spacer(Modifier.width(10.dp))
+                        Text(spec.first, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                    }
                 }
             }
         }

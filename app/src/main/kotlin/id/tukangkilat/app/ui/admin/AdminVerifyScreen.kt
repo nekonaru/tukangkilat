@@ -49,8 +49,10 @@ import javax.inject.Inject
 
 data class AdminVerifyUiState(
     val isLoading: Boolean = true,
+    val isRefreshing: Boolean = false,
     val error: String? = null,
     val technicians: List<AdminTechnicianDto> = emptyList(),
+    val busyUserId: Long? = null,
     val snackbar: String? = null
 )
 
@@ -68,35 +70,38 @@ class AdminVerifyViewModel @Inject constructor(
 
     fun refresh() {
         viewModelScope.launch {
+            _state.value = _state.value.copy(isRefreshing = true)
             try {
                 val technicians = adminRepository.technicians("MENUNGGU_VERIFIKASI")
-                _state.value = _state.value.copy(isLoading = false, technicians = technicians, error = null)
+                _state.value = _state.value.copy(isLoading = false, isRefreshing = false, technicians = technicians, error = null)
             } catch (e: Exception) {
-                _state.value = _state.value.copy(isLoading = false, error = e.cleanApiError())
+                _state.value = _state.value.copy(isLoading = false, isRefreshing = false, error = e.cleanApiError())
             }
         }
     }
 
     fun approve(userId: Long) {
         viewModelScope.launch {
+            _state.value = _state.value.copy(busyUserId = userId)
             try {
                 adminRepository.approveTechnician(userId)
-                _state.value = _state.value.copy(snackbar = "Tukang disetujui")
+                _state.value = _state.value.copy(snackbar = "Tukang disetujui", busyUserId = null)
                 refresh()
             } catch (e: Exception) {
-                _state.value = _state.value.copy(snackbar = e.cleanApiError())
+                _state.value = _state.value.copy(snackbar = e.cleanApiError(), busyUserId = null)
             }
         }
     }
 
     fun reject(userId: Long, reason: String) {
         viewModelScope.launch {
+            _state.value = _state.value.copy(busyUserId = userId)
             try {
                 adminRepository.rejectTechnician(userId, reason)
-                _state.value = _state.value.copy(snackbar = "Pendaftaran ditolak")
+                _state.value = _state.value.copy(snackbar = "Pendaftaran ditolak", busyUserId = null)
                 refresh()
             } catch (e: Exception) {
-                _state.value = _state.value.copy(snackbar = e.cleanApiError())
+                _state.value = _state.value.copy(snackbar = e.cleanApiError(), busyUserId = null)
             }
         }
     }
@@ -111,6 +116,7 @@ fun AdminVerifyScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     var rejectTarget by remember { mutableStateOf<AdminTechnicianDto?>(null) }
+    var approveTarget by remember { mutableStateOf<AdminTechnicianDto?>(null) }
 
     LaunchedEffect(state.snackbar) {
         state.snackbar?.let { snackbarHostState.showSnackbar(it); viewModel.clearSnackbar() }
@@ -129,7 +135,10 @@ fun AdminVerifyScreen(
                     .padding(padding)
                     .background(TKColor.Ink)
             ) {
-                ScreenHeader("Verifikasi tukang")
+                ScreenHeader(
+                    if (state.technicians.isEmpty()) "Verifikasi tukang"
+                    else "Verifikasi tukang (${state.technicians.size})"
+                )
                 if (state.technicians.isEmpty()) {
                     EmptyView(
                         title = "Tidak ada antrean",
@@ -137,22 +146,38 @@ fun AdminVerifyScreen(
                         icon = { Icon(Icons.Filled.VerifiedUser, "Terverifikasi", tint = TKColor.Mist, modifier = Modifier.size(44.dp)) }
                     )
                 } else {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize().padding(horizontal = TKSpacing.Sm),
-                        contentPadding = PaddingValues(vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+                        isRefreshing = state.isRefreshing,
+                        onRefresh = { viewModel.refresh() }
                     ) {
-                        items(state.technicians, key = { it.userId }) { tech ->
-                            VerificationCard(
-                                tech = tech,
-                                onApprove = { viewModel.approve(tech.userId) },
-                                onReject = { rejectTarget = tech }
-                            )
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize().padding(horizontal = TKSpacing.Sm),
+                            contentPadding = PaddingValues(vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            items(state.technicians, key = { it.userId }) { tech ->
+                                VerificationCard(
+                                    tech = tech,
+                                    busy = state.busyUserId == tech.userId,
+                                    onApprove = { approveTarget = tech },
+                                    onReject = { rejectTarget = tech }
+                                )
+                            }
                         }
                     }
                 }
             }
         }
+    }
+
+    approveTarget?.let { tech ->
+        ConfirmDialog(
+            title = "Setujui ${tech.fullName}?",
+            message = "Tukang akan bisa menerima pesanan setelah disetujui.",
+            confirmLabel = "Setujui",
+            onConfirm = { viewModel.approve(tech.userId); approveTarget = null },
+            onDismiss = { approveTarget = null }
+        )
     }
 
     rejectTarget?.let { tech ->
@@ -169,6 +194,7 @@ fun AdminVerifyScreen(
 @Composable
 private fun VerificationCard(
     tech: AdminTechnicianDto,
+    busy: Boolean,
     onApprove: () -> Unit,
     onReject: () -> Unit
 ) {
@@ -187,10 +213,28 @@ private fun VerificationCard(
                 Text(tech.fullName, color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 Text("@${tech.username} · ${tech.phone}", color = TKColor.Mist, fontSize = 12.sp)
                 Text(
-                    "Keahlian: ${tech.skills.joinToString(", ")}",
-                    color = TKColor.Mist,
-                    fontSize = 12.sp
+                    "★ %.1f · %d pekerjaan".format(tech.ratingAvg, tech.jobsCount),
+                    color = TKColor.TextAccent,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold
                 )
+            }
+        }
+        if (tech.skills.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                tech.skills.forEach { skill ->
+                    Text(
+                        skill,
+                        color = TKColor.TextPrimary,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier
+                            .clip(TKShape.Pill)
+                            .background(TKColor.OrangeSoft)
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -206,6 +250,7 @@ private fun VerificationCard(
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedButton(
                 onClick = onReject,
+                enabled = !busy,
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 shape = TKShape.Media,
                 border = androidx.compose.foundation.BorderStroke(1.dp, TKColor.Red),
@@ -213,10 +258,21 @@ private fun VerificationCard(
             ) { Text("Tolak", fontWeight = FontWeight.Bold) }
             Button(
                 onClick = onApprove,
+                enabled = !busy,
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 shape = TKShape.Media,
                 colors = ButtonDefaults.buttonColors(containerColor = TKColor.Orange, contentColor = TKColor.OnAccent)
-            ) { Text("Setujui", fontWeight = FontWeight.Bold) }
+            ) {
+                if (busy) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = TKColor.OnAccent
+                    )
+                } else {
+                    Text("Setujui", fontWeight = FontWeight.Bold)
+                }
+            }
         }
     }
 }
