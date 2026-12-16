@@ -162,7 +162,74 @@ object Seed {
                 it[validUntil] = now.plusYears(1)
                 it[quota] = 100
             }
-            log.info("Seed selesai: akun demo, 3 layanan, 3 slot, 1 promo")
+            log.info("Seed selesai: akun demo, layanan, slot, 1 promo")
+        }
+        ensureCatalog()
+    }
+
+    private data class ServiceSeed(
+        val name: String,
+        val icon: String,
+        val skill: String,
+        val basePrice: Long,
+        val visitFee: Long = 25_000
+    )
+
+    /**
+     * Full service catalog mapped to the three technician skills (LISTRIK, PIPA, AC).
+     * Inserted one by one by name so existing installs receive new services too.
+     */
+    private val CATALOG = listOf(
+        ServiceSeed("Perbaikan Listrik", "bolt", "LISTRIK", 125_000),
+        ServiceSeed("Instalasi Listrik Baru", "lightbulb", "LISTRIK", 250_000),
+        ServiceSeed("Pasang Lampu dan Stopkontak", "lightbulb", "LISTRIK", 60_000),
+        ServiceSeed("Perbaikan Kipas Angin", "fan", "LISTRIK", 75_000),
+        ServiceSeed("Servis Mesin Cuci", "washer", "LISTRIK", 120_000),
+        ServiceSeed("Pasang Pompa Air", "pump", "LISTRIK", 200_000),
+        ServiceSeed("Jasa Las Ringan", "weld", "LISTRIK", 100_000),
+        ServiceSeed("Pemasangan CCTV", "cctv", "LISTRIK", 250_000),
+        ServiceSeed("Pipa Bocor", "water_drop", "PIPA", 100_000),
+        ServiceSeed("Saluran Air Mampet", "drain", "PIPA", 120_000),
+        ServiceSeed("Pasang Kran dan Shower", "shower", "PIPA", 80_000),
+        ServiceSeed("Perbaikan WC Bocor", "wc", "PIPA", 150_000),
+        ServiceSeed("Perbaikan Kompor Gas", "stove", "PIPA", 90_000),
+        ServiceSeed("Servis AC", "ac_unit", "AC", 85_000),
+        ServiceSeed("Cuci AC", "ac_clean", "AC", 70_000),
+        ServiceSeed("Isi Freon AC", "freon", "AC", 150_000),
+        ServiceSeed("Pasang AC Baru", "ac_install", "AC", 300_000),
+        ServiceSeed("Servis Kulkas", "fridge", "AC", 130_000)
+    )
+
+    private val EXTRA_SLOTS = listOf("07.00", "11.00-12.00", "16.00", "19.00")
+
+    /** Idempotent catalog: safe to call on every start, including old databases. */
+    fun ensureCatalog() {
+        transaction {
+            var added = 0
+            CATALOG.forEach { seed ->
+                val exists = ServicesTable.selectAll().where { ServicesTable.name eq seed.name }.limit(1).any()
+                if (!exists) {
+                    ServicesTable.insert {
+                        it[name] = seed.name
+                        it[icon] = seed.icon
+                        it[skill] = seed.skill
+                        it[basePrice] = seed.basePrice
+                        it[visitFee] = seed.visitFee
+                        it[isActive] = true
+                    }
+                    added++
+                }
+            }
+            EXTRA_SLOTS.forEach { label ->
+                val exists = TimeSlotsTable.selectAll().where { TimeSlotsTable.label eq label }.limit(1).any()
+                if (!exists) {
+                    TimeSlotsTable.insert {
+                        it[TimeSlotsTable.label] = label
+                        it[capacity] = 10
+                    }
+                }
+            }
+            if (added > 0) log.info("Katalog layanan: $added layanan baru ditambahkan")
         }
     }
 }

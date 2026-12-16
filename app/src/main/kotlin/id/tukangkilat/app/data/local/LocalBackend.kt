@@ -155,6 +155,7 @@ object LocalBackend {
                 h2InMemory = false
             )
             Seed.seedIfEmpty(localConfig)
+            Seed.ensureCatalog()
 
             server = embeddedServer(CIO, port = PORT, host = "127.0.0.1") {
                 module(localConfig)

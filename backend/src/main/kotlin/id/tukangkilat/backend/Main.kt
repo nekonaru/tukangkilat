@@ -31,6 +31,7 @@ fun main() {
     Db.migrate(config)
     Db.connect(config)
     Seed.seedIfEmpty(config)
+    Seed.ensureCatalog()
     Seed.ensureSystemUser()
 
     embeddedServer(Netty, port = config.port, host = "0.0.0.0") {

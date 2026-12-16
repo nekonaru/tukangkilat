@@ -52,6 +52,7 @@ import id.tukangkilat.app.ui.map.MapPickerDialog
 import id.tukangkilat.app.ui.map.OsmMap
 import id.tukangkilat.app.ui.theme.TKColor
 import id.tukangkilat.app.ui.util.cleanApiError
+import id.tukangkilat.app.ui.util.serviceIcon
 import id.tukangkilat.shared.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -410,11 +411,7 @@ fun OrderFormScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        when (service.icon) {
-                            "water_drop" -> Icons.Filled.WaterDrop
-                            "ac_unit" -> Icons.Filled.AcUnit
-                            else -> Icons.Filled.ElectricBolt
-                        },
+                        serviceIcon(service.icon),
                         null,
                         tint = TKColor.TextOnAccent,
                         modifier = Modifier.size(30.dp)
@@ -428,10 +425,10 @@ fun OrderFormScreen(
             }
             Spacer(Modifier.height(18.dp))
 
-            // service picker (compact)
+            // service picker (compact). LazyRow so a large catalog never overflows.
             val chipHaptic = rememberTkHaptics()
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                state.services.forEach { service ->
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(state.services, key = { it.id }) { service ->
                     key(service.id) {
                         val selected = service.id == state.selectedServiceId
                         val chipDuration = rememberMotionDuration(TKMotionDurations.Short)
