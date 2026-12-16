@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
@@ -90,8 +91,8 @@ class RegisterTechnicianViewModel @Inject constructor(
     fun uploadPhoto(context: android.content.Context, uri: Uri, which: String) {
         viewModelScope.launch {
             try {
-                if (which == "ktp") _state.value = _state.value.copy(uploadingKtp = true, ktpLocalUri = uri)
-                else _state.value = _state.value.copy(uploadingSelfie = true, selfieLocalUri = uri)
+                if (which == "ktp") _state.value = _state.value.copy(uploadingKtp = true, ktpLocalUri = uri, error = null)
+                else _state.value = _state.value.copy(uploadingSelfie = true, selfieLocalUri = uri, error = null)
 
                 val bytes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                     context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
@@ -108,13 +109,21 @@ class RegisterTechnicianViewModel @Inject constructor(
                 if (which == "ktp") _state.value = _state.value.copy(uploadingKtp = false, ktpPhotoUrl = url)
                 else _state.value = _state.value.copy(uploadingSelfie = false, selfiePhotoUrl = url)
             } catch (e: Exception) {
+                // Drop the failed preview so it never looks like an uploaded photo.
                 _state.value = _state.value.copy(
                     uploadingKtp = if (which == "ktp") false else _state.value.uploadingKtp,
                     uploadingSelfie = if (which == "selfie") false else _state.value.uploadingSelfie,
+                    ktpLocalUri = if (which == "ktp") null else _state.value.ktpLocalUri,
+                    selfieLocalUri = if (which == "selfie") null else _state.value.selfieLocalUri,
                     error = e.cleanApiError()
                 )
             }
         }
+    }
+
+    fun clearPhoto(which: String) {
+        _state.value = if (which == "ktp") _state.value.copy(ktpPhotoUrl = null, ktpLocalUri = null)
+        else _state.value.copy(selfiePhotoUrl = null, selfieLocalUri = null)
     }
 
     fun submit() {
@@ -286,6 +295,7 @@ fun RegisterTechnicianScreen(
             Spacer(Modifier.height(TKSpacing.Xs))
             PhotoUploadBox(
                 onClick = { ktpPicker.launch("image/*") },
+                onClear = { viewModel.clearPhoto("ktp") },
                 uploading = state.uploadingKtp,
                 done = state.ktpPhotoUrl != null,
                 preview = state.ktpLocalUri,
@@ -296,6 +306,7 @@ fun RegisterTechnicianScreen(
             Spacer(Modifier.height(TKSpacing.Xs))
             PhotoUploadBox(
                 onClick = { selfiePicker.launch("image/*") },
+                onClear = { viewModel.clearPhoto("selfie") },
                 uploading = state.uploadingSelfie,
                 done = state.selfiePhotoUrl != null,
                 preview = state.selfieLocalUri,
@@ -322,6 +333,7 @@ fun RegisterTechnicianScreen(
 @Composable
 private fun PhotoUploadBox(
     onClick: () -> Unit,
+    onClear: () -> Unit,
     uploading: Boolean,
     done: Boolean,
     preview: Uri?,
@@ -342,38 +354,56 @@ private fun PhotoUploadBox(
             }
         )
     }
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(if (done) TKColor.GreenSoft else TKColor.InkSoft)
-            .clickable {
-                if (preview != null && !uploading) zoom = true else onClick()
+            .clickable(enabled = !uploading) {
+                if (preview != null) zoom = true else onClick()
             }
             .padding(18.dp),
-        contentAlignment = Alignment.Center
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        if (uploading) {
-            CircularProgressIndicator(color = TKColor.AccentText, modifier = Modifier.size(24.dp))
-        } else if (preview != null) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                AsyncImage(
-                    model = preview,
-                    contentDescription = "Pratinjau $label",
-                    modifier = Modifier.fillMaxWidth().height(120.dp).clip(TKShape.Media)
-                )
+        when {
+            uploading -> {
+                CircularProgressIndicator(color = TKColor.AccentText, modifier = Modifier.size(24.dp))
+                Spacer(Modifier.height(TKSpacing.Xs))
+                Text("Mengunggah...", color = TKColor.Mist, fontSize = 12.sp)
+            }
+            preview != null || done -> {
+                if (preview != null) {
+                    AsyncImage(
+                        model = preview,
+                        contentDescription = "Pratinjau $label",
+                        modifier = Modifier.fillMaxWidth().height(120.dp).clip(TKShape.Media)
+                    )
+                } else {
+                    // Uploaded earlier but the local preview is gone (for example after a restart).
+                    Icon(Icons.Filled.CheckCircle, "Terunggah", tint = TKColor.GreenDeep, modifier = Modifier.size(40.dp))
+                }
                 Spacer(Modifier.height(TKSpacing.Xs))
                 Text(
                     if (done) "Foto terunggah · ketuk untuk memperbesar" else "Ketuk untuk memperbesar",
                     color = if (done) TKColor.GreenDeep else TKColor.Mist,
                     fontSize = 12.sp
                 )
+                Spacer(Modifier.height(TKSpacing.Xs))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = onClick) {
+                        Text(if (done) "Ganti foto" else "Pilih ulang", color = TKColor.TextAccent)
+                    }
+                    if (done) {
+                        TextButton(onClick = onClear) { Text("Hapus", color = TKColor.Red) }
+                    }
+                }
             }
-        } else {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.CameraAlt, "Ambil foto", tint = TKColor.TextAccent)
-                Spacer(Modifier.width(TKSpacing.Xs))
-                Text(label, color = TKColor.White, fontWeight = FontWeight.Medium)
+            else -> {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.CameraAlt, "Ambil foto", tint = TKColor.TextAccent)
+                    Spacer(Modifier.width(TKSpacing.Xs))
+                    Text(label, color = TKColor.White, fontWeight = FontWeight.Medium)
+                }
             }
         }
     }
