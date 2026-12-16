@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.26.1] - 2026-12-16
+
+### Fixed
+
+- **A photo no longer appears twice after upload.** The order form kept the local preview next to the uploaded copy, so the same image showed twice and one thumbnail could not be deleted. The local preview is removed once the upload succeeds or fails, photo lists are de-duplicated, and pending thumbnails show an upload spinner.
+
+### Improvements
+
+- **Admin reports.** Indonesian status labels, a count on each tab, pull-to-refresh, a confirmation before closing a report, photo zoom, and a busy state per card.
+- **Admin services.** Search field, service count in the header, service icons, an empty search state, and a skill picker when creating a service.
+- **Technician finish.** Order summary, a requirement checklist, a note character counter, tap-to-zoom proof photos, a haptic cash toggle, and a sticky submit button that says what is still missing.
+
 ## [8.26.0] - 2026-12-16
 
 ### New features
