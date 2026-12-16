@@ -4,6 +4,13 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.26.4] - 2026-12-17
+
+### Diperbaiki
+
+- **Tarik saldo tidak lagi menutup aplikasi.** Layar pendapatan memakai key daftar yang sama untuk entri pendapatan dan penarikan, jadi penarikan pertama membuatnya crash. Key kini unik per daftar.
+- **Crash serupa ditutup di layar lain.** Katalog, daftar chat, marketplace, trust center, ruang kerja tukang, kualitas admin, dan platform admin bisa mengalami crash key ganda yang sama begitu dua data berbagi id.
+
 ## [8.26.3] - 2026-12-17
 
 ### Peningkatan
