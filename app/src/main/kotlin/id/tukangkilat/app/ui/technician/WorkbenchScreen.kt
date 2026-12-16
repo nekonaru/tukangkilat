@@ -228,13 +228,13 @@ fun WorkbenchScreen(onBack: () -> Unit, viewModel: WorkbenchViewModel = hiltView
                     }
                     TKButton("Simpan jadwal otomatis", viewModel::saveSchedule, variant = TKButtonVariant.Tonal)
                     LazyColumn(Modifier.fillMaxSize()) {
-                        items(state.schedules, key = { it.id }) { schedule ->
+                        items(state.schedules, key = { "schedule-${it.id}" }) { schedule ->
                             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                                 Text("Hari ${schedule.dayOfWeek} · ${schedule.startTime}-${schedule.endTime}", modifier = Modifier.weight(1f))
                                 TextButton(onClick = { viewModel.deleteSchedule(schedule.id) }) { Text("Hapus") }
                             }
                         }
-                        items(state.blocks, key = { it.id }) { block ->
+                        items(state.blocks, key = { "block-${it.id}" }) { block ->
                             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                                 Text("Blokir ${block.date} · ${block.slotLabel}", modifier = Modifier.weight(1f))
                                 TextButton(onClick = { viewModel.deleteBlock(block.id) }) { Text("Hapus") }

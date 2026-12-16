@@ -165,7 +165,7 @@ fun CatalogScreen(
             LazyColumn(Modifier.fillMaxSize().padding(horizontal = TKSpacing.Sm)) {
                 if (state.bundles.isNotEmpty()) {
                     item { SectionLabel("Paket bundling") }
-                    items(state.bundles, key = { it.id }) { bundle ->
+                    items(state.bundles, key = { "bundle-${it.id}" }) { bundle ->
                         TKCard {
                             Text(bundle.name, fontWeight = FontWeight.Bold)
                             Text(bundle.description, style = MaterialTheme.typography.bodySmall)
@@ -174,7 +174,7 @@ fun CatalogScreen(
                     }
                 }
                 item { SectionLabel("Layanan") }
-                items(state.services, key = { it.id }) { service ->
+                items(state.services, key = { "service-${it.id}" }) { service ->
                     Column(
                         Modifier.fillMaxWidth().clip(TKShape.Card).border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Card).background(MaterialTheme.colorScheme.surfaceContainer)
                             .clickable { onOpenService(service.id) }.padding(TKSpacing.Sm)

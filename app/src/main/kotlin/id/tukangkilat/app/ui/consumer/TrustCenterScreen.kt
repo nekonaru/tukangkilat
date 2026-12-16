@@ -277,13 +277,13 @@ fun TrustCenterScreen(onBack: () -> Unit, viewModel: TrustViewModel = hiltViewMo
                     }
                 }
                 1 -> LazyColumn(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
-                    items(state.sessions, key = { it.id }) { session ->
+                    items(state.sessions, key = { "session-${it.id}" }) { session ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                             Text("${session.deviceName} · ${session.startedAt.take(10)} · ${if (session.revoked) "dicabut" else "aktif"}", modifier = Modifier.weight(1f))
                             if (!session.revoked) TextButton(onClick = { viewModel.revoke(session.id) }) { Text("Cabut") }
                         }
                     }
-                    items(state.alerts, key = { it.id }) { alert ->
+                    items(state.alerts, key = { "alert-${it.id}" }) { alert ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                             Text("Login: ${alert.deviceName} · ${alert.createdAt.take(10)}", modifier = Modifier.weight(1f))
                             if (!alert.isRead) TextButton(onClick = { viewModel.readAlert(alert.id) }) { Text("Baca") }

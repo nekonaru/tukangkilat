@@ -192,13 +192,13 @@ fun MarketplaceScreen(onBack: () -> Unit, viewModel: MarketViewModel = hiltViewM
                             )
                         }
                     }
-                    items(state.bundles, key = { it.id }) { bundle ->
+                    items(state.bundles, key = { "bundle-${it.id}" }) { bundle ->
                         TKCard {
                             Text(bundle.name, fontWeight = FontWeight.Bold)
                             Text("Diskon ${Format.rupiah(bundle.discount)} · total ${Format.rupiah(bundle.totalPrice)}")
                         }
                     }
-                    items(state.sales, key = { it.id }) { sale ->
+                    items(state.sales, key = { "sale-${it.id}" }) { sale ->
                         TKCard {
                             Text("Layanan ${sale.serviceId} · diskon ${sale.discountPercent}%", fontWeight = FontWeight.Bold)
                             Text("Sisa ${sale.remaining} · berakhir ${sale.endsAt.take(10)}")
@@ -235,10 +235,10 @@ fun MarketplaceScreen(onBack: () -> Unit, viewModel: MarketViewModel = hiltViewM
                                 )
                             }
                         }
-                        items(state.wishlist, key = { it.id }) { item ->
+                        items(state.wishlist, key = { "wishlist-${it.id}" }) { item ->
                             Text("Layanan ${item.serviceId} · target ${Format.rupiah(item.targetPrice)} · kini ${Format.rupiah(item.currentPrice)}", modifier = Modifier.padding(vertical = 4.dp))
                         }
-                        items(state.alerts, key = { it.id }) { alert ->
+                        items(state.alerts, key = { "alert-${it.id}" }) { alert ->
                             Text("Alert ${alert.serviceId} · ${Format.rupiah(alert.targetPrice)} · ${if (alert.triggered) "terpicu" else "aktif"}", modifier = Modifier.padding(vertical = 4.dp))
                         }
                     }
