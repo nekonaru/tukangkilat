@@ -21,7 +21,13 @@ data class AppConfig(
     companion object {
         fun fromEnv(env: Map<String, String> = System.getenv()): AppConfig {
             val h2 = (env["DB_URL"] ?: "jdbc:postgresql://localhost:5432/tukangkilat").startsWith("jdbc:h2")
-            val dbPassword = env["DB_PASSWORD"] ?: error("DB_PASSWORD is required")
+            // Local H2 file databases never use a password, so an empty value is fine there.
+            // A real PostgreSQL server must always set one explicitly.
+            val dbPassword = when {
+                env["DB_PASSWORD"].isNullOrEmpty() && h2 -> env["DB_PASSWORD"] ?: ""
+                env["DB_PASSWORD"].isNullOrEmpty() -> error("DB_PASSWORD is required (set a non-empty password, or use a local H2 DB_URL)")
+                else -> env.getValue("DB_PASSWORD")
+            }
             val jwtSecret = env["JWT_SECRET"] ?: error("JWT_SECRET is required")
             return AppConfig(
                 dbUrl = env["DB_URL"] ?: "jdbc:postgresql://localhost:5432/tukangkilat",
