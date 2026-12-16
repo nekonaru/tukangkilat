@@ -33,6 +33,9 @@ import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Wallet
 import androidx.compose.material.icons.filled.LocalAtm
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Payments
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.Immutable
@@ -464,6 +467,26 @@ private fun PaymentSelectContent(
     }
 }
 
+/** Bank-specific Virtual Account prefix, matching common Indonesian VA conventions. */
+private fun vaPrefix(bankCode: String): String = when (bankCode.uppercase()) {
+    "BCA" -> "8808"
+    "BNI" -> "8810"
+    "BRI" -> "8888"
+    "MANDIRI" -> "8890"
+    "PERMATA" -> "8855"
+    "BTN" -> "8820"
+    else -> "8800"
+}
+
+/** Deterministic simulated VA number: bank prefix plus the last 10 digits of the reference. */
+internal fun vaNumber(reference: String, bankCode: String): String {
+    val digits = reference.filter(Char::isDigit).takeLast(10).padStart(10, '0')
+    return vaPrefix(bankCode) + digits
+}
+
+/** Groups a VA number in fours so it is easy to read and type. */
+internal fun formatVa(va: String): String = va.chunked(4).joinToString(" ")
+
 @Composable
 private fun FeeRow(label: String, value: String) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
@@ -568,9 +591,22 @@ private fun PaymentPendingContent(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(Modifier.height(18.dp))
+            val reference = payment.referenceNo.orEmpty()
+            val bankCode = reference.substringBefore('-')
+            val bankName = PaymentProviders.nameOf(bankCode)
+            val headerIcon = when (payment.method) {
+                PaymentMethod.TRANSFER -> Icons.Filled.AccountBalance
+                PaymentMethod.DOMPET_DIGITAL -> Icons.Filled.Wallet
+                PaymentMethod.TUNAI -> Icons.Filled.LocalAtm
+            }
+            val headerDesc = when (payment.method) {
+                PaymentMethod.TRANSFER -> "Transfer bank"
+                PaymentMethod.DOMPET_DIGITAL -> "Dompet digital"
+                PaymentMethod.TUNAI -> "Tunai"
+            }
             Icon(
-                Icons.Filled.AccountBalance,
-                "Transfer bank",
+                headerIcon,
+                headerDesc,
                 tint = TKColor.TextAccent,
                 modifier = Modifier.size(56.dp)
             )
@@ -578,7 +614,11 @@ private fun PaymentPendingContent(
             Text("Selesaikan pembayaran", color = TKColor.White, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
             Spacer(Modifier.height(6.dp))
             Text(
-                "Transfer sebelum waktu habis. Admin akan mengonfirmasi pembayaran kamu.",
+                when (payment.method) {
+                    PaymentMethod.TRANSFER -> "Transfer tepat sejumlah total ke nomor Virtual Account sebelum waktu habis."
+                    PaymentMethod.DOMPET_DIGITAL -> "Pindai QRIS dengan dompet digital sebelum waktu habis."
+                    PaymentMethod.TUNAI -> "Bayar tunai ke teknisi setelah pekerjaan selesai. Tidak perlu transfer."
+                },
                 color = TKColor.Mist,
                 fontSize = 13.sp,
                 textAlign = TextAlign.Center
@@ -592,40 +632,84 @@ private fun PaymentPendingContent(
                     .padding(18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                val reference = payment.referenceNo.orEmpty()
-                val payload = if (payment.method == PaymentMethod.TRANSFER ||
-                    payment.method == PaymentMethod.DOMPET_DIGITAL
-                ) {
-                    QrisPayload.build(payment.amount, reference)
-                } else {
-                    QrisPayload.buildSimple(payment.method.name, reference, payment.amount)
+                val context = LocalContext.current
+                when (payment.method) {
+                    PaymentMethod.TRANSFER -> {
+                        val va = vaNumber(reference, bankCode)
+                        var copied by remember(va) { mutableStateOf(false) }
+                        LaunchedEffect(copied) { if (copied) { delay(2000); copied = false } }
+                        Text(
+                            "Virtual Account $bankName",
+                            color = TKColor.CreamText,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                formatVa(va),
+                                color = TKColor.CreamText,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 22.sp,
+                                letterSpacing = 1.sp,
+                                modifier = Modifier.weight(1f)
+                            )
+                            IconButton(onClick = {
+                                val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Virtual Account", va))
+                                copied = true
+                            }) {
+                                Icon(Icons.Filled.ContentCopy, "Salin nomor Virtual Account", tint = TKColor.Orange)
+                            }
+                        }
+                        Text(
+                            if (copied) "Nomor VA tersalin" else "a.n. Tukang Kilat · ketuk ikon untuk menyalin",
+                            color = if (copied) TKColor.Green else TKColor.CreamText,
+                            fontSize = 11.sp
+                        )
+                    }
+                    PaymentMethod.DOMPET_DIGITAL -> {
+                        val payload = QrisPayload.build(payment.amount, reference)
+                        val qr = remember(reference, payment.amount) { PaymentQr.image(payload) }
+                        val qrDuration = rememberMotionDuration(TKMotionDurations.Long)
+                        val qrAlphaAnim = remember(reference, payment.amount) { Animatable(0f) }
+                        LaunchedEffect(reference, payment.amount) {
+                            qrAlphaAnim.snapTo(0f)
+                            qrAlphaAnim.animateTo(
+                                targetValue = 1f,
+                                animationSpec = tween(qrDuration, easing = TKMotionEasing.Emphasized)
+                            )
+                        }
+                        val qrAlpha = qrAlphaAnim.value
+                        Image(
+                            bitmap = qr,
+                            alpha = qrAlpha,
+                            contentDescription = "QRIS pembayaran ${PaymentProviders.nameOf(reference.substringBefore('-'))}",
+                            modifier = Modifier
+                                .size(220.dp)
+                                .clip(TKShape.Media)
+                                .background(androidx.compose.ui.graphics.Color.White)
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text("QRIS dompet digital (simulasi)", color = TKColor.CreamText, fontSize = 11.sp)
+                    }
+                    PaymentMethod.TUNAI -> {
+                        Icon(Icons.Filled.Payments, "Tunai", tint = TKColor.Orange, modifier = Modifier.size(48.dp))
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            "Bayar tunai ke teknisi",
+                            color = TKColor.CreamText,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp
+                        )
+                        Text(
+                            "Siapkan uang pas bila memungkinkan. Konfirmasi dilakukan setelah pekerjaan selesai.",
+                            color = TKColor.CreamText,
+                            fontSize = 11.sp,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
-                val qr = remember(reference, payment.amount) { PaymentQr.image(payload) }
-                val qrDuration = rememberMotionDuration(TKMotionDurations.Long)
-                val qrAlphaAnim = remember(reference, payment.amount) { Animatable(0f) }
-                LaunchedEffect(reference, payment.amount) {
-                    qrAlphaAnim.snapTo(0f)
-                    qrAlphaAnim.animateTo(
-                        targetValue = 1f,
-                        animationSpec = tween(qrDuration, easing = TKMotionEasing.Emphasized)
-                    )
-                }
-                val qrAlpha = qrAlphaAnim.value
-                Image(
-                    bitmap = qr,
-                    alpha = qrAlpha,
-                    contentDescription = "QRIS pembayaran ${PaymentProviders.nameOf(reference.substringBefore('-'))}",
-                    modifier = Modifier
-                        .size(220.dp)
-                        .clip(TKShape.Media)
-                        .background(androidx.compose.ui.graphics.Color.White)
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    "QR pembayaran (simulasi)",
-                    color = TKColor.CreamText,
-                    fontSize = 11.sp
-                )
                 Spacer(Modifier.height(12.dp))
                 Text("Nomor pembayaran", color = TKColor.CreamText, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                 Spacer(Modifier.height(6.dp))
@@ -639,9 +723,20 @@ private fun PaymentPendingContent(
                 Spacer(Modifier.height(14.dp))
                 HorizontalDivider(color = TKColor.Mist.copy(alpha = 0.4f))
                 Spacer(Modifier.height(14.dp))
-                FeeRow("Total yang ditransfer", Format.rupiah(payment.amount))
+                FeeRow(
+                    if (payment.method == PaymentMethod.TUNAI) "Total tagihan" else "Total yang ditransfer",
+                    Format.rupiah(payment.amount)
+                )
                 Spacer(Modifier.height(6.dp))
-                Text("Kode pesanan dibuat otomatis saat transfer", color = TKColor.CreamText, fontSize = 11.sp)
+                Text(
+                    if (payment.method == PaymentMethod.TRANSFER) {
+                        "Nomor VA dibuat otomatis dari kode pesanan"
+                    } else {
+                        "Kode pesanan dibuat otomatis"
+                    },
+                    color = TKColor.CreamText,
+                    fontSize = 11.sp
+                )
             }
             Spacer(Modifier.height(18.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {

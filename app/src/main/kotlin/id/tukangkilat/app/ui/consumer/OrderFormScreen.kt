@@ -48,6 +48,7 @@ import id.tukangkilat.app.data.api.ApiService
 import id.tukangkilat.app.data.repository.OrderRepository
 import id.tukangkilat.app.ui.components.*
 import id.tukangkilat.app.ui.map.MapMarker
+import id.tukangkilat.app.ui.map.MapPickerDialog
 import id.tukangkilat.app.ui.map.OsmMap
 import id.tukangkilat.app.ui.theme.TKColor
 import id.tukangkilat.app.ui.util.cleanApiError
@@ -239,6 +240,38 @@ class OrderFormViewModel @Inject constructor(
                 _state.value = _state.value.copy(
                     isLocating = false,
                     addresses = _state.value.addresses.map { it.copy(isPrimary = false) } + address,
+                    selectedAddressId = address.id
+                )
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(isLocating = false, error = e.cleanApiError())
+            }
+        }
+    }
+
+    /** Saves a hand-picked map point as a new address and selects it for this order. */
+    fun usePickedLocation(context: android.content.Context, lat: Double, lng: Double) {
+        viewModelScope.launch {
+            _state.value = _state.value.copy(isLocating = true, error = null)
+            try {
+                val addressText = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    try {
+                        val geocoder = Geocoder(context, Locale.forLanguageTag("id"))
+                        @Suppress("DEPRECATION")
+                        geocoder.getFromLocation(lat, lng, 1)?.firstOrNull()?.getAddressLine(0)
+                    } catch (e: Exception) { null }
+                } ?: "Pin peta (%.5f, %.5f)".format(Locale.US, lat, lng)
+                val address = orderRepository.addAddress(
+                    AddressUpsertRequest(
+                        label = "Lokasi pin",
+                        fullAddress = addressText,
+                        lat = lat,
+                        lng = lng,
+                        isPrimary = false
+                    )
+                )
+                _state.value = _state.value.copy(
+                    isLocating = false,
+                    addresses = _state.value.addresses + address,
                     selectedAddressId = address.id
                 )
             } catch (e: Exception) {
@@ -634,6 +667,7 @@ fun OrderFormScreen(
                 )
             }
             Spacer(Modifier.height(TKSpacing.Xs))
+            var showMapPicker by remember { mutableStateOf(false) }
             state.selectedAddress?.let { address ->
                 Text(address.label, color = TKColor.Mist, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 Text(address.fullAddress, color = TKColor.White, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -643,6 +677,24 @@ fun OrderFormScreen(
                     centerLng = address.lng,
                     markers = listOf(MapMarker(address.lat, address.lng, address.label, isHome = true)),
                     modifier = Modifier.fillMaxWidth().height(130.dp)
+                )
+                Spacer(Modifier.height(6.dp))
+                TextButton(onClick = { showMapPicker = true }) {
+                    Icon(Icons.Filled.EditLocationAlt, "Atur pin", tint = TKColor.TextAccent)
+                    Spacer(Modifier.width(TKSpacing.Xs))
+                    Text("Geser pin lokasi di peta", color = TKColor.AccentText, fontWeight = FontWeight.SemiBold)
+                }
+            }
+            if (showMapPicker) {
+                val base = state.selectedAddress
+                MapPickerDialog(
+                    initialLat = base?.lat ?: -6.2,
+                    initialLng = base?.lng ?: 106.816,
+                    onDismiss = { showMapPicker = false },
+                    onConfirm = { lat, lng ->
+                        showMapPicker = false
+                        viewModel.usePickedLocation(context, lat, lng)
+                    }
                 )
             }
             Spacer(Modifier.height(10.dp))
