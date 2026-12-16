@@ -32,6 +32,8 @@ import id.tukangkilat.app.ui.components.ScreenHeader
 import id.tukangkilat.app.ui.components.ErrorView
 import id.tukangkilat.app.ui.components.LoadingView
 import id.tukangkilat.app.ui.components.TextFieldDark
+import id.tukangkilat.app.ui.components.EmptyView
+import id.tukangkilat.app.ui.util.serviceIcon
 import id.tukangkilat.app.ui.theme.TKColor
 import id.tukangkilat.app.ui.util.cleanApiError
 import id.tukangkilat.shared.Format
@@ -113,6 +115,7 @@ fun AdminServicesScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     var editTarget by remember { mutableStateOf<ServiceDto?>(null) }
     var showCreate by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
 
     LaunchedEffect(state.snackbar) {
         state.snackbar?.let { snackbarHostState.showSnackbar(it); viewModel.clearSnackbar() }
@@ -131,7 +134,16 @@ fun AdminServicesScreen(
                     .padding(padding)
                     .background(TKColor.Ink)
             ) {
-                ScreenHeader("Layanan")
+                ScreenHeader(if (state.services.isEmpty()) "Layanan" else "Layanan (${state.services.size})")
+                Column(Modifier.fillMaxWidth().padding(horizontal = TKSpacing.Sm)) {
+                    TextFieldDark(
+                        value = query,
+                        onValueChange = { query = it },
+                        placeholder = "Contoh: AC, listrik, pipa",
+                        label = "Cari layanan"
+                    )
+                    Spacer(Modifier.height(TKSpacing.Xs))
+                }
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = TKSpacing.Sm)) {
                     Button(
                         onClick = { showCreate = true },
@@ -146,7 +158,19 @@ fun AdminServicesScreen(
                     contentPadding = PaddingValues(vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    items(state.services, key = { it.id }) { service ->
+                    val shown = state.services.filter { query.isBlank() || it.name.contains(query, true) }
+                    if (shown.isEmpty()) {
+                        item {
+                            EmptyView(
+                                title = "Layanan tidak ditemukan",
+                                subtitle = "Coba kata kunci lain, atau buat layanan baru.",
+                                icon = {
+                                    Icon(Icons.Filled.SearchOff, "Tidak ditemukan", tint = TKColor.Mist, modifier = Modifier.size(44.dp))
+                                }
+                            )
+                        }
+                    }
+                    items(shown, key = { it.id }) { service ->
                         ServiceRow(
                             service = service,
                             onEdit = { editTarget = service },
@@ -192,6 +216,18 @@ private fun ServiceRow(
             .padding(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(TKColor.Ink),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    serviceIcon(service.icon),
+                    contentDescription = null,
+                    tint = TKColor.TextAccent,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(service.name, color = TKColor.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 Text(
@@ -244,6 +280,7 @@ private fun CreateServiceDialog(
     var name by remember { mutableStateOf("") }
     var basePrice by remember { mutableStateOf("100000") }
     var visitFee by remember { mutableStateOf("25000") }
+    var skill by remember { mutableStateOf("LISTRIK") }
     var error by remember { mutableStateOf<String?>(null) }
     AlertDialog(
         shape = TKShape.Sheet,
@@ -257,6 +294,25 @@ private fun CreateServiceDialog(
                 TextFieldDark(basePrice, { basePrice = it }, placeholder = "Contoh: 100000", label = "Harga mulai (Rp)")
                 Spacer(Modifier.height(TKSpacing.Xs))
                 TextFieldDark(visitFee, { visitFee = it }, placeholder = "Contoh: 25000", label = "Biaya kunjungan (Rp)")
+                Spacer(Modifier.height(TKSpacing.Xs))
+                Text("Keahlian", color = TKColor.Mist, fontSize = 12.sp)
+                Spacer(Modifier.height(4.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("LISTRIK" to "Listrik", "PIPA" to "Pipa", "AC" to "AC").forEach { (code, label) ->
+                        val selected = skill == code
+                        Text(
+                            label,
+                            color = if (selected) TKColor.TextOnAccent else TKColor.Mist,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(if (selected) TKColor.Orange else TKColor.InkLine)
+                                .clickable { skill = code }
+                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                        )
+                    }
+                }
                 error?.let { Text(it, color = TKColor.Red, fontSize = 12.sp) }
             }
         },
@@ -267,7 +323,8 @@ private fun CreateServiceDialog(
                 if (name.isBlank() || price == null || price < 0 || fee == null || fee < 0) {
                     error = "Nama dan biaya harus valid"
                 } else {
-                    onSave(ServiceCreateRequest(name.trim(), "bolt", "LISTRIK", price, fee))
+                    val icon = when (skill) { "PIPA" -> "water_drop"; "AC" -> "ac_unit"; else -> "bolt" }
+                    onSave(ServiceCreateRequest(name.trim(), icon, skill, price, fee))
                 }
             }) { Text("Simpan", color = TKColor.AccentText) }
         },
