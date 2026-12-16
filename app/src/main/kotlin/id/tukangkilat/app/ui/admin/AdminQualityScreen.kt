@@ -1,12 +1,22 @@
 package id.tukangkilat.app.ui.admin
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -14,6 +24,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.tukangkilat.app.data.api.ApiService
 import id.tukangkilat.app.ui.components.*
+import id.tukangkilat.app.ui.theme.TKShape
 import id.tukangkilat.app.ui.theme.TKSpacing
 import id.tukangkilat.app.ui.util.cleanApiError
 import id.tukangkilat.shared.*
@@ -101,32 +112,118 @@ fun AdminQualityScreen(onBack: () -> Unit, viewModel: AdminQualityViewModel = hi
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = { TKTopAppBar("Kualitas Platform", onBack = onBack, showBell = false) }
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
-                    LazyColumn(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
-                item { SectionLabel("Batas laju") }
-                item {
+        LazyColumn(
+            Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(TKSpacing.Sm),
+            verticalArrangement = Arrangement.spacedBy(TKSpacing.Xs)
+        ) {
+            item { SectionLabel("Batas laju (${state.limits.size})") }
+            item {
+                Column(
+                    Modifier.fillMaxWidth().clip(TKShape.Card)
+                        .background(MaterialTheme.colorScheme.surfaceContainer).padding(TKSpacing.Sm)
+                ) {
                     TKOutlinedField(state.code, { viewModel.field("code", it) }, label = "Kode")
+                    Spacer(Modifier.height(TKSpacing.Xs))
                     TKOutlinedField(state.maxCalls, { viewModel.field("maxCalls", it) }, label = "Maksimal panggilan")
-                    TKButton("Simpan batas", viewModel::saveLimit, variant = TKButtonVariant.Tonal)
+                    Spacer(Modifier.height(TKSpacing.Xs))
+                    TKButton(
+                        "Simpan batas",
+                        viewModel::saveLimit,
+                        variant = TKButtonVariant.Tonal,
+                        enabled = state.code.isNotBlank()
+                    )
                 }
-                items(state.limits, key = { "limit-${it.code}" }) { limit ->
-                    Text("${limit.code} · ${limit.maxCalls}/${limit.windowSeconds}s", modifier = Modifier.padding(vertical = 4.dp))
-                }
-                item { SectionLabel("Versi API") }
-                items(state.versions, key = { "version-${it.version}" }) { version ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                        Text("${version.version} · ${if (version.status == "AKTIF") "Aktif" else version.status.lowercase()}", modifier = Modifier.weight(1f))
-                        if (version.status == "AKTIF") TextButton(onClick = { viewModel.deprecate(version.version) }) { Text("Hentikan") }
+            }
+            if (state.limits.isEmpty()) {
+                item { QualityEmpty("Belum ada batas khusus. Semua endpoint memakai batas bawaan.") }
+            }
+            items(state.limits, key = { "limit-${it.code}" }) { limit ->
+                QualityRow(
+                    icon = Icons.Filled.Speed,
+                    title = limit.code,
+                    subtitle = "${limit.maxCalls} panggilan per ${limit.windowSeconds} detik"
+                )
+            }
+
+            item { SectionLabel("Versi API (${state.versions.size})") }
+            if (state.versions.isEmpty()) {
+                item { QualityEmpty("Belum ada versi API terdaftar.") }
+            }
+            items(state.versions, key = { "version-${it.version}" }) { version ->
+                val active = version.status == "AKTIF"
+                QualityRow(
+                    icon = if (active) Icons.Filled.CheckCircle else Icons.Filled.Block,
+                    title = version.version,
+                    subtitle = versionStatusLabel(version.status)
+                ) {
+                    if (active) {
+                        TextButton(onClick = { viewModel.deprecate(version.version) }) { Text("Hentikan") }
                     }
                 }
-                item { SectionLabel("Jadwal") }
-                items(state.jobs, key = { "job-${it.id}" }) { job ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                        Text("${job.name} · ${if (job.intervalMs % 1000L == 0L) "${job.intervalMs / 1000} detik" else "${job.intervalMs}ms"}", modifier = Modifier.weight(1f))
-                        TextButton(onClick = { viewModel.runJob(job.code) }) { Text("Jalankan") }
-                    }
+            }
+
+            item { SectionLabel("Jadwal (${state.jobs.size})") }
+            if (state.jobs.isEmpty()) {
+                item { QualityEmpty("Belum ada jadwal otomatis.") }
+            }
+            items(state.jobs, key = { "job-${it.id}" }) { job ->
+                QualityRow(
+                    icon = Icons.Filled.Schedule,
+                    title = job.name,
+                    subtitle = if (job.intervalMs % 1000L == 0L) "Tiap ${job.intervalMs / 1000} detik" else "Tiap ${job.intervalMs} ms"
+                ) {
+                    TextButton(onClick = { viewModel.runJob(job.code) }) { Text("Jalankan") }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun QualityRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    action: (@Composable () -> Unit)? = null
+) {
+    Row(
+        Modifier.fillMaxWidth().clip(TKShape.Card)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(horizontal = TKSpacing.Sm, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(22.dp)
+        )
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        action?.invoke()
+    }
+}
+
+@Composable
+private fun QualityEmpty(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(vertical = 4.dp)
+    )
+}
+
+private fun versionStatusLabel(status: String): String = when (status.uppercase()) {
+    "AKTIF" -> "Aktif"
+    "DEPREKATED", "DEPRECATED" -> "Dihentikan"
+    else -> status.lowercase().replaceFirstChar { it.uppercase() }
 }
