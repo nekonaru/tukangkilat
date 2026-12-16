@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.26.2] - 2026-12-16
+
+### Fixed
+
+- **Registration photos stay honest.** On the technician sign-up screen a failed upload used to keep the local preview, so it could look uploaded. The preview is now cleared on failure. Uploaded KTP and selfie photos can be replaced or removed, the box shows an explicit "Mengunggah..." state, and a photo uploaded earlier still shows as saved when the preview is gone.
+
 ## [8.26.1] - 2026-12-16
 
 ### Fixed
