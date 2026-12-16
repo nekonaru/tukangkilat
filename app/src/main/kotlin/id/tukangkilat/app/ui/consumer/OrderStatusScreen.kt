@@ -132,7 +132,15 @@ class OrderStatusViewModel @Inject constructor(
     private suspend fun refreshSilently(orderId: Long) {
         try {
             val order = orderRepository.detail(orderId)
-            _state.value = _state.value.copy(order = order)
+            // While the technician is on the job, keep the checklist in sync too.
+            val tracking = order.status in setOf(
+                OrderStatus.TIBA, OrderStatus.SEDANG_BEKERJA, OrderStatus.MENUNGGU_KONFIRMASI,
+                OrderStatus.KUNJUNGAN_ULANG, OrderStatus.DILAPORKAN
+            )
+            val checklist = if (tracking) {
+                runCatching { api.checklist(orderId) }.getOrDefault(_state.value.checklist)
+            } else _state.value.checklist
+            _state.value = _state.value.copy(order = order, checklist = checklist)
         } catch (_: Exception) {}
     }
 

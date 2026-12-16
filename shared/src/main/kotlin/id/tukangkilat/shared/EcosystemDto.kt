@@ -108,6 +108,7 @@ data class TechnicianLeaderDto(
 @Serializable
 data class DirectPeerDto(
     val peerId: Long,
+    val peerName: String = "",
     val unreadCount: Int,
     val lastMessage: String,
     val lastAt: String
