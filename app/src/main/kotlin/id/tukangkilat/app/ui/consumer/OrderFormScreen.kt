@@ -221,9 +221,19 @@ class OrderFormViewModel @Inject constructor(
                     )
                     val res = api.uploadPhoto(body)
                     val url = res["url"] ?: throw IllegalStateException("Respon unggahan tidak valid")
-                    _state.value = _state.value.copy(photos = _state.value.photos + url, uploadingCount = _state.value.uploadingCount - 1)
+                    // Drop the local preview once the server copy exists, otherwise the
+                    // same photo renders twice: once undeletable (URI) and once deletable (URL).
+                    _state.value = _state.value.copy(
+                        photos = (_state.value.photos + url).distinct(),
+                        pendingUris = _state.value.pendingUris - uri,
+                        uploadingCount = _state.value.uploadingCount - 1
+                    )
                 } catch (e: Exception) {
-                    _state.value = _state.value.copy(uploadingCount = _state.value.uploadingCount - 1, error = e.cleanApiError())
+                    _state.value = _state.value.copy(
+                        pendingUris = _state.value.pendingUris - uri,
+                        uploadingCount = _state.value.uploadingCount - 1,
+                        error = e.cleanApiError()
+                    )
                 }
             }
         }
@@ -586,6 +596,18 @@ fun OrderFormScreen(
                             contentDescription = "Pratinjau foto yang dipilih",
                             modifier = Modifier.size(96.dp).clip(TKShape.Media).border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Media).background(TKColor.InkSoft)
                         )
+                        // Clear "still uploading" state so it never looks like a stuck duplicate.
+                        Box(
+                            Modifier.size(96.dp).clip(TKShape.Media)
+                                .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.35f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                color = TKColor.AccentText,
+                                strokeWidth = 2.dp
+                            )
+                        }
                     }
                 }
                 items(state.photos, key = { it }) { url ->

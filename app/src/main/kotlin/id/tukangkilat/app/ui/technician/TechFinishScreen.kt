@@ -28,6 +28,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -115,7 +117,10 @@ class TechFinishViewModel @Inject constructor(
                     )
                     val res = api.uploadPhoto(body)
                     val url = res["url"] ?: throw IllegalStateException("Respon unggahan tidak valid")
-                    _state.value = _state.value.copy(photos = _state.value.photos + url, uploadingCount = _state.value.uploadingCount - 1)
+                    _state.value = _state.value.copy(
+                        photos = (_state.value.photos + url).distinct(),
+                        uploadingCount = _state.value.uploadingCount - 1
+                    )
                 } catch (e: Exception) {
                     _state.value = _state.value.copy(uploadingCount = _state.value.uploadingCount - 1, error = e.cleanApiError())
                 }
@@ -175,16 +180,45 @@ fun TechFinishScreen(
         else -> {
             val order = state.order!!
             val isCash = order.paymentMethod == PaymentMethod.TUNAI
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(TKColor.Ink)
-                    .verticalScroll(rememberScrollState())
-            ) {
+            Column(Modifier.fillMaxSize().imePadding().background(TKColor.Ink)) {
                 ScreenHeader("Selesaikan pekerjaan", onBack = onBack)
-                Column(modifier = Modifier.padding(horizontal = TKSpacing.Screen)) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = TKSpacing.Screen)
+                ) {
+                    var zoom by remember { mutableStateOf<String?>(null) }
+                    val finishHaptic = rememberTkHaptics()
                     Text(order.serviceName, color = TKColor.White, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
                     Text(order.code, color = TKColor.Mist, fontSize = 12.sp)
+                    Spacer(Modifier.height(TKSpacing.Sm))
+
+                    // Ringkasan singkat sebelum menutup pekerjaan.
+                    Column(
+                        Modifier.fillMaxWidth().clip(TKShape.Card)
+                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Card)
+                            .background(TKColor.InkSoft).padding(TKSpacing.Sm)
+                    ) {
+                        Row {
+                            Text("Total tagihan", color = TKColor.Mist, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                            Text(Format.rupiah(order.total), color = TKColor.White, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                        }
+                        Text(
+                            when (order.paymentMethod) {
+                                PaymentMethod.TUNAI -> "Pembayaran: tunai ke teknisi"
+                                PaymentMethod.TRANSFER -> "Pembayaran: transfer bank"
+                                PaymentMethod.DOMPET_DIGITAL -> "Pembayaran: dompet digital"
+                                null -> "Pembayaran: belum dipilih"
+                            },
+                            color = TKColor.Mist,
+                            fontSize = 12.sp
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        RequirementRow(state.photos.isNotEmpty(), "Foto bukti (${state.photos.size}/5)")
+                        RequirementRow(state.note.isNotBlank(), "Catatan pekerjaan")
+                        if (isCash) RequirementRow(state.cashReceived, "Uang tunai diterima")
+                    }
                     Spacer(Modifier.height(TKSpacing.Sm))
 
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -209,6 +243,7 @@ fun TechFinishScreen(
                                         .clip(TKShape.Media)
                                         .border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Media)
                                         .background(TKColor.InkSoft)
+                                        .clickable { zoom = BuildConfig.BASE_URL + url }
                                 )
                                 IconButton(onClick = { viewModel.removePhoto(url) }, modifier = Modifier.align(Alignment.TopEnd)) {
                                     Icon(Icons.Filled.Cancel, "Hapus", tint = TKColor.White)
@@ -257,6 +292,12 @@ fun TechFinishScreen(
                         singleLine = false,
                         isError = state.error == "Catatan pekerjaan wajib diisi"
                     )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "${state.note.trim().length} karakter · tulis apa yang dikerjakan dan hasilnya",
+                        color = TKColor.Mist,
+                        fontSize = 11.sp
+                    )
 
                     if (isCash) {
                         Spacer(Modifier.height(14.dp))
@@ -265,7 +306,7 @@ fun TechFinishScreen(
                                 .fillMaxWidth()
                                 .clip(TKShape.Media)
                                 .background(if (state.cashReceived) TKColor.OrangeSoft else TKColor.InkSoft)
-                                .clickable { viewModel.onCashReceived(!state.cashReceived) }
+                                .clickable { finishHaptic(); viewModel.onCashReceived(!state.cashReceived) }
                                 .padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -294,17 +335,66 @@ fun TechFinishScreen(
                         Spacer(Modifier.height(10.dp))
                         Text(it, color = TKColor.Red, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                     }
-                    Spacer(Modifier.height(18.dp))
-                    if (state.isSubmitting) {
-                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(color = TKColor.AccentText)
+                    Spacer(Modifier.height(16.dp))
+                    zoom?.let { url ->
+                        Dialog(
+                            onDismissRequest = { zoom = null },
+                            properties = DialogProperties(usePlatformDefaultWidth = false)
+                        ) {
+                            AsyncImage(
+                                model = url,
+                                contentDescription = "Foto bukti diperbesar",
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(androidx.compose.ui.graphics.Color.Black)
+                                    .clickable { zoom = null }
+                            )
                         }
-                    } else {
-                        TKPrimaryButton("Selesaikan pekerjaan", onClick = { viewModel.submit(orderId, onDone) }, modifier = Modifier.fillMaxWidth(), enabled = state.canSubmit)
                     }
-                    Spacer(Modifier.height(24.dp))
+                }
+                Surface(color = TKColor.Ink, shadowElevation = 8.dp) {
+                    Column(Modifier.fillMaxWidth()) {
+                        HorizontalDivider(color = TKColor.InkLine)
+                        Column(Modifier.fillMaxWidth().padding(horizontal = TKSpacing.Screen, vertical = TKSpacing.Sm)) {
+                            if (!state.canSubmit && !state.isSubmitting) {
+                                val hint = when {
+                                    state.photos.isEmpty() -> "Tambahkan minimal 1 foto bukti."
+                                    state.note.isBlank() -> "Isi catatan pekerjaan dulu."
+                                    isCash && !state.cashReceived -> "Centang uang tunai sudah diterima."
+                                    else -> null
+                                }
+                                hint?.let {
+                                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Spacer(Modifier.height(TKSpacing.Xs))
+                                }
+                            }
+                            if (state.isSubmitting) {
+                                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                    CircularProgressIndicator(color = TKColor.AccentText)
+                                }
+                            } else {
+                                TKPrimaryButton("Selesaikan pekerjaan", onClick = { viewModel.submit(orderId, onDone) }, modifier = Modifier.fillMaxWidth(), enabled = state.canSubmit)
+                            }
+                        }
+                    }
                 }
             }
         }
+    }
+}
+
+/** One checklist line: green check when satisfied, hollow circle while pending. */
+@Composable
+private fun RequirementRow(done: Boolean, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
+        Icon(
+            if (done) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
+            contentDescription = null,
+            tint = if (done) TKColor.Green else TKColor.Mist,
+            modifier = Modifier.size(16.dp)
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(label, color = if (done) TKColor.White else TKColor.Mist, fontSize = 12.sp)
     }
 }
