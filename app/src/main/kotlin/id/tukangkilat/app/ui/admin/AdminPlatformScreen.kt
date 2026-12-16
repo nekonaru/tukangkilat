@@ -245,10 +245,10 @@ fun AdminPlatformScreen(onBack: () -> Unit, viewModel: AdminPlatformViewModel = 
                     }
                 }
                 5 -> LazyColumn(Modifier.fillMaxSize().padding(TKSpacing.Sm)) {
-                    items(state.policies, key = { it.code }) { policy ->
+                    items(state.policies, key = { "policy-${it.code}" }) { policy ->
                         Text("${policy.code}: ${policy.minutes} menit, kompensasi ${Format.rupiah(policy.compensation)}", modifier = Modifier.padding(vertical = 4.dp))
                     }
-                    items(state.breaches, key = { it.id }) { breach ->
+                    items(state.breaches, key = { "breach-${it.id}" }) { breach ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                             Text("Pesanan ${breach.orderId} · ${breach.minutesLate} menit", modifier = Modifier.weight(1f))
                             if (!breach.compensated) TextButton(onClick = { viewModel.compensate(breach.id) }) { Text("Kompensasi") }

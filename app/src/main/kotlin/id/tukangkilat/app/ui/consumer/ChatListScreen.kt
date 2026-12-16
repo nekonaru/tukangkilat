@@ -112,7 +112,7 @@ fun ChatListScreen(
                 verticalArrangement = Arrangement.spacedBy(TKSpacing.Xs)
             ) {
                 item { SectionLabel("Penawaran teknisi") }
-                items(state.proposals, key = { it.id }) { proposal ->
+                items(state.proposals, key = { "proposal-${it.id}" }) { proposal ->
                     Column(
                         Modifier.fillMaxWidth()
                             .clip(TKShape.Card).border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Card).background(MaterialTheme.colorScheme.surfaceContainer)
@@ -142,7 +142,7 @@ fun ChatListScreen(
                     }
                 }
                 item { SectionLabel("Percakapan pesanan") }
-                items(state.orders, key = { it.id }) { order ->
+                items(state.orders, key = { "order-${it.id}" }) { order ->
                     Row(
                         Modifier.fillMaxWidth().clickable { onOpenChat(order.id) }
                             .clip(TKShape.Card).border(1.dp, MaterialTheme.colorScheme.outlineVariant, TKShape.Card).background(MaterialTheme.colorScheme.surfaceContainer)

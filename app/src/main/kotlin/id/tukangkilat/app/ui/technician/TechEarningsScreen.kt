@@ -171,12 +171,12 @@ fun TechEarningsScreen(
                         contentPadding = PaddingValues(bottom = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        items(earnings.entries, key = { it.orderId }) { entry ->
+                        items(earnings.entries, key = { "earning-${it.orderId}" }) { entry ->
                             EarningRow(entry)
                         }
                         if (state.withdrawals.isNotEmpty()) {
                             item { SectionLabel("Riwayat penarikan", modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)) }
-                            items(state.withdrawals, key = { it.id }) { w ->
+                            items(state.withdrawals, key = { "withdrawal-${it.id}" }) { w ->
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()

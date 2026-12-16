@@ -109,18 +109,18 @@ fun AdminQualityScreen(onBack: () -> Unit, viewModel: AdminQualityViewModel = hi
                     TKOutlinedField(state.maxCalls, { viewModel.field("maxCalls", it) }, label = "Maksimal panggilan")
                     TKButton("Simpan batas", viewModel::saveLimit, variant = TKButtonVariant.Tonal)
                 }
-                items(state.limits, key = { it.code }) { limit ->
+                items(state.limits, key = { "limit-${it.code}" }) { limit ->
                     Text("${limit.code} · ${limit.maxCalls}/${limit.windowSeconds}s", modifier = Modifier.padding(vertical = 4.dp))
                 }
                 item { SectionLabel("Versi API") }
-                items(state.versions, key = { it.version }) { version ->
+                items(state.versions, key = { "version-${it.version}" }) { version ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                         Text("${version.version} · ${if (version.status == "AKTIF") "Aktif" else version.status.lowercase()}", modifier = Modifier.weight(1f))
                         if (version.status == "AKTIF") TextButton(onClick = { viewModel.deprecate(version.version) }) { Text("Hentikan") }
                     }
                 }
                 item { SectionLabel("Jadwal") }
-                items(state.jobs, key = { it.id }) { job ->
+                items(state.jobs, key = { "job-${it.id}" }) { job ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                         Text("${job.name} · ${if (job.intervalMs % 1000L == 0L) "${job.intervalMs / 1000} detik" else "${job.intervalMs}ms"}", modifier = Modifier.weight(1f))
                         TextButton(onClick = { viewModel.runJob(job.code) }) { Text("Jalankan") }
