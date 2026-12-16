@@ -4,6 +4,18 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.26.1] - 2026-12-16
+
+### Diperbaiki
+
+- **Foto tidak lagi tampil ganda setelah diunggah.** Formulir pesanan menyimpan pratinjau lokal di samping salinan yang sudah terunggah, jadi gambar yang sama tampil dua kali dan satu thumbnail tidak bisa dihapus. Pratinjau lokal kini dihapus saat unggahan berhasil atau gagal, daftar foto dibersihkan dari duplikat, dan thumbnail yang masih diunggah menampilkan indikator proses.
+
+### Peningkatan
+
+- **Laporan admin.** Label status Bahasa Indonesia, hitungan di setiap tab, pull-to-refresh, konfirmasi sebelum menutup laporan, zoom foto, dan status proses per kartu.
+- **Layanan admin.** Kolom pencarian, jumlah layanan di header, ikon layanan, tampilan kosong saat pencarian, dan pemilih keahlian saat membuat layanan.
+- **Penyelesaian tukang.** Ringkasan pesanan, daftar persyaratan, penghitung karakter catatan, zoom foto bukti, getaran saat menandai uang tunai, dan tombol kirim sticky yang menjelaskan apa yang masih kurang.
+
 ## [8.26.0] - 2026-12-16
 
 ### Fitur baru
