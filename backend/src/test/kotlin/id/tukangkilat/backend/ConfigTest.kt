@@ -31,6 +31,7 @@ class ConfigTest {
             )
         )
         assertEquals("", config.dbPassword)
+        assertEquals("", config.dbUser)
         assertTrue(config.h2InMemory)
     }
 

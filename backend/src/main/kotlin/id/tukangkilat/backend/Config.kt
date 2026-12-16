@@ -31,7 +31,9 @@ data class AppConfig(
             val jwtSecret = env["JWT_SECRET"] ?: error("JWT_SECRET is required")
             return AppConfig(
                 dbUrl = env["DB_URL"] ?: "jdbc:postgresql://localhost:5432/tukangkilat",
-                dbUser = env["DB_USER"] ?: "tukangkilat",
+                // The LAN script runs H2 with an empty user and password. Giving it the
+                // PostgreSQL default user breaks databases created with empty credentials.
+                dbUser = if (h2) env["DB_USER"] ?: "" else env["DB_USER"] ?: "tukangkilat",
                 dbPassword = dbPassword,
                 jwtSecret = jwtSecret,
                 jwtIssuer = env["JWT_ISSUER"] ?: "tukangkilat",

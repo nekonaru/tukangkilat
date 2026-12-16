@@ -40,7 +40,7 @@ if defined LAN_IP (
     echo   Server berjalan di laptop ini. Di HP, buka aplikasi lalu
     echo   isi alamat server dengan alamat ini:
     echo.
-    echo       http://%LAN_IP%:8080
+    echo       http://!LAN_IP!:8080
     echo.
     echo   HP dan laptop harus tersambung ke Wi-Fi yang sama.
 ) else (
@@ -71,6 +71,9 @@ if not "%EXITCODE%"=="0" (
     echo     1. Java belum terpasang. Pasang JDK 17 atau lebih baru.
     echo     2. Port 8080 sudah dipakai aplikasi lain. Tutup dulu.
     echo     3. Folder data\ terkunci aplikasi lain. Tutup, coba lagi.
+    echo     4. Folder data\ lama dengan kredensial berbeda. Ganti nama
+    echo        folder data\ menjadi data-lama, lalu jalankan lagi.
+    echo        Data demo akan dibuat baru. Folder lama tidak dihapus.
     echo   Pesan teknis ada di atas. Teks Inggris di atas adalah
     echo   log program, bukan pesan untuk pengguna.
     echo  ------------------------------------------------------------
