@@ -26,7 +26,6 @@
 - [About](#about)
 - [Screenshots](#screenshots)
 - [Features](#features)
-- [Architecture](#architecture)
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Usage](#usage)
@@ -46,6 +45,8 @@
 
 **Tukang Kilat** connects consumers with verified home technicians: electricians, plumbers, and AC technicians. Consumers see the price up front, track the technician live on the map, and get photo proof of the work before confirming and paying. Technicians get an orderly queue of jobs, proof of completed work, and a measurable reputation. Admins verify technicians and handle problem reports.
 
+Since v2.0.0 the whole backend (Ktor, Exposed, H2 in PostgreSQL mode) runs inside the app process. Data lives in device storage. The app calls a local API on `127.0.0.1:8080`, so the demo needs no server, Docker or internet connection. Several phones can also share one database: run `start-lan-server.bat` on a laptop, open `/pair` in a browser, and scan the QR from the other phone. Each device on its own still has its own database, so moving data between them uses encrypted backup files (.tkbk).
+
 > _"Bantuan datang ke rumah, dan datang cepat."_
 >
 > _"Help arrives at your door, and arrives fast."_
@@ -54,10 +55,15 @@
 
 ## Screenshots
 
-| Beranda | Pesanan | Akun |
-|---------|---------|------|
-| ![Beranda](docs/screenshots/beranda.jpg) | ![Pesanan](docs/screenshots/pesanan.jpg) | ![Akun](docs/screenshots/akun.jpg) |
-| Service list with starting prices | Active orders and history | Profile and saved addresses |
+Real screens from the app, grouped by role. The full set (23 screens) is in [`docs/screenshots`](docs/screenshots).
+
+| Consumer | Technician | Admin |
+|----------|------------|-------|
+| ![Home](docs/screenshots/beranda-konsumen.png)<br/>Home: services and location | ![Technician home](docs/screenshots/beranda-tukang.png)<br/>Technician home: online, summary | ![Admin panel](docs/screenshots/panel-admin.png)<br/>Admin panel: daily numbers |
+| ![Order form](docs/screenshots/formulir-pesanan.png)<br/>Order form: schedule and photos | ![Jobs](docs/screenshots/pekerjaan-tukang.png)<br/>Jobs: offers, scheduled, history | ![Services](docs/screenshots/admin-layanan.png)<br/>Services: search and edit |
+| ![Order status](docs/screenshots/status-pesanan.png)<br/>Order status: map, ETA, timeline | ![Earnings](docs/screenshots/pendapatan-tukang.png)<br/>Earnings: balance and history | ![Reports](docs/screenshots/admin-laporan.png)<br/>Reports: open and closed |
+| ![Orders](docs/screenshots/pesanan.png)<br/>Orders: active and history | ![Workbench](docs/screenshots/ruang-kerja.png)<br/>Workbench: schedule and portfolio | ![Verification](docs/screenshots/admin-verifikasi.png)<br/>Technician verification |
+| ![Account](docs/screenshots/akun.png)<br/>Account: wallet, trust center | ![Chats](docs/screenshots/chat-tukang.png)<br/>Consumer chats | ![Promos](docs/screenshots/admin-promo.png)<br/>Promo codes |
 
 ---
 
@@ -108,12 +114,6 @@
 
 ---
 
-## Architecture
-
-Since v2.0.0 the whole backend (Ktor, Exposed, H2 in PostgreSQL mode) runs inside the app process. Data lives in device storage. The app calls a local API on `127.0.0.1:8080`, so the demo needs no server, Docker or internet connection. Each device has its own database, so moving data between devices uses encrypted backup files (.tkbk) rather than live sync.
-
----
-
 ## Requirements
 
 | Dependency | Minimum Version | Notes |
@@ -121,7 +121,7 @@ Since v2.0.0 the whole backend (Ktor, Exposed, H2 in PostgreSQL mode) runs insid
 | **Android device or emulator** | Android 8.0 (API 26) | Runs the app |
 | **JDK** | 21 | Required only to build from source |
 | **Android SDK** | compileSdk 36 | Required only to build from source |
-| **Docker with Docker Compose** | any recent version | Required to run PostgreSQL locally |
+| **Docker with Docker Compose** | any recent version | Only for the standalone PostgreSQL backend, not needed to use the app |
 | **Gradle** | 8.13 (wrapper included) | Required only to build from source |
 
 > [!TIP]
@@ -211,6 +211,8 @@ Demo accounts (seeded, passwords from `.env`; defaults shown for local developme
 
    The backend applies migrations and seeds the demo accounts automatically when the database is empty. It serves on `http://localhost:8080`.
 
+   On Windows you can skip Docker: `start-lan-server.bat` starts the same backend with a local H2 database.
+
 #### 3. Build and run the Android app
 
 1. Install the debug APK on a device or emulator:
@@ -245,6 +247,7 @@ Demo accounts (seeded, passwords from `.env`; defaults shown for local developme
 - **Consumer:** choose a service, tell the problem, pick a schedule, pay (or choose cash), track the technician live, confirm the work, and rate it
 - **Technician:** toggle Online, accept offers, Depart, Arrive, Start work, Finish with photo proof
 - **Admin:** verify technicians, handle reports, and trigger payment simulation for transfer and e-wallet demos
+- **Several phones:** run `start-lan-server.bat` on the laptop, open `/pair` in a browser, and scan the QR from each phone so they share one database
 
 ---
 
@@ -269,9 +272,10 @@ tukangkilat/
   backend/         Ktor backend: routes, services, Exposed tables, Flyway migrations
   shared/          Shared Kotlin module: DTOs, enums, OrderStateMachine
   docker-compose.yml   PostgreSQL service
-  docs/            PRD, ERD, state machine, design audit, screenshots
+  docs/            PRD, ERD, state machine, design audit, deploy guides, screenshots
   assets/          Brand assets for documentation (README logo)
   scripts/         verify.sh (local CI gate)
+  start-lan-server.bat   LAN server so several phones share one database
   README.en.md     This file (English)
   README.md        Indonesian version
 ```
@@ -305,7 +309,7 @@ tukangkilat/
 ## Testing
 
 ```bash
-./gradlew :shared:test :backend:test :app:testDebugUnitTest :app:assembleDebug
+./gradlew :shared:test :backend:test :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
 ```
 
 | Check | Requirement |
@@ -314,6 +318,7 @@ tukangkilat/
 | Integration tests (`backend`) | Full flow: register, login, order, pay (simulation), offer accepted, technician actions, confirm, rate, RBAC, IDOR access checks |
 | Unit tests (`app`) | WCAG contrast tests for the light and dark theme color tokens |
 | Android build (`app`) | `assembleDebug` is green |
+| Lint (`app`) | `lintDebug` reports no errors |
 
 ---
 

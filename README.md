@@ -26,7 +26,6 @@
 - [Tentang](#tentang)
 - [Tangkapan Layar](#tangkapan-layar)
 - [Fitur](#fitur)
-- [Arsitektur](#arsitektur)
 - [Persyaratan](#persyaratan)
 - [Instalasi](#instalasi)
 - [Cara Pakai](#cara-pakai)
@@ -46,16 +45,23 @@
 
 **Tukang Kilat** mempertemukan konsumen dengan teknisi rumah terverifikasi: listrik, pipa, dan servis AC. Konsumen tahu harga di muka, bisa melacak kedatangan teknisi secara langsung di peta, dan punya bukti foto hasil pekerjaan sebelum mengonfirmasi dan membayar. Teknisi mendapat antrean pesanan yang rapi, bukti pekerjaan selesai, dan reputasi yang terukur. Admin memverifikasi teknisi dan menangani laporan masalah.
 
+Sejak v2.0.0 seluruh backend (Ktor, Exposed, H2 dalam mode PostgreSQL) berjalan di dalam proses aplikasi. Data disimpan di penyimpanan internal perangkat. Aplikasi memanggil API lokal di `127.0.0.1:8080`, jadi alur demo tidak memerlukan server, Docker, atau koneksi internet. Beberapa HP juga bisa berbagi satu database: jalankan `start-lan-server.bat` di laptop, buka `/pair` di browser, lalu pindai QR dari HP lain. Setiap perangkat yang berdiri sendiri tetap punya database sendiri, sehingga perpindahan data antarperangkat memakai file cadangan terenkripsi (.tkbk).
+
 > _"Bantuan datang ke rumah, dan datang cepat."_
 
 ---
 
 ## Tangkapan Layar
 
-| Beranda | Pesanan | Akun |
-|---------|---------|------|
-| ![Beranda](docs/screenshots/beranda.jpg) | ![Pesanan](docs/screenshots/pesanan.jpg) | ![Akun](docs/screenshots/akun.jpg) |
-| Daftar layanan dengan harga mulai | Pesanan aktif dan riwayat | Profil dan alamat tersimpan |
+Layar asli dari aplikasi, dikelompokkan per peran. Set lengkapnya (23 layar) ada di [`docs/screenshots`](docs/screenshots).
+
+| Konsumen | Tukang | Admin |
+|----------|--------|-------|
+| ![Beranda](docs/screenshots/beranda-konsumen.png)<br/>Beranda: layanan dan lokasi | ![Beranda tukang](docs/screenshots/beranda-tukang.png)<br/>Beranda tukang: online, ringkasan | ![Panel admin](docs/screenshots/panel-admin.png)<br/>Panel admin: angka harian |
+| ![Formulir pesanan](docs/screenshots/formulir-pesanan.png)<br/>Formulir pesanan: jadwal dan foto | ![Pekerjaan](docs/screenshots/pekerjaan-tukang.png)<br/>Pekerjaan: tawaran, terjadwal, riwayat | ![Layanan](docs/screenshots/admin-layanan.png)<br/>Layanan: cari dan ubah |
+| ![Status pesanan](docs/screenshots/status-pesanan.png)<br/>Status pesanan: peta, ETA, linimasa | ![Pendapatan](docs/screenshots/pendapatan-tukang.png)<br/>Pendapatan: saldo dan riwayat | ![Laporan](docs/screenshots/admin-laporan.png)<br/>Laporan: terbuka dan ditutup |
+| ![Pesanan](docs/screenshots/pesanan.png)<br/>Pesanan: aktif dan riwayat | ![Ruang kerja](docs/screenshots/ruang-kerja.png)<br/>Ruang kerja: jadwal dan portofolio | ![Verifikasi](docs/screenshots/admin-verifikasi.png)<br/>Verifikasi tukang |
+| ![Akun](docs/screenshots/akun.png)<br/>Akun: dompet, pusat kepercayaan | ![Chat](docs/screenshots/chat-tukang.png)<br/>Percakapan konsumen | ![Promo](docs/screenshots/admin-promo.png)<br/>Kode promo |
 
 ---
 
@@ -106,12 +112,6 @@
 
 ---
 
-## Arsitektur
-
-Sejak v2.0.0 seluruh backend (Ktor, Exposed, H2 dalam mode PostgreSQL) berjalan di dalam proses aplikasi. Data disimpan di penyimpanan internal perangkat. Aplikasi memanggil API lokal di `127.0.0.1:8080`, jadi tidak memerlukan server, Docker, atau koneksi internet untuk alur demo. Karena tiap perangkat punya database sendiri, perpindahan data antarperangkat dilakukan lewat file cadangan terenkripsi (.tkbk), bukan sinkronisasi langsung.
-
----
-
 ## Persyaratan
 
 | Ketergantungan | Versi Minimum | Catatan |
@@ -119,7 +119,7 @@ Sejak v2.0.0 seluruh backend (Ktor, Exposed, H2 dalam mode PostgreSQL) berjalan 
 | **Perangkat Android atau emulator** | Android 8.0 (API 26) | Menjalankan aplikasi |
 | **JDK** | 21 | Hanya dibutuhkan untuk build dari source |
 | **Android SDK** | compileSdk 36 | Hanya dibutuhkan untuk build dari source |
-| **Docker dengan Docker Compose** | versi terbaru | Hanya dibutuhkan untuk PostgreSQL lokal |
+| **Docker dengan Docker Compose** | versi terbaru | Hanya untuk backend PostgreSQL standalone, tidak perlu untuk memakai aplikasi |
 | **Gradle** | 8.13 (wrapper disertakan) | Hanya dibutuhkan untuk build dari source |
 
 > [!TIP]
@@ -145,7 +145,7 @@ Sejak v2.0.0 seluruh backend (Ktor, Exposed, H2 dalam mode PostgreSQL) berjalan 
 1. Buka halaman [Releases](https://github.com/nekonaru/tukangkilat/releases)
 2. Unduh APK yang terlampir pada rilis terbaru
 3. Buka di ponselmu, izinkan instalasi dari sumber tidak dikenal bila diminta
-4. Tunggulayar "Menyiapkan aplikasi..." selesai, lalu masuk dengan akun demo di bawah
+4. Tunggu layar "Menyiapkan aplikasi..." selesai, lalu masuk dengan akun demo di bawah
 
 > [!NOTE]
 > Sejak v2.0.0 backend berjalan di dalam APK. Tidak perlu Docker, PostgreSQL, atau server terpisah untuk memakai aplikasi. Data disimpan di perangkat. Menu **Atur alamat server** tetap tersedia hanya untuk pengembangan dengan backend jarak jauh.
@@ -209,6 +209,8 @@ Akun demo (di-seed otomatis; mode backend standalone memakai `DEMO_*_PASSWORD` d
 
    Backend menerapkan migrasi dan men-seed akun demo otomatis saat database kosong. Backend berjalan di `http://localhost:8080`.
 
+   Di Windows kamu bisa melewati Docker: `start-lan-server.bat` menjalankan backend yang sama dengan database H2 lokal.
+
 #### 3. Build dan jalankan aplikasi Android
 
 1. Instal APK debug ke perangkat atau emulator:
@@ -243,6 +245,7 @@ Akun demo (di-seed otomatis; mode backend standalone memakai `DEMO_*_PASSWORD` d
 - **Konsumen:** pilih layanan, ceritakan masalahnya, pilih jadwal, bayar (atau pilih tunai), lacak teknisi secara langsung, konfirmasi hasil, lalu beri penilaian
 - **Tukang:** aktifkan Online, terima tawaran, Berangkat, Saya sudah tiba, Mulai bekerja, Selesaikan dengan foto bukti
 - **Admin:** verifikasi teknisi, tangani laporan, dan picu simulasi pembayaran untuk demo transfer dan e-wallet
+- **Beberapa HP:** jalankan `start-lan-server.bat` di laptop, buka `/pair` di browser, lalu pindai QR dari tiap HP agar berbagi satu database
 
 ---
 
@@ -270,6 +273,7 @@ tukangkilat/
   docs/            PRD, ERD, diagram status, audit desain, panduan demo dan deploy, tangkapan layar
   assets/          Aset merek untuk dokumentasi (logo README)
   scripts/         verify.sh (gerbang CI lokal)
+  start-lan-server.bat   Server LAN agar beberapa HP berbagi satu database
   README.en.md     Versi Inggris
   README.md        Berkas ini (Bahasa Indonesia)
 ```
@@ -303,7 +307,7 @@ tukangkilat/
 ## Pengujian
 
 ```bash
-./gradlew :shared:test :backend:test :app:testDebugUnitTest :app:assembleDebug
+./gradlew :shared:test :backend:test :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
 ```
 
 | Pemeriksaan | Kebutuhan |
@@ -312,6 +316,7 @@ tukangkilat/
 | Integrasi (`backend`) | Alur lengkap: register, login, pesan, bayar (simulasi), terima tawaran, aksi tukang, konfirmasi, nilai, RBAC, akses IDOR |
 | Unit test (`app`) | Test kontras WCAG untuk token warna tema terang dan gelap |
 | Build Android (`app`) | `assembleDebug` hijau |
+| Lint (`app`) | `lintDebug` tanpa error |
 
 ---
 
