@@ -423,6 +423,8 @@ object EcosystemService {
             }
             DirectPeerDto(
                 peerId = peerId,
+                peerName = UsersTable.select(UsersTable.fullName).where { UsersTable.id eq peerId }
+                    .singleOrNull()?.get(UsersTable.fullName) ?: "",
                 unreadCount = unread,
                 lastMessage = rows.firstOrNull()?.let { row ->
                     ChatCryptoService.reveal(

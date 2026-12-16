@@ -5,11 +5,16 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -24,6 +29,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import javax.inject.Inject
 
 data class TechnicianChatsUiState(
@@ -72,24 +82,49 @@ fun TechnicianChatsScreen(onOpenChat: (Long) -> Unit, onBack: () -> Unit, viewMo
                     verticalArrangement = Arrangement.spacedBy(TKSpacing.Xs)
                 ) {
                     items(state.peers, key = { it.peerId }) { peer ->
+                        val name = peer.peerName.ifBlank { "Konsumen #${peer.peerId}" }
                         Row(
                             Modifier.fillMaxWidth().heightIn(min = TKSpacing.MinTouch)
-                                .background(MaterialTheme.colorScheme.surfaceContainer, TKShape.Card)
+                                .clip(TKShape.Card)
+                                .background(MaterialTheme.colorScheme.surfaceContainer)
                                 .clickable { onOpenChat(peer.peerId) }
                                 .padding(TKSpacing.Sm),
-                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
+                            Box(
+                                Modifier.size(40.dp).clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.primaryContainer),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    name.trim().take(1).uppercase(),
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            Spacer(Modifier.width(TKSpacing.Xs))
                             Column(Modifier.weight(1f)) {
-                                Text("Konsumen #${peer.peerId}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                 if (peer.lastMessage.isNotBlank()) {
-                                    Text(peer.lastMessage, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                    Text(
+                                        peer.lastMessage,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
                                 }
                             }
-                            if (peer.unreadCount > 0) {
-                                Badge(
-                                    containerColor = MaterialTheme.colorScheme.error,
-                                    contentColor = MaterialTheme.colorScheme.onError
-                                ) { Text(peer.unreadCount.toString()) }
+                            Column(horizontalAlignment = Alignment.End) {
+                                peerTime(peer.lastAt)?.let {
+                                    Text(it, style = MaterialTheme.typography.labelSmall)
+                                }
+                                if (peer.unreadCount > 0) {
+                                    Spacer(Modifier.height(4.dp))
+                                    Badge(
+                                        containerColor = MaterialTheme.colorScheme.error,
+                                        contentColor = MaterialTheme.colorScheme.onError
+                                    ) { Text(peer.unreadCount.toString()) }
+                                }
                             }
                         }
                     }
@@ -98,3 +133,10 @@ fun TechnicianChatsScreen(onOpenChat: (Long) -> Unit, onBack: () -> Unit, viewMo
         }
     }
 }
+
+/** Compact chat timestamp: time for today, day and month otherwise. */
+private fun peerTime(iso: String): String? = runCatching {
+    val local = OffsetDateTime.parse(iso).atZoneSameInstant(ZoneId.systemDefault())
+    val pattern = if (local.toLocalDate() == LocalDate.now()) "HH:mm" else "dd MMM"
+    local.format(DateTimeFormatter.ofPattern(pattern, Locale("id")))
+}.getOrNull()
