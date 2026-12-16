@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.26.4] - 2026-12-17
+
+### Fixed
+
+- **Withdrawing the balance no longer closes the app.** The earnings screen used the same list key for an earning and a withdrawal, so the first withdrawal crashed it. Keys are now unique per list.
+- **The same crash was closed on other screens.** Catalog, chat list, marketplace, trust center, technician workbench, admin quality and admin platform could hit the identical duplicate-key crash once two records shared an id.
+
 ## [8.26.3] - 2026-12-17
 
 ### Improvements
