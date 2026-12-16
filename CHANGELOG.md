@@ -4,6 +4,13 @@ Semua perubahan penting proyek ini didokumentasikan di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.26.3] - 2026-12-17
+
+### Peningkatan
+
+- **Percakapan bernama.** Daftar chat tukang menampilkan nama konsumen dengan avatar inisial, pesan terakhir, waktu ringkas, dan lencana belum dibaca, bukan lagi id angka.
+- **Daftar pekerjaan langsung.** Layar pelacakan pesanan konsumen menyegarkan checklist selagi teknisi bekerja (tiba, sedang bekerja, menunggu konfirmasi, kunjungan ulang, dilaporkan), jadi langkah yang selesai muncul tanpa membuka ulang pesanan.
+
 ## [8.26.2] - 2026-12-16
 
 ### Diperbaiki

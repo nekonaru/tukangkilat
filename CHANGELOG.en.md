@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.26.3] - 2026-12-17
+
+### Improvements
+
+- **Named conversations.** The technician chat list shows the consumer's name with an initials avatar, the last message, a compact timestamp, and the unread badge, instead of a numeric id.
+- **Live job checklist.** The consumer order tracking screen refreshes the checklist while the technician is on the job (arrived, working, waiting confirmation, revisit, reported), so completed steps appear without reopening the order.
+
 ## [8.26.2] - 2026-12-16
 
 ### Fixed
