@@ -141,7 +141,7 @@ fun TKCalendarDialog(
                 Spacer(Modifier.height(TKSpacing.Xs))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     TextButton(onClick = onDismiss) { Text("Batal") }
-                    TextButton(onClick = { onConfirm(selected) }) { Text("Pilih tanggal") }
+                    TextButton(onClick = { onConfirm(selected) }) { Text("Pakai tanggal") }
                 }
             }
         }
