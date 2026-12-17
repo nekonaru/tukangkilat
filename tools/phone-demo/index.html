@@ -146,8 +146,8 @@
     <div class="status"><span class="dot" id="dot"></span><span id="status">Menghubungkan ke server demo...</span></div>
     <div class="row">
       <button id="back" type="button">Kembali</button>
-      <button id="home" type="button">Beranda HP</button>
-      <button id="refresh" type="button">Muat ulang</button>
+      <button id="home" type="button">Home</button>
+      <button id="recents" type="button">Terakhir</button>
     </div>
     <div class="row" style="margin-top: 10px;">
       <input id="text" type="text" placeholder="Ketik teks untuk dikirim ke kolom aktif" />
@@ -193,6 +193,7 @@
       if (canvas.width !== bitmap.width || canvas.height !== bitmap.height) {
         canvas.width = bitmap.width;
         canvas.height = bitmap.height;
+        document.querySelector(".screen").style.aspectRatio = bitmap.width + " / " + bitmap.height;
       }
       ctx.drawImage(bitmap, 0, 0);
       bitmap.close();
@@ -237,7 +238,7 @@
 
   document.getElementById("back").onclick = () => send({ type: "key", code: 4 });
   document.getElementById("home").onclick = () => send({ type: "key", code: 3 });
-  document.getElementById("refresh").onclick = () => location.reload();
+  document.getElementById("recents").onclick = () => send({ type: "key", code: 187 });
   document.getElementById("send").onclick = () => {
     const field = document.getElementById("text");
     if (field.value) {
