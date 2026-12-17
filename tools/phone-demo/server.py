@@ -188,6 +188,13 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
+    def handle_one_request(self):
+        # Browsers drop keep-alive sockets freely; that is not an error worth a traceback.
+        try:
+            super().handle_one_request()
+        except (ConnectionResetError, ConnectionAbortedError, BrokenPipeError):
+            self.close_connection = True
+
     def do_GET(self):
         if self.path.startswith("/ws"):
             self.handle_ws()
