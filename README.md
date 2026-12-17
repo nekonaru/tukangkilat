@@ -55,7 +55,7 @@ Sejak v2.0.0 seluruh backend (Ktor, Exposed, H2 dalam mode PostgreSQL) berjalan 
 
 Layar asli dari aplikasi, dikelompokkan per peran. Set lengkapnya (23 layar) ada di [`docs/screenshots`](docs/screenshots).
 
-Demo interaktif tanpa memasang aplikasi: buka [`docs/demo/index.html`](docs/demo/index.html) di browser. Pilih peran, klik layar, atau pakai tombol panah.
+Demo interaktif tanpa memasang aplikasi: buka [`docs/demo/index.html`](docs/demo/index.html) di browser. Pilih peran, klik layar, atau pakai tombol panah. Untuk demo langsung dari emulator atau HP, lihat [`tools/phone-demo`](tools/phone-demo).
 
 | Konsumen | Tukang | Admin |
 |----------|--------|-------|
@@ -276,6 +276,7 @@ tukangkilat/
   assets/          Aset merek untuk dokumentasi (logo README)
   scripts/         verify.sh (gerbang CI lokal)
   start-lan-server.bat   Server LAN agar beberapa HP berbagi satu database
+  tools/           Alat pengembangan: phone-demo (mirroring layar ke browser)
   README.en.md     Versi Inggris
   README.md        Berkas ini (Bahasa Indonesia)
 ```
