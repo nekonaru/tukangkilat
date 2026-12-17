@@ -640,6 +640,7 @@ renderLogin.error = "";
 function renderRegister(role) {
   const isTech = role === "technician";
   const err = renderRegister.error || "";
+  const f = renderRegister.fields || {};
   return `
     <div class="content">
       <h2 style="margin-top:10px">${isTech ? "Daftar jadi tukang" : "Buat akun"}</h2>
@@ -647,18 +648,18 @@ function renderRegister(role) {
         ${isTech ? "Isi data diri. Akun diaktifkan setelah diverifikasi admin." : "Daftar untuk pesan teknisi tepercaya ke rumah kamu."}
       </p>
       <label class="label">Nama lengkap</label>
-      <input class="field" id="reg-name" placeholder="${isTech ? "Sesuai KTP" : "Contoh: Rina Amelia"}" />
+      <input class="field" id="reg-name" placeholder="${isTech ? "Sesuai KTP" : "Contoh: Rina Amelia"}" value="${esc(f.name || "")}" />
       <label class="label">Username</label>
-      <input class="field" id="reg-user" placeholder="Contoh: rina" autocomplete="off" />
+      <input class="field" id="reg-user" placeholder="Contoh: rina" autocomplete="off" value="${esc(f.user || "")}" />
       <label class="label">Nomor HP</label>
-      <input class="field" id="reg-phone" placeholder="08xxxxxxxxxx" />
+      <input class="field" id="reg-phone" placeholder="08xxxxxxxxxx" value="${esc(f.phone || "")}" />
       ${isTech ? `
         <label class="label">Keahlian</label>
         <div class="row wrap" id="reg-skills">
           ${["Listrik", "Pipa", "Servis AC"].map((s) => `<button class="chip ${renderRegister.skills.includes(s) ? "active" : ""}" data-action="reg-skill" data-value="${s}">${s}</button>`).join("")}
         </div>` : `
         <label class="label">Alamat awal (opsional)</label>
-        <input class="field" id="reg-address" placeholder="Jalan dan nomor rumah" />`}
+        <input class="field" id="reg-address" placeholder="Jalan dan nomor rumah" value="${esc(f.address || "")}" />`}
       <label class="label">Password</label>
       <input class="field" id="reg-pass" type="password" placeholder="Minimal 8 karakter" />
       <label class="label">Konfirmasi password</label>
@@ -1093,7 +1094,7 @@ function renderTechHome() {
   const done = state.orders.filter((o) => o.status === "SELESAI" && o.techName === session.name);
   const earned = done.reduce((sum, o) => sum + techNet(o), 0);
   const active = state.orders.filter((o) => o.techName === session.name && !["SELESAI", "DIBATALKAN"].includes(o.status));
-  const offers = state.orders.filter((o) => o.status === "MENCARI_TEKNISI");
+  const offers = state.orders.filter((o) => o.status === "MENCARI_TEKNISI" && !(o.rejectedBy || []).includes(session.name));
   return shell("Beranda tukang", session.name, `
     <div class="card">
       <div class="row between">
@@ -1145,7 +1146,7 @@ function renderTechHome() {
 }
 
 function renderTechJobs() {
-  const offers = state.orders.filter((o) => o.status === "MENCARI_TEKNISI");
+  const offers = state.orders.filter((o) => o.status === "MENCARI_TEKNISI" && !(o.rejectedBy || []).includes(session.name));
   const active = state.orders.filter((o) => o.techName === session.name && !["SELESAI", "DIBATALKAN"].includes(o.status) && o.status !== "MENCARI_TEKNISI");
   const history = state.orders.filter((o) => o.techName === session.name && ["SELESAI", "DIBATALKAN"].includes(o.status));
   return shell("Pekerjaan", "", `
@@ -1692,6 +1693,9 @@ const actions = {
     const pass = document.getElementById("reg-pass").value || "";
     const pass2 = document.getElementById("reg-pass2").value || "";
     const addressField = document.getElementById("reg-address");
+    renderRegister.fields = {
+      name, user, phone, address: addressField ? addressField.value : ""
+    };
     const fail = (msg) => { renderRegister.error = msg; render(); };
     if (!name || !user || !pass) return fail("Nama, username, dan password wajib diisi");
     if (pass.length < 8) return fail("Password minimal 8 karakter");
@@ -1706,6 +1710,7 @@ const actions = {
     session = { username: user, name, role };
     renderRegister.error = "";
     renderRegister.skills = [];
+    renderRegister.fields = {};
     notify("Akun dibuat. Selamat datang, " + name + ".");
     go(role === "technician" ? "/tech" : "/home");
   },
@@ -1803,7 +1808,7 @@ const actions = {
     render();
     notify(o.payment === "TUNAI" ? "Pesanan dibuat. Bayar tunai ke teknisi." : "Pembayaran simulasi berhasil.");
     setTimeout(() => {
-      if (o.status === "MENCARI_TEKNISI") {
+      if (o.status === "MENCARI_TEKNISI" && !(o.rejectedBy || []).length) {
         o.techName = "Budi Santoso";
         addTimeline(o, "TEKNISI_DITEMUKAN");
         save();
@@ -1878,7 +1883,7 @@ const actions = {
   "reject-offer"(el) {
     const o = orderById(el.dataset.id);
     if (!o) return;
-    o.status = "MENCARI_TEKNISI";
+    o.rejectedBy = [...(o.rejectedBy || []), session.name];
     save();
     notify("Tawaran ditolak.");
     render();
@@ -2011,6 +2016,7 @@ const actions = {
     const code = (document.getElementById("promo-code").value || "").trim().toUpperCase();
     const amount = Number((document.getElementById("promo-amount").value || "").replace(/\D/g, ""));
     if (!code || !amount) { notify("Kode dan nominal wajib diisi."); return; }
+    if (state.promos.some((p) => p.code === code)) { notify("Kode promo sudah ada."); return; }
     state.promos.push({ code, amount, active: true });
     save();
     notify("Promo " + code + " ditambahkan.");
