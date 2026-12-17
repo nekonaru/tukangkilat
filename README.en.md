@@ -57,7 +57,7 @@ Since v2.0.0 the whole backend (Ktor, Exposed, H2 in PostgreSQL mode) runs insid
 
 Real screens from the app, grouped by role. The full set (23 screens) is in [`docs/screenshots`](docs/screenshots).
 
-Interactive demo without installing the app: open [`docs/demo/index.html`](docs/demo/index.html) in a browser. Pick a role, click a screen, or use the arrow keys.
+Interactive demo without installing the app: open [`docs/demo/index.html`](docs/demo/index.html) in a browser. Pick a role, click a screen, or use the arrow keys. For a live demo from an emulator or phone, see [`tools/phone-demo`](tools/phone-demo).
 
 | Consumer | Technician | Admin |
 |----------|------------|-------|
@@ -278,6 +278,7 @@ tukangkilat/
   assets/          Brand assets for documentation (README logo)
   scripts/         verify.sh (local CI gate)
   start-lan-server.bat   LAN server so several phones share one database
+  tools/           Developer tools: phone-demo (mirror the screen to a browser)
   README.en.md     This file (English)
   README.md        Indonesian version
 ```

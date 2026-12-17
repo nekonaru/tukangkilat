@@ -35,6 +35,8 @@ app-compile*.txt
 app-deps.txt
 app-ksp*.txt
 app-kapt.txt
+__pycache__/
+*.pyc
 
 
 release-build.txt

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tukang Kilat: demo langsung</title>
+<style>
+  :root {
+    --bg: #101014;
+    --panel: #1a1a21;
+    --panel-2: #22222b;
+    --line: #33333f;
+    --text: #f2f2f5;
+    --muted: #9a9aa8;
+    --accent: #ff7a1a;
+    --accent-soft: rgba(255, 122, 26, 0.16);
+    --ok: #46c98b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: radial-gradient(1200px 700px at 20% -10%, #23232c 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header { padding: 24px 28px 8px; }
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+  main {
+    flex: 1;
+    display: flex;
+    gap: 40px;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 28px 30px;
+    flex-wrap: wrap;
+  }
+  .phone {
+    width: 320px;
+    background: #050506;
+    border-radius: 46px;
+    padding: 12px;
+    box-shadow:
+      0 0 0 2px #2a2a33,
+      0 30px 80px rgba(0, 0, 0, 0.6),
+      inset 0 0 0 1px #3a3a45;
+  }
+  .screen {
+    border-radius: 36px;
+    overflow: hidden;
+    background: #000;
+    aspect-ratio: 9 / 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: pointer;
+    touch-action: none;
+  }
+  .panel {
+    width: min(440px, 92vw);
+    background: linear-gradient(180deg, var(--panel) 0%, #17171d 100%);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
+  }
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #8a8a95;
+  }
+  .dot.on { background: var(--ok); box-shadow: 0 0 10px rgba(70, 201, 139, 0.6); }
+  .row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  button {
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 9px 14px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  button:hover { border-color: #55555f; }
+  input[type="text"] {
+    flex: 1;
+    min-width: 140px;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 9px 12px;
+    font-size: 13px;
+    outline: none;
+  }
+  input[type="text"]:focus { border-color: var(--accent); }
+  .hint {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  footer { padding: 0 28px 24px; color: var(--muted); font-size: 12.5px; text-align: center; }
+  @media (max-width: 760px) {
+    main { gap: 22px; padding-top: 6px; }
+    .phone { width: 280px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tukang Kilat: demo langsung</h1>
+  <p>Layar aplikasi sungguhan dari emulator, disiarkan ke browser ini. Klik layar untuk mengetuk.</p>
+</header>
+
+<main>
+  <div class="phone">
+    <div class="screen">
+      <canvas id="screen" width="540" height="1200"></canvas>
+    </div>
+  </div>
+
+  <section class="panel">
+    <div class="status"><span class="dot" id="dot"></span><span id="status">Menghubungkan ke server demo...</span></div>
+    <div class="row">
+      <button id="back" type="button">Kembali</button>
+      <button id="home" type="button">Beranda HP</button>
+      <button id="refresh" type="button">Muat ulang</button>
+    </div>
+    <div class="row" style="margin-top: 10px;">
+      <input id="text" type="text" placeholder="Ketik teks untuk dikirim ke kolom aktif" />
+      <button id="send" type="button">Kirim</button>
+    </div>
+    <div class="hint">
+      Klik = ketuk, geser = usap. Gunakan tombol Kembali untuk keluar dari layar,
+      lalu ketuk menu berikutnya. Kolom teks hanya bekerja saat kursor aktif di aplikasi.
+    </div>
+  </section>
+</main>
+
+<footer>Jalankan <code>python tools/phone-demo/server.py</code> di laptop dengan emulator atau HP aktif, lalu buka alamat yang tampil.</footer>
+
+<script>
+  const canvas = document.getElementById("screen");
+  const ctx = canvas.getContext("2d");
+  const dot = document.getElementById("dot");
+  const statusEl = document.getElementById("status");
+  let ws = null;
+  let scale = 1;
+
+  function setStatus(text, on) {
+    statusEl.textContent = text;
+    dot.className = on ? "dot on" : "dot";
+  }
+
+  function connect() {
+    const proto = location.protocol === "https:" ? "wss" : "ws";
+    ws = new WebSocket(proto + "://" + location.host + "/ws");
+    ws.binaryType = "blob";
+    ws.onopen = () => setStatus("Terhubung. Menunggu layar...", true);
+    ws.onmessage = async (event) => {
+      if (typeof event.data === "string") {
+        try {
+          const msg = JSON.parse(event.data);
+          if (msg.status === "no-device") setStatus("Menunggu perangkat (emulator atau HP).", false);
+          if (msg.status === "connected") setStatus("Perangkat terhubung.", true);
+        } catch (e) { /* ignore */ }
+        return;
+      }
+      const bitmap = await createImageBitmap(event.data);
+      if (canvas.width !== bitmap.width || canvas.height !== bitmap.height) {
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+      }
+      ctx.drawImage(bitmap, 0, 0);
+      bitmap.close();
+      setStatus("Perangkat terhubung.", true);
+    };
+    ws.onclose = () => {
+      setStatus("Koneksi terputus. Mencoba lagi...", false);
+      setTimeout(connect, 1500);
+    };
+    ws.onerror = () => ws.close();
+  }
+
+  function send(obj) {
+    if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj));
+  }
+
+  function normalized(event) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)),
+      y: Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height))
+    };
+  }
+
+  let start = null;
+  canvas.addEventListener("pointerdown", (e) => {
+    start = normalized(e);
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointerup", (e) => {
+    if (!start) return;
+    const end = normalized(e);
+    const dx = Math.abs(end.x - start.x);
+    const dy = Math.abs(end.y - start.y);
+    if (dx < 0.02 && dy < 0.02) {
+      send({ type: "tap", x: end.x, y: end.y });
+    } else {
+      send({ type: "swipe", x1: start.x, y1: start.y, x2: end.x, y2: end.y });
+    }
+    start = null;
+  });
+
+  document.getElementById("back").onclick = () => send({ type: "key", code: 4 });
+  document.getElementById("home").onclick = () => send({ type: "key", code: 3 });
+  document.getElementById("refresh").onclick = () => location.reload();
+  document.getElementById("send").onclick = () => {
+    const field = document.getElementById("text");
+    if (field.value) {
+      send({ type: "text", text: field.value });
+      field.value = "";
+    }
+  };
+  document.getElementById("text").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") document.getElementById("send").click();
+  });
+
+  connect();
+</script>
+</body>
+</html>
