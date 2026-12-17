@@ -48,6 +48,12 @@
     overflow: hidden;
     position: relative;
   }
+  #app {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
   .statusbar {
     height: 30px;
     display: flex;
@@ -106,6 +112,7 @@
   .iconbtn:hover { border-color: var(--primary); }
   .content {
     flex: 1 1 auto;
+    min-height: 0;
     overflow-y: auto;
     padding: 6px 16px 18px;
   }
@@ -997,19 +1004,57 @@ function renderAccount() {
 
 function renderWallet() {
   const balance = state.wallet[session.username] || 0;
-  return shell("Dompet", "", `
-    <div class="hero">
-      <div class="muted small">Saldo</div>
-      <div class="big">${rupiah(balance)}</div>
+  const tab = renderWallet.tab || 0;
+  const list = subs();
+  return shell("Dompet & Langganan", "", `
+    <div class="tabs">
+      <button class="${tab === 0 ? "active" : ""}" data-action="wallet-tab" data-value="0">Dompet</button>
+      <button class="${tab === 1 ? "active" : ""}" data-action="wallet-tab" data-value="1">Langganan</button>
     </div>
-    <h2>Top up simulasi</h2>
-    <div class="row">
-      <button class="btn" data-action="topup" data-value="50000" style="flex:1">Rp50.000</button>
-      <button class="btn" data-action="topup" data-value="100000" style="flex:1">Rp100.000</button>
-    </div>
-    <h2>Poin</h2>
-    <div class="card"><div class="bold">120 poin</div><div class="small muted">Tukar 100 poin untuk potongan berikutnya.</div></div>
+    ${tab === 0 ? `
+      <div class="hero">
+        <div class="muted small">Saldo</div>
+        <div class="big">${rupiah(balance)}</div>
+      </div>
+      <h2>Top up simulasi</h2>
+      <div class="row">
+        <button class="btn" data-action="topup" data-value="50000" style="flex:1">Rp50.000</button>
+        <button class="btn" data-action="topup" data-value="100000" style="flex:1">Rp100.000</button>
+      </div>
+      <h2>Poin</h2>
+      <div class="card"><div class="bold">120 poin</div><div class="small muted">Tukar 100 poin untuk potongan berikutnya.</div></div>
+    ` : `
+      ${list.length === 0 ? `<div class="empty"><div class="mark">&#9675;</div>Belum ada langganan.</div>` : ""}
+      ${list.map((sub) => `
+        <div class="card">
+          <div class="row between">
+            <div class="bold">${esc(sub.name)}</div>
+            <span class="pill ${sub.status === "AKTIF" ? "ok" : sub.status === "DIJEDA" ? "warn" : "bad"}">
+              ${sub.status === "AKTIF" ? "Aktif" : sub.status === "DIJEDA" ? "Dijeda" : "Dibatalkan"}
+            </span>
+          </div>
+          <div class="small muted">Tiap ${esc(sub.every)}</div>
+          ${sub.status !== "DIBATALKAN" ? `
+            <div class="row" style="margin-top:8px">
+              <button class="btn" data-action="subscription" data-id="${sub.id}" data-value="${sub.status === "AKTIF" ? "pause" : "resume"}">
+                ${sub.status === "AKTIF" ? "Jeda" : "Lanjutkan"}
+              </button>
+              <button class="btn ghost" data-action="subscription" data-id="${sub.id}" data-value="cancel">Batalkan</button>
+            </div>` : ""}
+        </div>`).join("")}
+      <div class="hintbox">Langganan baru dibuat dari formulir pemesanan pada aplikasi aslinya.</div>
+    `}
   `, "/account");
+}
+
+function subs() {
+  if (!state.subscriptions) {
+    state.subscriptions = [
+      { id: 1, name: "Servis AC bulanan", status: "AKTIF", every: "30 hari" },
+      { id: 2, name: "Bersihkan saluran air", status: "DIJEDA", every: "60 hari" }
+    ];
+  }
+  return state.subscriptions;
 }
 
 function renderSettings() {
@@ -1076,6 +1121,17 @@ function renderTechHome() {
           <button class="btn ghost" data-action="reject-offer" data-id="${o.id}">Tolak</button>
         </div>
       </div>`).join("")}
+    <h2>Menu teknisi</h2>
+    <div class="card service" data-action="go" data-to="/tech/workbench">
+      <div class="icon">${icon("settings")}</div>
+      <div style="flex:1"><div class="bold">Ruang kerja teknisi</div><div class="small muted">Jadwal, portofolio, performa, rekening</div></div>
+      <span class="muted">&rsaquo;</span>
+    </div>
+    <div class="card service" data-action="go" data-to="/chats">
+      <div class="icon">${icon("chat")}</div>
+      <div style="flex:1"><div class="bold">Percakapan konsumen</div><div class="small muted">Chat langsung dengan konsumen</div></div>
+      <span class="muted">&rsaquo;</span>
+    </div>
     ${active.length ? `<h2>Pekerjaan aktif</h2>` : ""}
     ${active.map((o) => `
       <div class="card service" data-action="go" data-to="/tech/job/${o.id}">
@@ -1186,6 +1242,103 @@ function renderTechEarnings() {
         <div class="small muted">${esc(o.code)} · jasa ${rupiah(o.servicePrice)} · komisi 15% · kunjungan ${rupiah(o.visit)}</div>
       </div>`).join("")}
   `);
+}
+
+function renderWorkbench() {
+  const tab = renderWorkbench.tab || 0;
+  const tabs = ["Kalender", "Portofolio", "Performa", "Ulasan", "Rekening"];
+  const blocks = state.blocks || [];
+  let body = "";
+  if (tab === 0) {
+    body = `
+      <div class="card">
+        <input class="field" id="wb-date" type="date" value="${today()}" />
+        <div style="height:8px"></div>
+        <input class="field" id="wb-slot" placeholder="Slot, misal 09.00" />
+        <div style="height:8px"></div>
+        <button class="btn primary block" data-action="block-slot">Blokir jadwal</button>
+      </div>
+      <h2>Jadwal online otomatis</h2>
+      <div class="card">
+        <div class="row">
+          <input class="field" id="wb-day" placeholder="Hari (1 Senin - 7 Minggu)" />
+          <input class="field" id="wb-start" placeholder="Mulai" value="08:00" />
+          <input class="field" id="wb-end" placeholder="Selesai" value="17:00" />
+        </div>
+        <div style="height:8px"></div>
+        <button class="btn" data-action="save-auto">Simpan jadwal otomatis</button>
+      </div>
+      <h2>Jadwal diblokir (${blocks.length})</h2>
+      ${blocks.length === 0 ? `<div class="empty">Belum ada jadwal diblokir.</div>` : ""}
+      ${blocks.map((b) => `
+        <div class="card row between">
+          <span>${esc(b.date)} · ${esc(b.slot)}</span>
+          <button class="btn ghost" data-action="unblock" data-id="${b.id}">Hapus</button>
+        </div>`).join("")}
+    `;
+  } else if (tab === 1) {
+    const items = state.portfolio || [];
+    body = `
+      <div class="card">
+        <label class="label">Tambah foto portofolio</label>
+        <input class="field" id="wb-photo" type="file" accept="image/*" />
+        <div style="height:8px"></div>
+        <button class="btn primary block" data-action="add-portfolio">Simpan portofolio</button>
+      </div>
+      <h2>Portofolio (${items.length})</h2>
+      ${items.length === 0 ? `<div class="empty">Belum ada portofolio.</div>` : ""}
+      ${items.map((p) => `
+        <div class="card row between">
+          <span>${esc(p.caption)}</span>
+          <button class="btn ghost" data-action="remove-portfolio" data-id="${p.id}">Hapus</button>
+        </div>`).join("")}
+    `;
+  } else if (tab === 2) {
+    body = `
+      <div class="grid2">
+        <div class="card"><div class="small muted">Rating</div><div class="big">4.9</div></div>
+        <div class="card"><div class="small muted">Pekerjaan</div><div class="big">128</div></div>
+        <div class="card"><div class="small muted">Terima tawaran</div><div class="big">92%</div></div>
+        <div class="card"><div class="small muted">Respon</div><div class="big">2 mnt</div></div>
+      </div>`;
+  } else if (tab === 3) {
+    body = [
+      { n: "Rina Putri", s: 5, c: "Teknisi cepat dan rapi." },
+      { n: "Dodi", s: 4, c: "Datang tepat waktu." }
+    ].map((r) => `
+      <div class="card">
+        <div class="row between">
+          <span class="bold">${esc(r.n)}</span>
+          <span style="color:var(--primary)">${"&#9733;".repeat(r.s)}${"&#9734;".repeat(5 - r.s)}</span>
+        </div>
+        <div class="small muted">${esc(r.c)}</div>
+      </div>`).join("");
+  } else {
+    const payout = state.payout || {};
+    body = `
+      <div class="card">
+        <label class="label">Bank</label>
+        <input class="field" id="wb-bank" value="${esc(payout.bank || "BCA")}" />
+        <label class="label">Nomor rekening</label>
+        <input class="field" id="wb-account" value="${esc(payout.account || "")}" />
+        <label class="label">Nama pemilik</label>
+        <input class="field" id="wb-owner" value="${esc(payout.owner || session.name)}" />
+        <div style="height:10px"></div>
+        <button class="btn primary block" data-action="save-payout">Simpan rekening</button>
+      </div>
+      ${payout.account ? `
+        <div class="card">
+          <div class="bold">Rekening tersimpan</div>
+          <div class="small muted">${esc(payout.bank)} · ${esc(payout.account)} · ${esc(payout.owner)}</div>
+        </div>` : ""}
+    `;
+  }
+  return shell("Ruang kerja", "", `
+    <div class="tabs">
+      ${tabs.map((t, i) => `<button class="${tab === i ? "active" : ""}" data-action="wb-tab" data-value="${i}">${t}</button>`).join("")}
+    </div>
+    ${body}
+  `, "/tech");
 }
 
 /* ---------- Screens: admin ---------- */
@@ -1403,6 +1556,7 @@ function render() {
   else if (path === "/tech/jobs") html = renderTechJobs();
   else if (parts[0] === "tech" && parts[1] === "job" && parts[2]) html = renderTechJob(Number(parts[2]));
   else if (path === "/tech/earnings") html = renderTechEarnings();
+  else if (path === "/tech/workbench") html = renderWorkbench();
   else if (path === "/admin") html = renderAdminHome();
   else if (path === "/admin/services") html = renderAdminServices();
   else if (path === "/admin/reports") html = renderAdminReports();
@@ -1753,6 +1907,64 @@ const actions = {
     notify("Penarikan " + rupiah(balance) + " berhasil (simulasi).");
     render();
   },
+  "wallet-tab"(el) {
+    renderWallet.tab = Number(el.dataset.value);
+    render();
+  },
+  subscription(el) {
+    const sub = subs().find((x) => x.id === Number(el.dataset.id));
+    if (!sub) return;
+    sub.status = el.dataset.value === "pause" ? "DIJEDA" : el.dataset.value === "resume" ? "AKTIF" : "DIBATALKAN";
+    save();
+    notify("Langganan diperbarui.");
+    render();
+  },
+  "wb-tab"(el) {
+    renderWorkbench.tab = Number(el.dataset.value);
+    render();
+  },
+  "block-slot"() {
+    const date = document.getElementById("wb-date").value;
+    const slot = (document.getElementById("wb-slot").value || "").trim();
+    if (!date || !slot) { notify("Isi tanggal dan slot dulu."); return; }
+    state.blocks = state.blocks || [];
+    state.blocks.push({ id: Date.now(), date, slot });
+    save();
+    notify("Jadwal diblokir.");
+    render();
+  },
+  unblock(el) {
+    state.blocks = (state.blocks || []).filter((b) => b.id !== Number(el.dataset.id));
+    save();
+    render();
+  },
+  "save-auto"() {
+    notify("Jadwal otomatis disimpan (simulasi).");
+  },
+  "add-portfolio"() {
+    const file = document.getElementById("wb-photo").files[0];
+    if (!file) { notify("Pilih foto dulu."); return; }
+    state.portfolio = state.portfolio || [];
+    state.portfolio.push({ id: Date.now(), caption: file.name });
+    save();
+    notify("Portofolio ditambahkan.");
+    render();
+  },
+  "remove-portfolio"(el) {
+    state.portfolio = (state.portfolio || []).filter((p) => p.id !== Number(el.dataset.id));
+    save();
+    render();
+  },
+  "save-payout"() {
+    state.payout = {
+      bank: document.getElementById("wb-bank").value.trim(),
+      account: document.getElementById("wb-account").value.trim(),
+      owner: document.getElementById("wb-owner").value.trim()
+    };
+    save();
+    notify("Rekening disimpan.");
+    render();
+  },
   "toggle-service"(el) {
     const s = serviceById(el.dataset.id);
     if (!s) return;
@@ -1827,6 +2039,19 @@ document.addEventListener("click", (event) => {
 });
 
 window.addEventListener("hashchange", render);
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter") return;
+  const el = document.activeElement;
+  if (!el) return;
+  if (el.id === "login-user" || el.id === "login-pass") {
+    event.preventDefault();
+    actions.login();
+  } else if (["reg-name", "reg-user", "reg-phone", "reg-pass", "reg-pass2"].includes(el.id)) {
+    event.preventDefault();
+    const button = document.querySelector("[data-action=register]");
+    if (button) actions.register(button);
+  }
+});
 try {
   render();
 } catch (e) {
