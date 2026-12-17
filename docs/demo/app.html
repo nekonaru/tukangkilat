@@ -1387,7 +1387,9 @@ function renderAdminServices() {
             <div class="icon">${esc(s.icon)}</div>
             <div><div class="bold">${esc(s.name)}</div><div class="small muted">Mulai ${rupiah(s.base)} · kunjungan ${rupiah(s.visit)}</div></div>
           </div>
-          <div class="switch ${s.active ? "on" : ""}" data-action="toggle-service" data-id="${s.id}"></div>
+          <span class="pill ${s.active ? "ok" : ""}">${s.active ? "Aktif" : "Nonaktif"}</span>
+          <div class="switch ${s.active ? "on" : ""}" data-action="toggle-service" data-id="${s.id}"
+               role="switch" aria-checked="${s.active}" aria-label="${s.active ? "Nonaktifkan" : "Aktifkan"} layanan ${esc(s.name)}"></div>
         </div>
       </div>`).join("")}
     <h2>Layanan baru</h2>
@@ -1807,7 +1809,7 @@ const actions = {
         save();
         if (currentPath().startsWith("/status/" + o.id)) render();
       }
-    }, 3500);
+    }, 15000);
     go("/status/" + o.id);
   },
   "orders-tab"(el) {
