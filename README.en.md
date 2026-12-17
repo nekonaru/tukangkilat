@@ -57,6 +57,8 @@ Since v2.0.0 the whole backend (Ktor, Exposed, H2 in PostgreSQL mode) runs insid
 
 Real screens from the app, grouped by role. The full set (23 screens) is in [`docs/screenshots`](docs/screenshots).
 
+Interactive demo without installing the app: open [`docs/demo/index.html`](docs/demo/index.html) in a browser. Pick a role, click a screen, or use the arrow keys.
+
 | Consumer | Technician | Admin |
 |----------|------------|-------|
 | ![Home](docs/screenshots/beranda-konsumen.png)<br/>Home: services and location | ![Technician home](docs/screenshots/beranda-tukang.png)<br/>Technician home: online, summary | ![Admin panel](docs/screenshots/panel-admin.png)<br/>Admin panel: daily numbers |

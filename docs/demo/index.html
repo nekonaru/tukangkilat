@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tukang Kilat: demo antarmuka</title>
+<style>
+  :root {
+    --bg: #101014;
+    --panel: #1a1a21;
+    --panel-2: #22222b;
+    --line: #33333f;
+    --text: #f2f2f5;
+    --muted: #9a9aa8;
+    --accent: #ff7a1a;
+    --accent-soft: rgba(255, 122, 26, 0.16);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: radial-gradient(1200px 700px at 20% -10%, #23232c 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  header {
+    padding: 26px 28px 10px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 22px;
+    letter-spacing: 0.2px;
+  }
+  header p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  main {
+    flex: 1;
+    display: flex;
+    gap: 36px;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 28px 34px;
+    flex-wrap: wrap;
+  }
+  /* Phone frame */
+  .phone-wrap { position: relative; }
+  .phone {
+    width: 330px;
+    aspect-ratio: 9 / 20;
+    background: #050506;
+    border-radius: 46px;
+    padding: 12px;
+    box-shadow:
+      0 0 0 2px #2a2a33,
+      0 30px 80px rgba(0, 0, 0, 0.6),
+      inset 0 0 0 1px #3a3a45;
+    position: relative;
+  }
+  .phone::before {
+    content: "";
+    position: absolute;
+    top: 140px;
+    right: -3px;
+    width: 3px;
+    height: 64px;
+    border-radius: 2px;
+    background: #2d2d36;
+  }
+  .phone::after {
+    content: "";
+    position: absolute;
+    top: 216px;
+    right: -3px;
+    width: 3px;
+    height: 92px;
+    border-radius: 2px;
+    background: #2d2d36;
+  }
+  .screen {
+    width: 100%;
+    height: 100%;
+    border-radius: 36px;
+    overflow: hidden;
+    background: #000;
+    position: relative;
+  }
+  .screen img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .screen .badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-size: 11px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+  }
+  /* Tap zones over the bottom navigation */
+  .navzones {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 8.5%;
+    display: flex;
+    opacity: 0;
+  }
+  .navzones button {
+    flex: 1;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+  /* Panel */
+  .panel {
+    width: min(460px, 92vw);
+    background: linear-gradient(180deg, var(--panel) 0%, #17171d 100%);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
+  }
+  .roles {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .roles button {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .roles button:hover { color: var(--text); }
+  .roles button.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-height: 340px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .chips button {
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .chips button:hover { border-color: #55555f; color: var(--text); }
+  .chips button.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #1a1206;
+    font-weight: 700;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .controls button {
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 9px 14px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .controls button:hover { border-color: #55555f; }
+  .controls .counter {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  footer {
+    padding: 0 28px 26px;
+    color: var(--muted);
+    font-size: 12.5px;
+    text-align: center;
+  }
+  kbd {
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+    padding: 1px 6px;
+    font-family: inherit;
+    font-size: 11.5px;
+  }
+  @media (max-width: 760px) {
+    main { gap: 22px; padding-top: 8px; }
+    .phone { width: 280px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tukang Kilat: demo antarmuka</h1>
+  <p>Semua layar aplikasi dalam satu tempat. Pilih peran, lalu klik layar yang ingin dilihat.</p>
+</header>
+
+<main>
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="screen">
+        <img id="shot" alt="Tangkapan layar aplikasi" />
+        <span class="badge" id="badge"></span>
+        <div class="navzones" id="navzones"></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="panel">
+    <div class="roles" id="roles"></div>
+    <div class="chips" id="chips"></div>
+    <div class="controls">
+      <button id="prev" type="button">Sebelumnya</button>
+      <button id="next" type="button">Berikutnya</button>
+      <span class="counter" id="counter"></span>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Tip: gunakan tombol panah <kbd>kiri</kbd> dan <kbd>kanan</kbd> di keyboard, atau klik area navigasi bawah di layar HP.
+</footer>
+
+<script>
+  const SHOTS = "../screenshots/";
+  const roles = [
+    {
+      id: "consumer",
+      label: "Konsumen",
+      screens: [
+        { file: "beranda-konsumen.png", label: "Beranda" },
+        { file: "formulir-pesanan.png", label: "Formulir pesanan" },
+        { file: "status-pesanan.png", label: "Status pesanan" },
+        { file: "pesanan.png", label: "Pesanan" },
+        { file: "chat.png", label: "Chat" },
+        { file: "akun.png", label: "Akun" },
+        { file: "dompet.png", label: "Dompet" },
+        { file: "notifikasi.png", label: "Notifikasi" },
+        { file: "pusat-kepercayaan.png", label: "Pusat kepercayaan" },
+        { file: "pasar.png", label: "Pasar" },
+        { file: "kualitas-platform.png", label: "Kualitas platform" },
+        { file: "pengaturan.png", label: "Pengaturan" }
+      ]
+    },
+    {
+      id: "technician",
+      label: "Tukang",
+      screens: [
+        { file: "beranda-tukang.png", label: "Beranda" },
+        { file: "pekerjaan-tukang.png", label: "Pekerjaan" },
+        { file: "ruang-kerja.png", label: "Ruang kerja" },
+        { file: "pendapatan-tukang.png", label: "Pendapatan" },
+        { file: "chat-tukang.png", label: "Chat" },
+        { file: "akun-tukang.png", label: "Akun" }
+      ]
+    },
+    {
+      id: "admin",
+      label: "Admin",
+      screens: [
+        { file: "panel-admin.png", label: "Panel admin" },
+        { file: "admin-verifikasi.png", label: "Verifikasi" },
+        { file: "admin-laporan.png", label: "Laporan" },
+        { file: "admin-layanan.png", label: "Layanan" },
+        { file: "admin-promo.png", label: "Promo" }
+      ]
+    }
+  ];
+
+  let roleIndex = 0;
+  let screenIndex = 0;
+
+  const shot = document.getElementById("shot");
+  const badge = document.getElementById("badge");
+  const rolesEl = document.getElementById("roles");
+  const chipsEl = document.getElementById("chips");
+  const counter = document.getElementById("counter");
+  const navzones = document.getElementById("navzones");
+
+  function currentScreens() {
+    return roles[roleIndex].screens;
+  }
+
+  function render() {
+    const role = roles[roleIndex];
+    const screen = currentScreens()[screenIndex];
+    shot.src = SHOTS + screen.file;
+    shot.alt = "Layar " + screen.label;
+    badge.textContent = role.label + " / " + screen.label;
+    counter.textContent = (screenIndex + 1) + " dari " + currentScreens().length;
+
+    rolesEl.innerHTML = "";
+    roles.forEach((r, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = r.label;
+      if (i === roleIndex) b.className = "active";
+      b.onclick = () => {
+        roleIndex = i;
+        screenIndex = 0;
+        render();
+      };
+      rolesEl.appendChild(b);
+    });
+
+    chipsEl.innerHTML = "";
+    currentScreens().forEach((s, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = s.label;
+      if (i === screenIndex) b.className = "active";
+      b.onclick = () => {
+        screenIndex = i;
+        render();
+      };
+      chipsEl.appendChild(b);
+    });
+
+    // Four transparent tap zones over the bottom navigation for quick jumps.
+    navzones.innerHTML = "";
+    const navTargets = {
+      consumer: ["Beranda", "Pesanan", "Chat", "Akun"],
+      technician: ["Beranda", "Pekerjaan", "Chat", "Akun"],
+      admin: ["Verifikasi", "Laporan", "Layanan", "Promo"]
+    }[role.id];
+    navTargets.forEach((label) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.title = label;
+      b.setAttribute("aria-label", "Buka " + label);
+      b.onclick = () => {
+        const idx = currentScreens().findIndex((s) => s.label === label);
+        if (idx >= 0) {
+          screenIndex = idx;
+          render();
+        }
+      };
+      navzones.appendChild(b);
+    });
+  }
+
+  function step(delta) {
+    const total = currentScreens().length;
+    screenIndex = (screenIndex + delta + total) % total;
+    render();
+  }
+
+  document.getElementById("prev").onclick = () => step(-1);
+  document.getElementById("next").onclick = () => step(1);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") step(-1);
+    if (e.key === "ArrowRight") step(1);
+    if (e.key === "ArrowUp") { roleIndex = (roleIndex + roles.length - 1) % roles.length; screenIndex = 0; render(); }
+    if (e.key === "ArrowDown") { roleIndex = (roleIndex + 1) % roles.length; screenIndex = 0; render(); }
+  });
+
+  render();
+</script>
+</body>
+</html>

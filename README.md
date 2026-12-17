@@ -55,6 +55,8 @@ Sejak v2.0.0 seluruh backend (Ktor, Exposed, H2 dalam mode PostgreSQL) berjalan 
 
 Layar asli dari aplikasi, dikelompokkan per peran. Set lengkapnya (23 layar) ada di [`docs/screenshots`](docs/screenshots).
 
+Demo interaktif tanpa memasang aplikasi: buka [`docs/demo/index.html`](docs/demo/index.html) di browser. Pilih peran, klik layar, atau pakai tombol panah.
+
 | Konsumen | Tukang | Admin |
 |----------|--------|-------|
 | ![Beranda](docs/screenshots/beranda-konsumen.png)<br/>Beranda: layanan dan lokasi | ![Beranda tukang](docs/screenshots/beranda-tukang.png)<br/>Beranda tukang: online, ringkasan | ![Panel admin](docs/screenshots/panel-admin.png)<br/>Panel admin: angka harian |
