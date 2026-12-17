@@ -57,7 +57,7 @@ Since v2.0.0 the whole backend (Ktor, Exposed, H2 in PostgreSQL mode) runs insid
 
 Real screens from the app, grouped by role. The full set (23 screens) is in [`docs/screenshots`](docs/screenshots).
 
-Interactive demo without installing the app: open [`docs/demo/index.html`](docs/demo/index.html) in a browser. Pick a role, click a screen, or use the arrow keys. For a live demo from an emulator or phone, see [`tools/phone-demo`](tools/phone-demo).
+Interactive demo without installing the app: open [`docs/demo/index.html`](docs/demo/index.html) in a browser. Pick a role, click a screen, or use the arrow keys. A usable version (login, forms, search, map, chat, order flow) is in [`docs/demo/app.html`](docs/demo/app.html), and a live demo from an emulator or phone is in [`tools/phone-demo`](tools/phone-demo).
 
 | Consumer | Technician | Admin |
 |----------|------------|-------|

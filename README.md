@@ -55,7 +55,7 @@ Sejak v2.0.0 seluruh backend (Ktor, Exposed, H2 dalam mode PostgreSQL) berjalan 
 
 Layar asli dari aplikasi, dikelompokkan per peran. Set lengkapnya (23 layar) ada di [`docs/screenshots`](docs/screenshots).
 
-Demo interaktif tanpa memasang aplikasi: buka [`docs/demo/index.html`](docs/demo/index.html) di browser. Pilih peran, klik layar, atau pakai tombol panah. Untuk demo langsung dari emulator atau HP, lihat [`tools/phone-demo`](tools/phone-demo).
+Demo interaktif tanpa memasang aplikasi: buka [`docs/demo/index.html`](docs/demo/index.html) di browser. Pilih peran, klik layar, atau pakai tombol panah. Versi yang bisa dipakai (login, form, pencarian, peta, chat, alur pesanan) ada di [`docs/demo/app.html`](docs/demo/app.html), dan demo langsung dari emulator atau HP ada di [`tools/phone-demo`](tools/phone-demo).
 
 | Konsumen | Tukang | Admin |
 |----------|--------|-------|

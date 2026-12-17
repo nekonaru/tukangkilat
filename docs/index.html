@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tukang Kilat: dokumentasi</title>
+<style>
+  :root {
+    --bg: #101014;
+    --panel: #1a1a21;
+    --line: #33333f;
+    --text: #f2f2f5;
+    --muted: #9a9aa8;
+    --accent: #ff7a1a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(1200px 700px at 20% -10%, #23232c 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+  }
+  main { width: min(560px, 100%); }
+  h1 { margin: 0 0 6px; font-size: 26px; }
+  p { margin: 0 0 22px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+  a.card {
+    display: block;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    color: var(--text);
+    text-decoration: none;
+    transition: 0.15s;
+  }
+  a.card:hover { border-color: var(--accent); }
+  a.card b { display: block; font-size: 15px; margin-bottom: 3px; }
+  a.card span { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tukang Kilat</h1>
+  <p>Dokumentasi dan demo antarmuka aplikasi. Pilih salah satu:</p>
+  <a class="card" href="demo/">
+    <b>Demo antarmuka</b>
+    <span>Semua layar aplikasi dalam bingkai HP, bisa diklik per peran.</span>
+  </a>
+  <a class="card" href="demo/app.html">
+    <b>Demo interaktif</b>
+    <span>Prototipe yang bisa dipakai: login, form, pencarian, peta, chat, dan alur pesanan.</span>
+  </a>
+  <a class="card" href="screenshots/">
+    <b>Tangkapan layar</b>
+    <span>Kumpulan gambar layar asli aplikasi.</span>
+  </a>
+  <a class="card" href="https://github.com/nekonaru/tukangkilat">
+    <b>Repositori</b>
+    <span>Kode, README, dan rilis APK di GitHub.</span>
+  </a>
+</main>
+</body>
+</html>
